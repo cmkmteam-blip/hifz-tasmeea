@@ -185,6 +185,13 @@ class SettingsScreen extends StatelessWidget {
                     ),
               ),
               SectionHeader(l.setSectionReview),
+              _SwitchRow(
+                icon: AppIcons.halaqa,
+                title: l.setTeacherMode,
+                subtitle: l.setTeacherModeSub,
+                value: s.teacherMode,
+                onChanged: (v) => s.teacherMode = v,
+              ),
               SettingsRow(
                 icon: AppIcons.mushaf,
                 title: l.setMemorized,

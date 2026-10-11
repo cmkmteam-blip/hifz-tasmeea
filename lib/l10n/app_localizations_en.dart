@@ -1132,4 +1132,271 @@ class L10nEn extends L10n {
 
   @override
   String get a11yGoTo => 'Go to it';
+
+  @override
+  String get navHalaqa => 'Halaqa';
+
+  @override
+  String studentsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n students',
+      one: '1 student',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreHalaqa => 'Halaqa';
+
+  @override
+  String get moreHalaqaSub =>
+      'For a teacher following students, or a student sending their record';
+
+  @override
+  String get setTeacherMode => 'Teacher mode';
+
+  @override
+  String get setTeacherModeSub =>
+      'Halaqa takes the place of Progress in the bottom bar';
+
+  @override
+  String get halaqaIntroBody =>
+      'Follow your students on this phone: each has their own pages, reviews and mistakes. Listen to their recitation and mark where they slip; their review is scheduled for them.';
+
+  @override
+  String get halaqaTurnOn => 'Turn on teacher mode';
+
+  @override
+  String get halaqaForStudents => 'If you are a student';
+
+  @override
+  String get halaqaSendMine => 'Send my record to my teacher';
+
+  @override
+  String get halaqaSendMineSub =>
+      'One file with your pages, reviews and mistakes';
+
+  @override
+  String get halaqaImport => 'Import a student file';
+
+  @override
+  String get halaqaAddStudent => 'Add a student';
+
+  @override
+  String get halaqaEmptyTitle => 'No students yet';
+
+  @override
+  String get halaqaEmptyBody =>
+      'Add a student to follow their memorization and review, or import a file they sent you.';
+
+  @override
+  String get halaqaMe => 'My progress';
+
+  @override
+  String get halaqaPeer => 'Recite to each other';
+
+  @override
+  String get halaqaPeerSub => 'Two people take turns on one phone';
+
+  @override
+  String get halaqaArchived => 'Archived students';
+
+  @override
+  String get halaqaStudents => 'Students';
+
+  @override
+  String get halaqaTools => 'Tools';
+
+  @override
+  String studentDue(String pages, String minutes) {
+    return '$pages today, about $minutes';
+  }
+
+  @override
+  String get studentNothingDue => 'Nothing to review today';
+
+  @override
+  String get studentDoneToday => 'Today\'s review is done';
+
+  @override
+  String get studentNoPages => 'Memorized pages not set yet';
+
+  @override
+  String get studentNameTitle => 'Student\'s name';
+
+  @override
+  String get studentNameHint => 'Name';
+
+  @override
+  String get studentUnnamed => 'Unnamed student';
+
+  @override
+  String get studentListen => 'Listen to their recitation';
+
+  @override
+  String get studentSetPages => 'Set their memorized pages';
+
+  @override
+  String get studentMemorized => 'Memorized pages';
+
+  @override
+  String get studentNote => 'Teacher\'s note';
+
+  @override
+  String get studentNoteSub => 'Shown on the weekly report';
+
+  @override
+  String get studentNoteEmpty => 'No note';
+
+  @override
+  String get studentReport => 'Weekly report';
+
+  @override
+  String get studentShare => 'Send the student file';
+
+  @override
+  String get studentShareSub => 'By WhatsApp, Telegram or Bluetooth';
+
+  @override
+  String get studentRename => 'Rename';
+
+  @override
+  String get studentArchive => 'Archive student';
+
+  @override
+  String studentArchiveTitle(String name) {
+    return 'Archive $name?';
+  }
+
+  @override
+  String get studentArchiveBody =>
+      'They leave the list; their data is kept and you can bring them back any time.';
+
+  @override
+  String get studentArchiveConfirm => 'Archive';
+
+  @override
+  String get studentUnarchive => 'Bring back';
+
+  @override
+  String get studentDelete => 'Delete for good';
+
+  @override
+  String studentDeleteTitle(String name) {
+    return 'Delete $name for good?';
+  }
+
+  @override
+  String get studentDeleteBody =>
+      'Their pages, reviews and mistakes are removed from this phone. This cannot be undone.';
+
+  @override
+  String get studentDeleteConfirm => 'Delete';
+
+  @override
+  String get importTitle => 'Student file';
+
+  @override
+  String importNewBody(String name) {
+    return 'This file is for “$name”, who isn\'t on this phone yet.';
+  }
+
+  @override
+  String get importAsStudent => 'Add as a student';
+
+  @override
+  String get importIntoMe => 'Merge into my record';
+
+  @override
+  String importMergedStudent(String name) {
+    return '$name\'s record was updated.';
+  }
+
+  @override
+  String get importMergedMe => 'Your record was updated.';
+
+  @override
+  String importAdded(String name) {
+    return '$name joined the halaqa.';
+  }
+
+  @override
+  String get importFullBackup =>
+      'This is a full backup; restore it from Settings.';
+
+  @override
+  String listenTitle(String name) {
+    return '$name reciting';
+  }
+
+  @override
+  String get listenHint =>
+      'Tap a word they forgot; long-press to choose the kind of mistake.';
+
+  @override
+  String get peerBody =>
+      'Choose two people: one recites a page while the other listens and marks mistakes, then they swap.';
+
+  @override
+  String get peerFirst => 'First';
+
+  @override
+  String get peerSecond => 'Second';
+
+  @override
+  String get peerMe => 'Me';
+
+  @override
+  String get peerPages => 'Pages each';
+
+  @override
+  String get peerStart => 'Start';
+
+  @override
+  String peerNothing(String name) {
+    return '$name has no memorized pages yet.';
+  }
+
+  @override
+  String peerTurn(String name) {
+    return 'Reciting now: $name';
+  }
+
+  @override
+  String get peerTwoPeople => 'Choose two different people.';
+
+  @override
+  String reportWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get reportPages => 'Pages reviewed';
+
+  @override
+  String get reportMistakes => 'Mistakes';
+
+  @override
+  String get reportTrend => 'Mistakes over eight weeks';
+
+  @override
+  String get reportWeak => 'Ayahs that need care';
+
+  @override
+  String get reportNoWeak => 'No difficult ayahs this week';
+
+  @override
+  String get reportShare => 'Send the report';
+
+  @override
+  String get shareFailed => 'Couldn\'t open the share sheet.';
+
+  @override
+  String get halaqaReceive => 'Open a file from my teacher';
+
+  @override
+  String get halaqaReceiveSub =>
+      'What your teacher recorded is merged into your record';
 }

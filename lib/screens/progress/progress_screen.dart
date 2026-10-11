@@ -7,6 +7,7 @@ import '../../quran_data/pages.dart';
 import '../../data/database.dart' show Mistake, ReviewLog;
 import '../../data/hifz_store.dart';
 import '../../quran_data/para_bounds.dart' show getPageForAyah;
+import '../../halaqa/halaqa.dart' show Student;
 import '../../review/review_store.dart';
 import '../../review/stats.dart';
 import '../../ui/components/components.dart';
@@ -14,9 +15,22 @@ import '../../ui/components/components.dart';
 /// Progress (PLAN 4.2; charts in M7). Each memorized juz is toned by the
 /// predicted recall of its pages.
 class ProgressScreen extends StatelessWidget {
-  const ProgressScreen({super.key, this.now});
+  const ProgressScreen({
+    super.key,
+    this.now,
+    this.student,
+    this.pushed = false,
+  });
+
+  /// Opened from the halaqa (teacher mode) rather than as a tab: has a
+  /// back button.
+  final bool pushed;
 
   final DateTime? now;
+
+  /// A student's progress (halaqa, PLAN 4.2: Progress moves under each
+  /// student); the owner's when null.
+  final Student? student;
 
   /// Tone per juz, 0.25 (weak) to 1 (strong); null = nothing memorized.
   ///
@@ -59,14 +73,20 @@ class ProgressScreen extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final t = context.text;
+    final student = this.student;
+    final store = student?.reviews ?? ReviewStore.instance;
     return ListenableBuilder(
-      listenable: Listenable.merge([Settings.instance, ReviewStore.instance]),
+      listenable: Listenable.merge([
+        Settings.instance,
+        store,
+        if (student != null) student,
+      ]),
       builder: (context, _) {
         final settings = Settings.instance;
-        final store = ReviewStore.instance;
+        final memorized = student?.memorized ?? settings.memorizedPages;
         final at = now ?? AppState.clock();
         final values = juzValues(
-          memorized: settings.memorizedPages,
+          memorized: memorized,
           retention: store.pageRetention(at),
           lastReviewed: {
             for (final l in store.logs) l.unitPage - 1: l.reviewedAt,
@@ -75,7 +95,15 @@ class ProgressScreen extends StatelessWidget {
           now: at,
         );
         return AppScaffold(
-          topBar: TopBar(title: l.progressTitle, ornament: true),
+          topBar:
+              student == null && !pushed
+                  ? TopBar(title: l.progressTitle, ornament: true)
+                  : TopBar(
+                    title: l.progressTitle,
+                    subtitle: student?.name,
+                    onBack: () => Navigator.of(context).pop(),
+                    backLabel: l.back,
+                  ),
           body: ListView(
             padding: EdgeInsets.only(
               top: AppSpace.s8,
@@ -90,7 +118,7 @@ class ProgressScreen extends StatelessWidget {
                     Expanded(
                       child: StatTile(
                         icon: AppIcons.mushaf,
-                        value: context.num(settings.memorizedPages.length),
+                        value: context.num(memorized.length),
                         label: l.statMemorized,
                       ),
                     ),
@@ -152,6 +180,8 @@ class ProgressScreen extends StatelessWidget {
                   now: at,
                   logs: store.logs,
                   revision: store.totalReviewed,
+                  store: store.store,
+                  student: student != null || pushed,
                 ),
             ],
           ),
@@ -167,8 +197,14 @@ class _Trends extends StatefulWidget {
     required this.now,
     required this.logs,
     required this.revision,
+    required this.store,
+    required this.student,
   });
 
+  final HifzStore store;
+
+  /// Opening an ayah first leaves the student's screens.
+  final bool student;
   final DateTime now;
   final List<ReviewLog> logs;
 
@@ -180,13 +216,13 @@ class _Trends extends StatefulWidget {
 }
 
 class _TrendsState extends State<_Trends> {
-  late Future<List<Mistake>> _mistakes = HifzStore.instance.allMistakes();
+  late Future<List<Mistake>> _mistakes = widget.store.allMistakes();
 
   @override
   void didUpdateWidget(_Trends old) {
     super.didUpdateWidget(old);
     if (old.revision != widget.revision) {
-      _mistakes = HifzStore.instance.allMistakes();
+      _mistakes = widget.store.allMistakes();
     }
   }
 
@@ -274,10 +310,14 @@ class _TrendsState extends State<_Trends> {
                         style: t.label.copyWith(color: c.inkMuted),
                       ),
                       navigates: true,
-                      onTap:
-                          () => AppScope.read(
-                            context,
-                          ).openMushafAt(getPageForAyah(ayah, mushaf)),
+                      onTap: () {
+                        if (widget.student) {
+                          Navigator.of(context).popUntil((r) => r.isFirst);
+                        }
+                        AppScope.read(
+                          context,
+                        ).openMushafAt(getPageForAyah(ayah, mushaf));
+                      },
                     ),
               ],
             );

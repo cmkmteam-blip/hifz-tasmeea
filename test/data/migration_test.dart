@@ -45,4 +45,22 @@ void main() {
     expect(unit.addedAt, isNull);
     await db.close();
   });
+
+  test('v2 → v3 gives every profile a uid', () async {
+    final schema = await verifier.schemaAt(2);
+    schema.rawDatabase.execute(
+      "INSERT INTO profiles (id, name, is_teacher_profile, created_at) "
+      "VALUES (1, '', 0, 1790000000), (2, 'Ali', 0, 1790000000)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    final profiles = await db.select(db.profiles).get();
+    expect(profiles, hasLength(2));
+    expect(profiles.map((p) => p.uid).toSet(), hasLength(2));
+    for (final p in profiles) {
+      expect(p.uid, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect(p.archivedAt, isNull);
+    }
+    expect(await db.select(db.profileValues).get(), isEmpty);
+    await db.close();
+  });
 }

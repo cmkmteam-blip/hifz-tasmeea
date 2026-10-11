@@ -374,6 +374,10 @@ class ReadQuranWidget extends StatefulWidget {
   /// word; marking moves to long press (unless long press shows details).
   final VoidCallback? onTap;
 
+  /// Live listening (halaqa, PLAN 10.3): a tap on a word marks it forgotten
+  /// (or unmarks it), a long press asks for the kind of mistake.
+  final bool tapMarksForgot;
+
   const ReadQuranWidget(
     this.model, {
     required this.pageController,
@@ -383,6 +387,7 @@ class ReadQuranWidget extends StatefulWidget {
     required this.orientation,
     this.ayahsToHighlight = const [],
     this.onTap,
+    this.tapMarksForgot = false,
   });
 
   @override
@@ -617,6 +622,14 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
   }
 
   void _onAyahTapped(int ayahIdx, int wordIdx, bool longPress) async {
+    if (widget.tapMarksForgot) {
+      if (longPress) {
+        _markWord(ayahIdx, wordIdx);
+      } else {
+        _toggleForgot(ayahIdx, wordIdx);
+      }
+      return;
+    }
     if (widget.onTap != null) {
       // AI Hifz & Tasmeea: tap toggles the reader chrome; long press marks
       // the word, or shows translation and similar verses when the
@@ -652,6 +665,17 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     final type = await MistakeTypeSheet.show(context);
     if (type == null || !mounted) return;
     await widget.model.markWord(ayahIdx, wordIdx, type);
+  }
+
+  Future<void> _toggleForgot(int ayahIdx, int wordIdx) async {
+    final ayatInDb = _getAyatInDB(ayahIdx);
+    if (ayatInDb != null && ayatInDb.markedWords.contains(wordIdx)) {
+      AppHaptics.reveal();
+      widget.model.removeMarkedWordInAyat(ayahIdx, wordIdx);
+      return;
+    }
+    AppHaptics.mistake();
+    await widget.model.markWord(ayahIdx, wordIdx, MistakeType.forgot);
   }
 
   void _toggleMarkedWord(int ayahIdx, int wordIdx) {

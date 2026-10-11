@@ -169,13 +169,57 @@ abstract final class HifzFile {
         await (db.select(db.bookmarks)
           ..where((t) => t.profileId.equals(p.id))).get(),
       ),
+      'profileValues': rows(
+        await (db.select(db.profileValues)
+          ..where((t) => t.profileId.equals(p.id))).get(),
+      ),
     };
+  }
+
+  /// One profile as a file map (the `profiles` entry of [export]).
+  static Future<Map<String, dynamic>?> exportProfile(
+    HifzStore store,
+    int profileId,
+  ) async {
+    final db = store.db;
+    final p =
+        await (db.select(db.profiles)
+          ..where((t) => t.id.equals(profileId))).getSingleOrNull();
+    return p == null ? null : _exportProfile(db, p);
+  }
+
+  /// Replaces everything recorded for [profileId] with the rows of [pj]
+  /// (a profile map), in one transaction. The profile row itself stays.
+  static Future<void> replaceProfileRows(
+    HifzStore store,
+    int profileId,
+    Map<String, dynamic> pj,
+  ) async {
+    final db = store.db;
+    await db.transaction(() async {
+      final id = profileId;
+      await (db.delete(db.memorizedUnits)
+        ..where((t) => t.profileId.equals(id))).go();
+      await (db.delete(db.reviewLogs)
+        ..where((t) => t.profileId.equals(id))).go();
+      await (db.delete(db.mistakes)..where((t) => t.profileId.equals(id))).go();
+      await (db.delete(db.weakAyahs)
+        ..where((t) => t.profileId.equals(id))).go();
+      await (db.delete(db.mutashabihatProgress)
+        ..where((t) => t.profileId.equals(id))).go();
+      await (db.delete(db.bookmarks)
+        ..where((t) => t.profileId.equals(id))).go();
+      await (db.delete(db.profileValues)
+        ..where((t) => t.profileId.equals(id))).go();
+      await _importRows(db, pj, profileId);
+    });
   }
 
   /// Imports [contents] in one transaction.
   ///
   /// A full file replaces all data on the phone. A profile file is added as
-  /// a new profile. Returns the ids of the profiles written.
+  /// a new profile (the halaqa merges into an existing one instead, see
+  /// `HalaqaStore.importStudent`). Returns the ids of the profiles written.
   static Future<List<int>> import(
     HifzStore store,
     HifzContents contents,
@@ -212,6 +256,8 @@ abstract final class HifzFile {
                 name: Value(p.name),
                 isTeacherProfile: Value(p.isTeacherProfile),
                 createdAt: p.createdAt,
+                uid: Value(p.uid ?? newProfileUid()),
+                archivedAt: Value(p.archivedAt),
               ),
             );
         ids.add(id);
@@ -232,7 +278,12 @@ abstract final class HifzFile {
   ) async {
     Iterable<Map<String, dynamic>> rows(String key) sync* {
       for (final r in (pj[key] as List?) ?? const []) {
-        yield {...(r as Map).cast<String, dynamic>(), 'profileId': profileId};
+        // Merged rows carry no id; a new one is assigned anyway.
+        yield {
+          'id': 0,
+          ...(r as Map).cast<String, dynamic>(),
+          'profileId': profileId,
+        };
       }
     }
 
@@ -265,6 +316,10 @@ abstract final class HifzFile {
       ]);
       b.insertAll(db.bookmarks, [
         for (final r in rows('bookmarks')) Bookmark.fromJson(r, serializer: s),
+      ]);
+      b.insertAll(db.profileValues, [
+        for (final r in rows('profileValues'))
+          ProfileValue.fromJson(r, serializer: s),
       ]);
     });
   }

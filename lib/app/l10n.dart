@@ -24,6 +24,7 @@ extension L10nContext on BuildContext {
   String mistakes(int n) => l10n.mistakesCount(n, num(n));
   String ayahs(int n) => l10n.ayahsCount(n, num(n));
   String groups(int n) => l10n.mutGroupsCount(n, num(n));
+  String students(int n) => l10n.studentsCount(n, num(n));
 
   /// «غدًا» / «بعد ٣ أيام» for a review interval.
   String inDays(int n) => l10n.rateInDays(n, num(n));

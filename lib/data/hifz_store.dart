@@ -35,6 +35,17 @@ class HifzStore {
   HifzStore._();
   static final HifzStore instance = HifzStore._();
 
+  /// The same database seen as another profile (a student in the halaqa,
+  /// M8). Its per-profile values live in `profile_values`, and words it
+  /// marks are recorded as the teacher's.
+  HifzStore scoped(int profileId) => _ScopedStore(this, profileId);
+
+  /// Who marks words in this store's profile.
+  MistakeSource get markSource => MistakeSource.self;
+
+  /// Marks shown as word highlights: the user's own and the teacher's.
+  static const _markSources = [MistakeSource.self, MistakeSource.teacher];
+
   static const fileName = 'hifz.sqlite';
 
   AppDatabase? _db;
@@ -221,7 +232,7 @@ class HifzStore {
               ..where(
                 (m) =>
                     m.profileId.equals(profileId) &
-                    m.source.equalsValue(MistakeSource.self) &
+                    m.source.isInValues(_markSources) &
                     m.wordIndex.isNotNull() &
                     m.resolvedAt.isNull(),
               )
@@ -251,7 +262,7 @@ class HifzStore {
           await (db.select(db.mistakes)..where(
             (m) =>
                 m.profileId.equals(profileId) &
-                m.source.equalsValue(MistakeSource.self) &
+                m.source.isInValues(_markSources) &
                 m.wordIndex.isNotNull() &
                 m.resolvedAt.isNull(),
           )).get();
@@ -282,7 +293,7 @@ class HifzStore {
                 ayah: sa.ayah,
                 wordIndex: Value(w.word),
                 type: MistakeType.marked,
-                source: MistakeSource.self,
+                source: markSource,
                 createdAt: now,
               );
             }(),
@@ -299,7 +310,7 @@ class HifzStore {
               ..where(
                 (m) =>
                     m.profileId.equals(profileId) &
-                    m.source.equalsValue(MistakeSource.self) &
+                    m.source.isInValues(_markSources) &
                     m.wordIndex.isNotNull() &
                     m.resolvedAt.isNull(),
               )
@@ -320,7 +331,7 @@ class HifzStore {
     int? word,
     MistakeType type,
     DateTime now, {
-    MistakeSource source = MistakeSource.self,
+    MistakeSource? source,
   }) async {
     if (!isOpen) return;
     final sa = surahAyahOf(ayahIdx);
@@ -333,7 +344,7 @@ class HifzStore {
             ayah: sa.ayah,
             wordIndex: Value(word),
             type: type,
-            source: source,
+            source: source ?? markSource,
             createdAt: now,
           ),
         );
@@ -646,5 +657,104 @@ class HifzStore {
             (r) => OrderingTerm.asc(r.id),
           ]))
         .get();
+  }
+
+  // --- Profiles (halaqa, M8) ---
+
+  /// Students: every profile except the device owner's, oldest first.
+  Future<List<Profile>> students({bool archived = false}) async {
+    if (!isOpen) return const [];
+    final owner = instance.profileId;
+    return (db.select(db.profiles)
+          ..where(
+            (p) =>
+                p.id.equals(owner).not() &
+                (archived ? p.archivedAt.isNotNull() : p.archivedAt.isNull()),
+          )
+          ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+        .get();
+  }
+
+  Future<Profile?> profile(int id) async {
+    if (!isOpen) return null;
+    return (db.select(db.profiles)
+      ..where((p) => p.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<int> addStudent(String name, DateTime now) async {
+    return db
+        .into(db.profiles)
+        .insert(ProfilesCompanion.insert(name: Value(name), createdAt: now));
+  }
+
+  Future<void> renameProfile(int id, String name) async {
+    await (db.update(db.profiles)..where(
+      (p) => p.id.equals(id),
+    )).write(ProfilesCompanion(name: Value(name)));
+  }
+
+  /// Archives ([at] set) or brings back ([at] null) a student.
+  Future<void> archiveProfile(int id, DateTime? at) async {
+    await (db.update(db.profiles)..where(
+      (p) => p.id.equals(id),
+    )).write(ProfilesCompanion(archivedAt: Value(at)));
+  }
+
+  /// Deletes a student and everything recorded for them.
+  Future<void> deleteProfile(int id) async {
+    assert(id != instance.profileId);
+    await (db.delete(db.profiles)..where((p) => p.id.equals(id))).go();
+  }
+}
+
+/// [HifzStore] for one student: same database, its own profile id.
+class _ScopedStore extends HifzStore {
+  _ScopedStore(this._root, int id) : super._() {
+    profileId = id;
+  }
+
+  final HifzStore _root;
+
+  @override
+  bool get isOpen => _root.isOpen;
+
+  @override
+  AppDatabase get db => _root.db;
+
+  @override
+  File? get file => _root.file;
+
+  @override
+  MistakeSource get markSource => MistakeSource.teacher;
+
+  @override
+  HifzStore scoped(int profileId) => _root.scoped(profileId);
+
+  @override
+  Future<void> ensureProfile() async {}
+
+  @override
+  Future<Object?> readValue(String key) async {
+    if (!isOpen) return null;
+    final row =
+        await (db.select(db.profileValues)..where(
+          (v) => v.profileId.equals(profileId) & v.key.equals(key),
+        )).getSingleOrNull();
+    return row == null ? null : jsonDecode(row.value);
+  }
+
+  @override
+  Future<void> writeValue(String key, Object? value) async {
+    if (!isOpen) return;
+    await db
+        .into(db.profileValues)
+        .insertOnConflictUpdate(
+          ProfileValuesCompanion.insert(
+            profileId: profileId,
+            key: key,
+            value: jsonEncode(value),
+            updatedAt: DateTime.now(),
+          ),
+        );
   }
 }

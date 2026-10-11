@@ -314,7 +314,58 @@ Still to improve:
 - The streak counts only days whose whole plan was finished; a user who reviews most of the plan daily may feel unfairly reset. Consider counting days with ≥1 review.
 - Reminder sheet uses the Material time picker (themed); a calmer custom picker could match the app better.
 
+## M8: Halaqa (teacher mode)
+
+Built in a cloud session (Linux, Flutter 3.47.7 cloned from the stable tag; no Android SDK, see "Cloud sessions" below). Structure: `lib/halaqa/` (pure logic: `halaqa.dart`, `profile_merge.dart`, `weekly_report.dart`), `lib/screens/halaqa/` (list, student, peer, report, file helpers), `lib/review/review_context.dart`.
+
+Data (schema 3):
+- `profiles.uid` (128-bit random hex, backfilled by the migration) is a student's identity across phones; `profiles.archived_at` archives without deleting.
+- New table `profile_values` (profile, key, JSON value, `updated_at`): a student's daily minutes, the teacher's note and their plan state (`_today`, `_completedDays`). The owner's preferences stay in `settings` as before.
+- `HifzStore.scoped(id)` is the same database seen as another profile: every existing query already filtered by `profileId`, so the scheduler (`ReviewStore.forStore`), marked words (`ParaAyatModel(store:)`), statistics and exports work per student unchanged. Words marked in a student's store are saved with source `teacher`; word highlights now show `self` and `teacher` marks (not `asr`).
+
+Teacher mode (PLAN 10.1, 4.2): Settings → Teacher mode, or More → Halaqa → "Turn on teacher mode". When on, the Halaqa tab takes the Progress slot; the teacher's own progress is "My progress" in the halaqa. Students: add, rename, archive (archived list: bring back or delete for good, with a destructive confirmation). Avatar: `Monogram` (8- or 12-point star, ring and hue from an FNV hash of the uid, first letter skipping the Arabic article).
+
+Per student (10.2): memorized pages (the onboarding selector, `MemorizedEditorScreen(initial:, onSave:)`), daily time, today's plan, the Progress screen (`ProgressScreen(student:)`), note. No new-memorization position for students in v1 (the teacher updates their memorized pages instead).
+
+Live listening (10.3): the review session with a `ReviewContext` for the student; starts in plain reading (the teacher follows the full text; other modes are a tap away). Tap a word = forgot (tap again to unmark), long press = choose the type. Ratings are capped by the marks exactly as in M4.
+
+Files (10.4): a profile `.hifz` file (same format, scope `profile`, now with `profileValues`) through the share sheet (`share_plus`, BSD-3; no permission; the file is written to the cache folder first). Import (Halaqa → Import, or the student's "Open a file from my teacher"):
+- same uid as a student → merge into them; the owner's own uid, or a uid merged into the owner before (`_aliases`) → merge into the owner's record; an archived student comes back; otherwise the teacher chooses "Add as a student" or "Merge into my record".
+- Merge (`ProfileMerge`, tested): pages/weak ayahs/similar-verse cards: the copy reviewed last wins (ties keep local); review logs and bookmarks unioned (a review is page + time + mode); mistakes unioned (place + type + time), resolved if either side resolved; values newest-write-wins, finished days unioned. Merging the same file twice adds nothing. The merged rows replace the profile's rows in one transaction.
+- A student's own phone sends their record with More → Halaqa → "Send my record to my teacher" (no teacher mode needed).
+
+Weekly report (10.5): `ReportCard` (always on paper, ornament strip and rosette, monogram, the week's dates, pages reviewed / mistakes / pages memorized, an 8-week mistakes sparkline, up to 3 ayahs that need care, the teacher's note, the app mark) rendered at 3× (1080 px wide) and shared as PNG. New component `Sparkline` (tokens only, right-to-left in Arabic).
+
+Peer mode (10.6): Halaqa → Recite to each other: choose two people (me or any student) and 1–5 pages each (their due pages first, then the longest unreviewed); turns alternate A1, B1, A2, B2; the reciter's name is the session title; each one's ratings and marks go to their own record.
+
+Tests: `test/halaqa/` (merge rules, scoped stores, export → import on a fresh database → merge back, owner aliases, weekly report, peer order), migration v2 → v3, goldens `monogram` and the 7 `halaqa_*` screens.
+
+Not verified here (no Android SDK in the cloud container; `dl.google.com` is blocked): `flutter build apk --debug` and the merged release manifest with `share_plus`. share_plus declares no permission, but **check on Windows**: `flutter build apk --debug`, then the release manifest still has no `INTERNET`.
+
+### Cloud sessions and goldens
+
+Goldens were made on Windows; Linux rasterizes text slightly differently (about 4 % of pixels), so all 301 screen goldens "failed" here although nothing changed. `test/flutter_test_config.dart` now:
+- on Windows: compares exactly; a golden that doesn't exist yet is written and passes (so the new `halaqa_*` and `monogram` goldens are created on the next Windows run; **commit them**);
+- elsewhere: renders every screen (layout errors and exceptions still fail) and writes the image under `build/golden_preview/` instead of comparing.
+`test/**/failures/` (golden diff output) was committed by mistake earlier; it is now ignored and removed from git.
+
+### Design QA self-critique (M8)
+
+Reviewed (Linux previews): `halaqa_intro`, `halaqa_list`, `halaqa_empty`, `halaqa_student`, `halaqa_listen`, `halaqa_report`, `halaqa_peer` (ar/en, light/dark, both phones).
+1. The "add student" button in the top bar collided with the header ornament; it is now the first row of the student list (and the empty state's action).
+2. The student screen repeated the name in the top bar and the header; the top bar now says where you are (Halaqa).
+3. A «٠ أيام متتالية» tile on the student screen and on the report sent to parents read as blame (3.8); replaced by pages reviewed / pages memorized.
+Also: the due line counted ayah drills as pages; it counts pages now.
+
+Still to improve:
+- The listening screen could show a small legend (tap = forgot, long press = type) as a one-time coach mark instead of the caption on the first page.
+- Student rows could show a tiny retention ring next to the monogram.
+- Peer mode starts both people in plain reading; a "hide for the reciter" toggle could help when the phone is passed back and forth.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.
 - Developer Mode: done 2026-10-11.
+- PLAN.md edits made on the owner's PC (M5 first-word mode, surah quiz, Arabic rating labels, M9b "listen and repeat") were **not pushed** when M8 was built in the cloud; push them so the next session sees them.
+- Windows: run `flutter test` once (creates the new M8 goldens; commit them) and `flutter build apk --debug`; check the release manifest for permissions after adding `share_plus`.
+

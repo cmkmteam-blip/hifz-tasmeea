@@ -482,14 +482,22 @@ class _Summary extends StatelessWidget {
 
 /// Edit what is memorized after onboarding (Today empty state, Settings).
 class MemorizedEditorScreen extends StatefulWidget {
-  const MemorizedEditorScreen({super.key});
+  const MemorizedEditorScreen({super.key, this.initial, this.onSave});
+
+  /// Pages to start from; the user's own when null.
+  final List<int>? initial;
+
+  /// Saves the pages; the user's own when null (a student's in the halaqa).
+  final ValueChanged<List<int>>? onSave;
 
   @override
   State<MemorizedEditorScreen> createState() => _MemorizedEditorScreenState();
 }
 
 class _MemorizedEditorScreenState extends State<MemorizedEditorScreen> {
-  List<int> _pages = List.of(Settings.instance.memorizedPages);
+  late List<int> _pages = List.of(
+    widget.initial ?? Settings.instance.memorizedPages,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -503,7 +511,12 @@ class _MemorizedEditorScreenState extends State<MemorizedEditorScreen> {
       bottomAction: PrimaryButton(
         label: l.save,
         onPressed: () {
-          Settings.instance.memorizedPages = _pages;
+          final save = widget.onSave;
+          if (save != null) {
+            save(_pages);
+          } else {
+            Settings.instance.memorizedPages = _pages;
+          }
           Navigator.of(context).pop();
         },
       ),

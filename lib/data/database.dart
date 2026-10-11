@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
 part 'database.g.dart';
@@ -60,6 +62,41 @@ class Profiles extends Table {
   BoolColumn get isTeacherProfile =>
       boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// Stable identity across phones (schema 3): a student exported from the
+  /// teacher's phone and imported again merges into the same profile.
+  TextColumn get uid => text().nullable().clientDefault(newProfileUid)();
+
+  /// Archived students are hidden from the halaqa list (schema 3).
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+}
+
+/// 128 random bits as hex.
+String newProfileUid() {
+  final r = Random.secure();
+  return [
+    for (var i = 0; i < 16; i++)
+      r.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
+}
+
+/// Per-profile values (schema 3): a student's study preferences (daily
+/// minutes, the teacher's note) and plan state. The device owner's
+/// preferences stay in `settings`.
+@DataClassName('ProfileValue')
+class ProfileValues extends Table {
+  IntColumn get profileId =>
+      integer().references(Profiles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get key => text()();
+
+  /// JSON.
+  TextColumn get value => text()();
+
+  /// Newest wins when two copies of a student are merged.
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {profileId, key};
 }
 
 @DataClassName('MemorizedUnit')
@@ -184,6 +221,7 @@ class SettingsTable extends Table {
     MutashabihatProgress,
     Bookmarks,
     SettingsTable,
+    ProfileValues,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -191,7 +229,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump with a migration step whenever the schema changes; `.hifz` files
   /// carry this number.
-  static const int version = 2;
+  static const int version = 3;
 
   @override
   int get schemaVersion => version;
@@ -202,6 +240,15 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(memorizedUnits, memorizedUnits.addedAt);
+      }
+      if (from < 3) {
+        await m.addColumn(profiles, profiles.uid);
+        await m.addColumn(profiles, profiles.archivedAt);
+        await customStatement(
+          'UPDATE profiles SET uid = lower(hex(randomblob(16))) '
+          'WHERE uid IS NULL',
+        );
+        await m.createTable(profileValues);
       }
     },
     beforeOpen: (details) async {
