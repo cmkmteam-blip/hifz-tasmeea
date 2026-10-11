@@ -380,6 +380,17 @@ class $MemorizedUnitsTable extends MemorizedUnits
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     profileId,
@@ -388,6 +399,7 @@ class $MemorizedUnitsTable extends MemorizedUnits
     fsrsState,
     dueAt,
     lastReviewAt,
+    addedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -438,6 +450,12 @@ class $MemorizedUnitsTable extends MemorizedUnits
         ),
       );
     }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -475,6 +493,10 @@ class $MemorizedUnitsTable extends MemorizedUnits
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_review_at'],
       ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      ),
     );
   }
 
@@ -498,6 +520,10 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
   final String? fsrsState;
   final DateTime? dueAt;
   final DateTime? lastReviewAt;
+
+  /// When new memorization finished this page (schema 2). Null for pages
+  /// that were already memorized when the user set up the app.
+  final DateTime? addedAt;
   const MemorizedUnit({
     required this.profileId,
     required this.pageNumber,
@@ -505,6 +531,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
     this.fsrsState,
     this.dueAt,
     this.lastReviewAt,
+    this.addedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -525,6 +552,9 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
     if (!nullToAbsent || lastReviewAt != null) {
       map['last_review_at'] = Variable<DateTime>(lastReviewAt);
     }
+    if (!nullToAbsent || addedAt != null) {
+      map['added_at'] = Variable<DateTime>(addedAt);
+    }
     return map;
   }
 
@@ -543,6 +573,10 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
           lastReviewAt == null && nullToAbsent
               ? const Value.absent()
               : Value(lastReviewAt),
+      addedAt:
+          addedAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(addedAt),
     );
   }
 
@@ -560,6 +594,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
       fsrsState: serializer.fromJson<String?>(json['fsrsState']),
       dueAt: serializer.fromJson<DateTime?>(json['dueAt']),
       lastReviewAt: serializer.fromJson<DateTime?>(json['lastReviewAt']),
+      addedAt: serializer.fromJson<DateTime?>(json['addedAt']),
     );
   }
   @override
@@ -574,6 +609,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
       'fsrsState': serializer.toJson<String?>(fsrsState),
       'dueAt': serializer.toJson<DateTime?>(dueAt),
       'lastReviewAt': serializer.toJson<DateTime?>(lastReviewAt),
+      'addedAt': serializer.toJson<DateTime?>(addedAt),
     };
   }
 
@@ -584,6 +620,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
     Value<String?> fsrsState = const Value.absent(),
     Value<DateTime?> dueAt = const Value.absent(),
     Value<DateTime?> lastReviewAt = const Value.absent(),
+    Value<DateTime?> addedAt = const Value.absent(),
   }) => MemorizedUnit(
     profileId: profileId ?? this.profileId,
     pageNumber: pageNumber ?? this.pageNumber,
@@ -591,6 +628,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
     fsrsState: fsrsState.present ? fsrsState.value : this.fsrsState,
     dueAt: dueAt.present ? dueAt.value : this.dueAt,
     lastReviewAt: lastReviewAt.present ? lastReviewAt.value : this.lastReviewAt,
+    addedAt: addedAt.present ? addedAt.value : this.addedAt,
   );
   MemorizedUnit copyWithCompanion(MemorizedUnitsCompanion data) {
     return MemorizedUnit(
@@ -604,6 +642,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
           data.lastReviewAt.present
               ? data.lastReviewAt.value
               : this.lastReviewAt,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
     );
   }
 
@@ -615,7 +654,8 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
           ..write('status: $status, ')
           ..write('fsrsState: $fsrsState, ')
           ..write('dueAt: $dueAt, ')
-          ..write('lastReviewAt: $lastReviewAt')
+          ..write('lastReviewAt: $lastReviewAt, ')
+          ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
   }
@@ -628,6 +668,7 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
     fsrsState,
     dueAt,
     lastReviewAt,
+    addedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -638,7 +679,8 @@ class MemorizedUnit extends DataClass implements Insertable<MemorizedUnit> {
           other.status == this.status &&
           other.fsrsState == this.fsrsState &&
           other.dueAt == this.dueAt &&
-          other.lastReviewAt == this.lastReviewAt);
+          other.lastReviewAt == this.lastReviewAt &&
+          other.addedAt == this.addedAt);
 }
 
 class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
@@ -648,6 +690,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
   final Value<String?> fsrsState;
   final Value<DateTime?> dueAt;
   final Value<DateTime?> lastReviewAt;
+  final Value<DateTime?> addedAt;
   final Value<int> rowid;
   const MemorizedUnitsCompanion({
     this.profileId = const Value.absent(),
@@ -656,6 +699,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
     this.fsrsState = const Value.absent(),
     this.dueAt = const Value.absent(),
     this.lastReviewAt = const Value.absent(),
+    this.addedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MemorizedUnitsCompanion.insert({
@@ -665,6 +709,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
     this.fsrsState = const Value.absent(),
     this.dueAt = const Value.absent(),
     this.lastReviewAt = const Value.absent(),
+    this.addedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : profileId = Value(profileId),
        pageNumber = Value(pageNumber),
@@ -676,6 +721,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
     Expression<String>? fsrsState,
     Expression<DateTime>? dueAt,
     Expression<DateTime>? lastReviewAt,
+    Expression<DateTime>? addedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -685,6 +731,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
       if (fsrsState != null) 'fsrs_state': fsrsState,
       if (dueAt != null) 'due_at': dueAt,
       if (lastReviewAt != null) 'last_review_at': lastReviewAt,
+      if (addedAt != null) 'added_at': addedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -696,6 +743,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
     Value<String?>? fsrsState,
     Value<DateTime?>? dueAt,
     Value<DateTime?>? lastReviewAt,
+    Value<DateTime?>? addedAt,
     Value<int>? rowid,
   }) {
     return MemorizedUnitsCompanion(
@@ -705,6 +753,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
       fsrsState: fsrsState ?? this.fsrsState,
       dueAt: dueAt ?? this.dueAt,
       lastReviewAt: lastReviewAt ?? this.lastReviewAt,
+      addedAt: addedAt ?? this.addedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -732,6 +781,9 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
     if (lastReviewAt.present) {
       map['last_review_at'] = Variable<DateTime>(lastReviewAt.value);
     }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -747,6 +799,7 @@ class MemorizedUnitsCompanion extends UpdateCompanion<MemorizedUnit> {
           ..write('fsrsState: $fsrsState, ')
           ..write('dueAt: $dueAt, ')
           ..write('lastReviewAt: $lastReviewAt, ')
+          ..write('addedAt: $addedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3883,6 +3936,7 @@ typedef $$MemorizedUnitsTableCreateCompanionBuilder =
       Value<String?> fsrsState,
       Value<DateTime?> dueAt,
       Value<DateTime?> lastReviewAt,
+      Value<DateTime?> addedAt,
       Value<int> rowid,
     });
 typedef $$MemorizedUnitsTableUpdateCompanionBuilder =
@@ -3893,6 +3947,7 @@ typedef $$MemorizedUnitsTableUpdateCompanionBuilder =
       Value<String?> fsrsState,
       Value<DateTime?> dueAt,
       Value<DateTime?> lastReviewAt,
+      Value<DateTime?> addedAt,
       Value<int> rowid,
     });
 
@@ -3957,6 +4012,11 @@ class $$MemorizedUnitsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ProfilesTableFilterComposer get profileId {
     final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -4015,6 +4075,11 @@ class $$MemorizedUnitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProfilesTableOrderingComposer get profileId {
     final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4066,6 +4131,9 @@ class $$MemorizedUnitsTableAnnotationComposer
     column: $table.lastReviewAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
 
   $$ProfilesTableAnnotationComposer get profileId {
     final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
@@ -4131,6 +4199,7 @@ class $$MemorizedUnitsTableTableManager
                 Value<String?> fsrsState = const Value.absent(),
                 Value<DateTime?> dueAt = const Value.absent(),
                 Value<DateTime?> lastReviewAt = const Value.absent(),
+                Value<DateTime?> addedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MemorizedUnitsCompanion(
                 profileId: profileId,
@@ -4139,6 +4208,7 @@ class $$MemorizedUnitsTableTableManager
                 fsrsState: fsrsState,
                 dueAt: dueAt,
                 lastReviewAt: lastReviewAt,
+                addedAt: addedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4149,6 +4219,7 @@ class $$MemorizedUnitsTableTableManager
                 Value<String?> fsrsState = const Value.absent(),
                 Value<DateTime?> dueAt = const Value.absent(),
                 Value<DateTime?> lastReviewAt = const Value.absent(),
+                Value<DateTime?> addedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MemorizedUnitsCompanion.insert(
                 profileId: profileId,
@@ -4157,6 +4228,7 @@ class $$MemorizedUnitsTableTableManager
                 fsrsState: fsrsState,
                 dueAt: dueAt,
                 lastReviewAt: lastReviewAt,
+                addedAt: addedAt,
                 rowid: rowid,
               ),
           withReferenceMapper:

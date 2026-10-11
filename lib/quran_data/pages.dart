@@ -147,6 +147,13 @@ final Uint16List _para13LinePageOffsets = Uint16List.fromList([
   817, // 30
 ]);
 
+/// Lines on a full page of [m].
+int linesPerPage(Mushaf m) => switch (m) {
+  Mushaf.Indopak16Line => 16,
+  Mushaf.Uthmani15Line || Mushaf.Indopak15Line => 15,
+  Mushaf.Indopak13Line => 13,
+};
+
 int mapToDualModePage(int page) {
   if (Settings.instance.temporaryState.dualPage) {
     return (page / 2).floor();

@@ -5,7 +5,8 @@ import '../../app/dates.dart';
 import '../../app/l10n.dart';
 import '../../models/settings.dart';
 import '../../quran_data/surahs.dart';
-import '../../review/interim_plan.dart';
+import '../../review/review_store.dart';
+import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
 import '../onboarding/onboarding_flow.dart';
 import '../review/review_session_screen.dart';
@@ -22,10 +23,7 @@ class TodayScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        Settings.instance,
-        InterimReviewStore.instance,
-      ]),
+      listenable: Listenable.merge([Settings.instance, ReviewStore.instance]),
       builder:
           (context, _) => FutureBuilder<void>(
             future: app.loaded,
@@ -47,8 +45,9 @@ class _TodayBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = Settings.instance;
-    final store = InterimReviewStore.instance;
+    final store = ReviewStore.instance;
     final memorized = settings.memorizedPages;
+    final retention = store.retention(now, memorized);
 
     return SafeArea(
       bottom: false,
@@ -68,8 +67,7 @@ class _TodayBody extends StatelessWidget {
             const _NothingMemorized()
           else
             _SessionSection(
-              now: now,
-              plan: store.today(
+              session: store.today(
                 now: now,
                 memorized: memorized,
                 dailyMinutes: settings.dailyMinutes,
@@ -89,16 +87,22 @@ class _TodayBody extends StatelessWidget {
               const Gap(AppSpace.s12),
               Expanded(
                 child: StatTile(
-                  icon: AppIcons.mushaf,
-                  value: context.num(memorized.length),
-                  label: context.l10n.statMemorized,
+                  icon: AppIcons.target,
+                  value:
+                      retention == null
+                          ? '—'
+                          : AppNumbers.percent(context, retention),
+                  label: context.l10n.statRetention,
                 ),
               ),
             ],
           ),
           if (settings.learningNew) ...[
             const Gap(AppSpace.s16),
-            _NewMemorizationCard(page: settings.newPosition),
+            _NewMemorizationCard(
+              page: settings.newPosition,
+              doneToday: store.newDoneToday(now),
+            ),
           ],
         ],
       ),
@@ -147,10 +151,9 @@ class _Header extends StatelessWidget {
 }
 
 class _SessionSection extends StatelessWidget {
-  const _SessionSection({required this.now, required this.plan});
+  const _SessionSection({required this.session});
 
-  final DateTime now;
-  final DailyPlan plan;
+  final TodaySession session;
 
   void _start(BuildContext context) {
     final app = AppScope.read(context);
@@ -159,7 +162,7 @@ class _SessionSection extends StatelessWidget {
         builder:
             (_) => AppScope(
               state: app,
-              child: ReviewSessionScreen(pages: plan.remaining),
+              child: ReviewSessionScreen(items: session.remaining),
             ),
       ),
     );
@@ -168,18 +171,30 @@ class _SessionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final total = plan.pages.length;
-    final done = plan.done.length;
-    if (plan.isComplete) return _DoneCard(plan: plan);
-    final remaining = total - done;
-    final minutes = (remaining * InterimPlanner.minutesPerPage).ceil();
+    if (session.isComplete || session.isEmpty) {
+      return _DoneCard(session: session);
+    }
+    final remaining = session.remaining;
+    final pages = remaining.whereType<PageItem>().length;
+    final ayahs = remaining.whereType<WeakAyahItem>().length;
+    final backlog = session.plan.backlogDays;
     return SessionCard(
       eyebrow: l.navToday,
-      title: l.todaySession(context.pages(remaining)),
-      detail: l.todayAbout(context.minutes(minutes)),
-      progress: plan.progress,
-      progressLabel: '${context.num(done)}/${context.num(total)}',
-      actionLabel: done == 0 ? l.todayStart : l.todayContinue,
+      title:
+          ayahs == 0
+              ? l.todaySession(context.pages(pages))
+              : pages == 0
+              ? l.todaySession(context.ayahs(ayahs))
+              : l.todaySessionWithAyahs(
+                context.pages(pages),
+                context.ayahs(ayahs),
+              ),
+      detail: l.todayAbout(context.minutes(session.remainingMinutes)),
+      note: backlog > 0 ? l.todayBacklog(context.days(backlog)) : null,
+      progress: session.progress,
+      progressLabel:
+          '${context.num(session.doneCount)}/${context.num(session.items.length)}',
+      actionLabel: session.doneCount == 0 ? l.todayStart : l.todayContinue,
       onStart: () => _start(context),
     );
   }
@@ -187,9 +202,9 @@ class _SessionSection extends StatelessWidget {
 
 /// Done state: ornament bloom, a short blessing, optional extra review.
 class _DoneCard extends StatelessWidget {
-  const _DoneCard({required this.plan});
+  const _DoneCard({required this.session});
 
-  final DailyPlan plan;
+  final TodaySession session;
 
   @override
   Widget build(BuildContext context) {
@@ -220,23 +235,31 @@ class _DoneCard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const Gap(AppSpace.s4),
-          Text(
-            l.sessionFinishedBody(context.pages(plan.pages.length)),
-            style: t.caption.copyWith(color: c.inkMuted),
-            textAlign: TextAlign.center,
-          ),
+          if (session.pageCount > 0)
+            Text(
+              l.sessionFinishedBody(context.pages(session.pageCount)),
+              style: t.caption.copyWith(color: c.inkMuted),
+              textAlign: TextAlign.center,
+            ),
           const Gap(AppSpace.s20),
           SecondaryButton(
             label: l.todayExtra,
             icon: AppIcons.mushaf,
-            onPressed:
-                () => AppScope.read(
-                  context,
-                ).openMushafAt(plan.pages.isEmpty ? 0 : plan.pages.last + 1),
+            onPressed: () => AppScope.read(context).openMushafAt(_nextPage()),
           ),
         ],
       ),
     );
+  }
+}
+
+extension on _DoneCard {
+  /// The page after the last one reviewed today.
+  int _nextPage() {
+    final pages = session.items.whereType<PageItem>();
+    return pages.isEmpty
+        ? Settings.instance.currentReadingPage
+        : pages.last.page + 1;
   }
 }
 
@@ -273,9 +296,20 @@ class _NothingMemorized extends StatelessWidget {
 }
 
 class _NewMemorizationCard extends StatelessWidget {
-  const _NewMemorizationCard({required this.page});
+  const _NewMemorizationCard({required this.page, required this.doneToday});
 
   final int page;
+  final bool doneToday;
+
+  Future<void> _done(BuildContext context) async {
+    final l = context.l10n;
+    final finished = await ReviewStore.instance.completeNewLines(
+      AppState.clock(),
+    );
+    AppHaptics.success();
+    if (!context.mounted || finished.isEmpty) return;
+    AppToast.show(context, l.newPageDone(context.num(finished.last + 1)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -288,35 +322,61 @@ class _NewMemorizationCard extends StatelessWidget {
         AppNumbers.isArabic(context)
             ? surahDataForIdx(surah, arabic: true).name
             : surahNameForIdx(surah);
+    final header = Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: c.surfaceAlt,
+            borderRadius: AppRadius.chipAll,
+          ),
+          child: Center(
+            child: AppIcon(AppIcons.add, color: c.primary, size: 22),
+          ),
+        ),
+        const Gap(AppSpace.s16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.todayNewTitle, style: t.bodyStrong),
+              Text(
+                '${l.todayNewDetail(context.lines(Settings.instance.newLinesPerDay), context.num(page + 1))} · ${l.surahLabel(surahName)}',
+                style: t.caption.copyWith(color: c.inkMuted),
+              ),
+            ],
+          ),
+        ),
+        AppIcon(AppIcons.chevronEnd, color: c.inkMuted, size: 18),
+      ],
+    );
     return AppCard(
       onTap: () => AppScope.read(context).openMushafAt(page),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: c.surfaceAlt,
-              borderRadius: AppRadius.chipAll,
-            ),
-            child: Center(
-              child: AppIcon(AppIcons.add, color: c.primary, size: 22),
-            ),
-          ),
+          header,
           const Gap(AppSpace.s16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (doneToday)
+            Row(
               children: [
-                Text(l.todayNewTitle, style: t.bodyStrong),
-                Text(
-                  '${l.todayNewDetail(context.lines(Settings.instance.newLinesPerDay), context.num(page + 1))} · ${l.surahLabel(surahName)}',
-                  style: t.caption.copyWith(color: c.inkMuted),
+                AppIcon(AppIcons.checkCircle, color: c.correct, size: 20),
+                const Gap(AppSpace.s8),
+                Expanded(
+                  child: Text(
+                    l.newDoneToday,
+                    style: t.label.copyWith(color: c.correct),
+                  ),
                 ),
               ],
+            )
+          else
+            SecondaryButton(
+              label: l.newDoneAction,
+              icon: AppIcons.check,
+              onPressed: () => _done(context),
             ),
-          ),
-          AppIcon(AppIcons.chevronEnd, color: c.inkMuted, size: 18),
         ],
       ),
     );

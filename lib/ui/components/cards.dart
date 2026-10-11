@@ -61,6 +61,7 @@ class SessionCard extends StatelessWidget {
     required this.actionLabel,
     this.onStart,
     this.done = false,
+    this.note,
   });
 
   /// Small line above the title, e.g. the date.
@@ -80,6 +81,9 @@ class SessionCard extends StatelessWidget {
   final String actionLabel;
   final VoidCallback? onStart;
   final bool done;
+
+  /// A calm extra line under the header, e.g. how a backlog is spread.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +150,20 @@ class SessionCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (note != null) ...[
+                  const Gap(AppSpace.s16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s12,
+                      vertical: AppSpace.s8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.surfaceAlt,
+                      borderRadius: AppRadius.chipAll,
+                    ),
+                    child: Text(note!, style: t.caption.copyWith(color: c.ink)),
+                  ),
+                ],
                 const Gap(AppSpace.s20),
                 PrimaryButton(
                   label: actionLabel,

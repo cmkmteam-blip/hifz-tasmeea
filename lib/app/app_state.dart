@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/ayat.dart';
 import '../models/settings.dart';
-import '../review/interim_plan.dart';
+import '../quran_data/quran_text.dart';
+import '../review/review_store.dart';
 import '../ui/theme/app_theme.dart';
 
 /// App-wide state shared by the tabs: the upstream marked-ayah/bookmark
@@ -21,9 +22,11 @@ class AppState extends ChangeNotifier {
   String? loadError;
 
   Future<void> _load() async {
+    // The review session shows pages before the Mushaf tab is ever opened.
+    QuranText.instance.loadData(Settings.instance.mushaf);
     final (ok, error) = await model.load();
     if (!ok) loadError = '$error';
-    await InterimReviewStore.instance.load();
+    await ReviewStore.instance.load(now: clock());
   }
 
   /// Re-reads everything from the database (after a restore).
@@ -32,7 +35,7 @@ class AppState extends ChangeNotifier {
     Settings.instance.notifyListeners();
     final (ok, error) = await model.load();
     loadError = ok ? null : '$error';
-    await InterimReviewStore.instance.load();
+    await ReviewStore.instance.load(now: clock());
     notifyListeners();
   }
 

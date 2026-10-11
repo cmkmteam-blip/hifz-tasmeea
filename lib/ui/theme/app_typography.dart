@@ -48,12 +48,11 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
 
   /// A Quran word in the Uthmani mushaf font, outside the page layout
   /// engine (recall cards, mutashabihat drills, results).
-  static TextStyle mushafWord(Color ink, {double size = 26}) => TextStyle(
-    fontFamily: AppFonts.mushafUthmani,
-    fontSize: size,
-    height: 2,
-    color: ink,
-  );
+  static TextStyle mushafWord(
+    Color ink, {
+    double size = 26,
+    String family = AppFonts.mushafUthmani,
+  }) => TextStyle(fontFamily: family, fontSize: size, height: 2, color: ink);
 
   factory AppTextStyles.build({required Color ink, required bool arabic}) {
     double h(double size, double lineHeight) {

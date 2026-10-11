@@ -52,6 +52,7 @@ abstract final class AppIcons {
   // Actions
   static const close = IconData(0xe4f6, fontFamily: _r);
   static const check = IconData(0xe182, fontFamily: _r);
+  static const checkCircle = IconData(0xe184, fontFamily: _f);
   static const add = IconData(0xe3d4, fontFamily: _r);
   static const remove = IconData(0xe32a, fontFamily: _r);
   static const delete = IconData(0xe4a6, fontFamily: _r);

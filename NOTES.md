@@ -183,6 +183,42 @@ Still to improve:
 - Show "last backup: <date>" under Back up, and gently suggest a backup after the first month of reviews (M7 reminders).
 - The local `backups/` copies are invisible to the user; a "restore an automatic copy" screen could help after a bad import.
 
+## M4: FSRS review scheduler
+
+Structure: `lib/review/scheduler.dart` (ratings, mistake cap, cards, FSRS wrapper), `session_builder.dart` (pure "Today's review" rules), `review_store.dart` (state in memory, written through `HifzStore`). The M2 interim plan (`interim_plan.dart`) is gone; its finished days still count for the streak.
+
+FSRS choice (PLAN 6.1, evaluated in order):
+- **`fsrs` 2.0.1 (pub.dev, MIT, open-spaced-repetition)** fits: FSRS-6 (21 default weights), pure Dart, SDK `^3.3.0`, only depends on `meta`. Chosen; `dart_srs` and an own implementation were not needed.
+- Configured for pages, which are reviewed at most once a day: **no learning steps** (the first rating sets the first interval in whole days: Again/Hard 1, Good 3, Easy 16), **one relearning step of 1 day** (a forgotten page comes back tomorrow however strong it was; without it FSRS-6 gave a strong page 6 days after "Again"), **maximum interval 90 days** (a hafiz should meet every page at least once a season; a judgement call, easy to change), fuzz on (off in tests and for the interval preview).
+- Tests (`test/review/scheduler_test.dart`) check the first intervals against the default weights (w0–w3), growth and cap, the lapse, retrievability ≈ target at due, retention ordering and fuzz bounds.
+
+Rules:
+- **Unit = one mushaf page.** A page without a card is "not rated yet": it enters the review in rotation, never-reviewed first, then the longest-unreviewed (M2 interim reviews count as reviews here, but no rating is invented for them).
+- **Rating cap** (PLAN 6.3): words long-pressed on a page while it is under review are its mistakes; 3+ → at most Again, 1–2 → at most Hard. The sheet shows the capped answers disabled and says why. The saved log keeps the mistake count.
+- **Weak ayahs** (PLAN 6.2): an ayah with ≥2 unresolved mistakes from the last 30 days gets its own card (`weak_ayahs`), drilled as "recite from memory, reveal, rate", interleaved one per three pages. It stops being weak when none of its mistakes is unresolved (the user unmarks them). Mutashabihat drills join the same slot in M6.
+- **Today's review** (PLAN 6.5): recent new memorization (last 7 days, always), then due pages by lowest retrievability, then not-rated pages, up to `dailyMinutes / minutes-per-page`. Minutes per page is the mean of the last 20 plausible page times (20 s–20 min), 2.5 until there are any. Weak ayahs count a fifth of a page. If due pages don't fit, the card says kindly over how many days they are spread. The plan is fixed in the morning (`_today`) and rebuilt only if the memorized set drops one of its pages.
+- **New memorization:** "I've memorized today's portion" moves `newPosition`/`newLine` on by the daily lines. A finished page becomes memorized with `added_at` (schema 2) and is in the daily review for 7 days.
+- **Retention estimate** on Today and the Progress heatmap use the mean predicted recall of rated pages.
+- Desired retention (0.85–0.95, default 0.90) is the existing setting.
+
+Schema 2: `memorized_units.added_at`. Migrations are verified with drift's schema tools: `drift_schemas/` keeps every released schema, `test/data/migration_test.dart` upgrades each to the current one (commands in that file).
+
+Fixed along the way:
+- The review session crashed if opened before the Mushaf tab had ever been opened (the Quran text was loaded only by the reader). The text now loads with the app state. This was already possible in M2.
+- The page header in the reader drew "جزء 1" in the mushaf font, which has no Latin digits ("جزء؟"), and the page number in Latin digits. Both now use the UI font and the app's digits.
+
+### Design QA self-critique (M4)
+
+Reviewed: `today`, `today_done`, `today_backlog`, `review_rate`, `review_rate_capped`, `review_weak_ayah` (ar/en, light/dark, 6.1" and 5").
+1. The weak-ayah action button read as a question ("How did this ayah go?"); now an action ("Rate this ayah"), the question stays as the sheet title.
+2. Reader header showed a "?" glyph and Latin digits (above).
+3. Rating answers show when the page comes back ("tomorrow", "in 3 days") so the four buttons mean something; capped answers stay visible but disabled with the reason underneath.
+
+Still to improve:
+- The percent sign with Arabic-Indic digits renders before the number («٪٩٠»). It is consistent everywhere (M1 formatter), but check with Arabic readers whether «٩٠٪» is preferred.
+- A short "why this page today" line (due / new / weak) would build trust in the scheduler; today only "Learned this week" is shown.
+- The new-memorization card mixes a tap target (open the mushaf) with a button; consider splitting.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.

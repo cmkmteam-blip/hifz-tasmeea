@@ -1301,21 +1301,18 @@ class _PageWidgetState extends State<PageWidget> {
           InkWell(
             onTap: widget.onToggleBookmark,
             child: Text(
-              (widget.pageNumber + 1).toString(),
+              context.num(widget.pageNumber + 1),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: fontSize),
+              style: context.text.caption.copyWith(color: context.colors.ink),
             ),
           ),
           const Spacer(),
+          // The UI font: the mushaf fonts have no Latin digits.
           Text(
-            getParaNameForIndex(
-              paraForPage(widget.pageIndex, Settings.instance.mushaf),
+            context.juzName(
+              paraForPage(widget.pageIndex, Settings.instance.mushaf) + 1,
             ),
-            style: TextStyle(
-              fontFamily: getQuranFont(),
-              letterSpacing: 0,
-              fontSize: fontSize,
-            ),
+            style: context.text.caption.copyWith(color: context.colors.ink),
           ),
           const SizedBox(width: 4),
         ],

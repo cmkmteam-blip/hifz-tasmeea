@@ -4,29 +4,36 @@ import '../../app/app_state.dart';
 import '../../app/l10n.dart';
 import '../../models/settings.dart';
 import '../../quran_data/pages.dart';
-import '../../review/interim_plan.dart';
+import '../../review/review_store.dart';
 import '../../ui/components/components.dart';
 
-/// Progress (PLAN 4.2; charts in M7). Until FSRS retrievability exists, a
-/// memorized juz is toned by how much of it was reviewed in the last 14
-/// days.
+/// Progress (PLAN 4.2; charts in M7). Each memorized juz is toned by the
+/// predicted recall of its pages.
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key, this.now});
 
   final DateTime? now;
 
-  /// Tone per juz (null = nothing memorized there).
+  /// Tone per juz, 0.25 (weak) to 1 (strong); null = nothing memorized.
+  ///
+  /// A rated page counts with its predicted recall. A page not rated yet
+  /// counts as half strong if it was reviewed in the last 14 days, else as
+  /// weak.
   static List<double?> juzValues({
     required List<int> memorized,
-    required List<InterimReviewLog> logs,
+    required Map<int, double> retention,
+    required Map<int, DateTime> lastReviewed,
     required Mushaf mushaf,
     required DateTime now,
   }) {
     final since = now.subtract(const Duration(days: 14));
-    final recent = {
-      for (final l in logs)
-        if (l.at.isAfter(since)) l.page,
-    };
+    double strength(int page) {
+      final r = retention[page];
+      if (r != null) return r;
+      final last = lastReviewed[page];
+      return last != null && last.isAfter(since) ? 0.5 : 0;
+    }
+
     final byJuz = <int, List<int>>{};
     for (final p in memorized) {
       byJuz.putIfAbsent(paraForPage(p, mushaf), () => []).add(p);
@@ -37,7 +44,9 @@ class ProgressScreen extends StatelessWidget {
           null
         else
           0.25 +
-              0.75 * byJuz[j]!.where(recent.contains).length / byJuz[j]!.length,
+              0.75 *
+                  byJuz[j]!.map(strength).reduce((a, b) => a + b) /
+                  byJuz[j]!.length,
     ];
   }
 
@@ -47,18 +56,19 @@ class ProgressScreen extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        Settings.instance,
-        InterimReviewStore.instance,
-      ]),
+      listenable: Listenable.merge([Settings.instance, ReviewStore.instance]),
       builder: (context, _) {
         final settings = Settings.instance;
-        final store = InterimReviewStore.instance;
+        final store = ReviewStore.instance;
+        final at = now ?? AppState.clock();
         final values = juzValues(
           memorized: settings.memorizedPages,
-          logs: store.logs,
+          retention: store.pageRetention(at),
+          lastReviewed: {
+            for (final l in store.logs) l.unitPage - 1: l.reviewedAt,
+          },
           mushaf: settings.mushaf,
-          now: now ?? AppState.clock(),
+          now: at,
         );
         return AppScaffold(
           topBar: TopBar(title: l.progressTitle, ornament: true),

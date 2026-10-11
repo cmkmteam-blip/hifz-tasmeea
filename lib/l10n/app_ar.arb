@@ -331,6 +331,101 @@
       }
     }
   },
+  "ayahsCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{n} آيات} many{{n} آية} other{{n} آية}}",
+  "@ayahsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySessionWithAyahs": "{pages} و{ayahs} للمراجعة",
+  "@todaySessionWithAyahs": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "ayahs": {
+        "type": "String"
+      }
+    }
+  },
+  "statRetention": "نسبة التذكّر",
+  "@statRetention": {},
+  "sessionItemOf": "{x} من {n}",
+  "@sessionItemOf": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionRecent": "حفظ هذا الأسبوع",
+  "@sessionRecent": {},
+  "sessionRate": "قيّم الصفحة",
+  "@sessionRate": {},
+  "sessionRateAyah": "قيّم الآية",
+  "@sessionRateAyah": {},
+  "ratePrompt": "كيف كانت هذه الصفحة؟",
+  "@ratePrompt": {},
+  "rateAyahPrompt": "كيف كانت هذه الآية؟",
+  "@rateAyahPrompt": {},
+  "rateAgain": "أعِد",
+  "@rateAgain": {},
+  "rateHard": "صعبة",
+  "@rateHard": {},
+  "rateGood": "جيدة",
+  "@rateGood": {},
+  "rateEasy": "سهلة",
+  "@rateEasy": {},
+  "rateInDays": "{count, plural, =1{غدًا} =2{بعد يومين} few{بعد {n} أيام} many{بعد {n} يومًا} other{بعد {n} يوم}}",
+  "@rateInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rateMistakes": "علّمت {mistakes} في هذه الصفحة، فأعلى تقييم متاح هو «{rating}».",
+  "@rateMistakes": {
+    "placeholders": {
+      "mistakes": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "rateNoMistakes": "لتعليم خطأ، اضغط مطوّلًا على الكلمة قبل التقييم.",
+  "@rateNoMistakes": {},
+  "weakAyahEyebrow": "آية تحتاج تثبيتًا",
+  "@weakAyahEyebrow": {},
+  "weakAyahBody": "سمّعها من حفظك، ثم اكشفها وقيّم.",
+  "@weakAyahBody": {},
+  "weakAyahReveal": "اكشف الآية",
+  "@weakAyahReveal": {},
+  "newDoneAction": "حفظت ورد اليوم",
+  "@newDoneAction": {},
+  "newDoneToday": "أتممت حفظ اليوم",
+  "@newDoneToday": {},
+  "newPageDone": "اكتملت الصفحة {page}، وستُراجَع يوميًا هذا الأسبوع.",
+  "@newPageDone": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "progressTitle": "التقدّم",
   "@progressTitle": {},
   "progressJuzTitle": "الأجزاء",

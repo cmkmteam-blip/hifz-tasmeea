@@ -164,9 +164,12 @@ class ResultCount {
 
 /// A rating option shown after a session.
 class RatingOption {
-  const RatingOption(this.label, {this.enabled = true});
+  const RatingOption(this.label, {this.enabled = true, this.detail});
 
   final String label;
+
+  /// A second line, e.g. when the page comes back ("in 3 days").
+  final String? detail;
 
   /// False when mistakes cap the rating below this option (PLAN 6.3).
   final bool enabled;
@@ -248,17 +251,41 @@ class ResultSummary extends StatelessWidget {
         const Gap(AppSpace.s24),
         Text(ratingPrompt, style: t.label.copyWith(color: c.inkMuted)),
         const Gap(AppSpace.s8),
-        Row(
-          children: [
-            for (var i = 0; i < ratings.length; i++) ...[
-              if (i > 0) const Gap(AppSpace.s8),
-              Expanded(child: _ratingButton(context, i)),
-            ],
-          ],
+        RatingButtons(
+          ratings: ratings,
+          selected: selectedRating,
+          onRate: onRate,
         ),
         if (note != null) ...[
           const Gap(AppSpace.s8),
           Text(note!, style: t.caption.copyWith(color: c.inkMuted)),
+        ],
+      ],
+    );
+  }
+}
+
+/// Again / Hard / Good / Easy in one row. Options a mistake cap rules out
+/// are shown but disabled (PLAN 6.3).
+class RatingButtons extends StatelessWidget {
+  const RatingButtons({
+    super.key,
+    required this.ratings,
+    this.selected,
+    this.onRate,
+  });
+
+  final List<RatingOption> ratings;
+  final int? selected;
+  final ValueChanged<int>? onRate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < ratings.length; i++) ...[
+          if (i > 0) const Gap(AppSpace.s8),
+          Expanded(child: _ratingButton(context, i)),
         ],
       ],
     );
@@ -268,7 +295,8 @@ class ResultSummary extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final r = ratings[i];
-    final selected = selectedRating == i;
+    final selected = this.selected == i;
+    final muted = !r.enabled ? c.inkMuted.withValues(alpha: 0.6) : null;
     return Semantics(
       selected: selected,
       button: true,
@@ -287,19 +315,29 @@ class ResultSummary extends StatelessWidget {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
-                child: Text(
-                  r.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: t.label.copyWith(
-                    color:
-                        !r.enabled
-                            ? c.inkMuted.withValues(alpha: 0.6)
-                            : selected
-                            ? c.onPrimary
-                            : c.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      r.label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: t.label.copyWith(
+                        color: muted ?? (selected ? c.onPrimary : c.ink),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (r.detail != null)
+                      Text(
+                        r.detail!,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.caption.copyWith(
+                          color: muted ?? (selected ? c.onPrimary : c.inkMuted),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),

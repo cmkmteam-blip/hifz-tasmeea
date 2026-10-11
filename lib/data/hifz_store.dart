@@ -320,6 +320,145 @@ class HifzStore {
     });
   }
 
+  // --- Scheduling state (M4) ---
+
+  /// Rows of memorized pages (status memorized), by page.
+  Future<List<MemorizedUnit>> memorizedUnits() async {
+    if (!isOpen) return const [];
+    return (db.select(db.memorizedUnits)
+          ..where(
+            (u) =>
+                u.profileId.equals(profileId) &
+                u.status.equalsValue(UnitStatus.memorized),
+          )
+          ..orderBy([(u) => OrderingTerm.asc(u.pageNumber)]))
+        .get();
+  }
+
+  /// Saves a page's scheduler state (0-based [page]).
+  Future<void> savePageCard(
+    int page, {
+    required String state,
+    required DateTime due,
+    required DateTime reviewedAt,
+  }) async {
+    if (!isOpen) return;
+    await db
+        .into(db.memorizedUnits)
+        .insert(
+          MemorizedUnitsCompanion.insert(
+            profileId: profileId,
+            pageNumber: page + 1,
+            status: UnitStatus.memorized,
+            fsrsState: Value(state),
+            dueAt: Value(due),
+            lastReviewAt: Value(reviewedAt),
+          ),
+          onConflict: DoUpdate(
+            (_) => MemorizedUnitsCompanion(
+              fsrsState: Value(state),
+              dueAt: Value(due),
+              lastReviewAt: Value(reviewedAt),
+            ),
+          ),
+        );
+  }
+
+  /// New memorization finished [page]: it joins the memorized set and is
+  /// reviewed daily for a week.
+  Future<void> markLearned(int page, DateTime now) async {
+    if (!isOpen) return;
+    await db
+        .into(db.memorizedUnits)
+        .insert(
+          MemorizedUnitsCompanion.insert(
+            profileId: profileId,
+            pageNumber: page + 1,
+            status: UnitStatus.memorized,
+            addedAt: Value(now),
+          ),
+          onConflict: DoUpdate(
+            (_) => MemorizedUnitsCompanion(
+              status: const Value(UnitStatus.memorized),
+              addedAt: Value(now),
+            ),
+          ),
+        );
+  }
+
+  Future<List<WeakAyah>> weakAyahs() async {
+    if (!isOpen) return const [];
+    return (db.select(db.weakAyahs)
+          ..where((w) => w.profileId.equals(profileId))
+          ..orderBy([
+            (w) => OrderingTerm.asc(w.surah),
+            (w) => OrderingTerm.asc(w.ayah),
+          ]))
+        .get();
+  }
+
+  Future<void> saveWeakAyahCard(
+    int surah,
+    int ayah, {
+    required String state,
+    required DateTime due,
+  }) async {
+    if (!isOpen) return;
+    await (db.update(db.weakAyahs)..where(
+      (w) =>
+          w.profileId.equals(profileId) &
+          w.surah.equals(surah) &
+          w.ayah.equals(ayah),
+    )).write(WeakAyahsCompanion(fsrsState: Value(state), dueAt: Value(due)));
+  }
+
+  /// Weak ayahs (PLAN 6.2): an ayah becomes one when it has
+  /// [weakMistakes] or more unresolved mistakes from the last 30 days. It
+  /// stops being one when none of its mistakes is unresolved any more.
+  static const weakMistakes = 2;
+  static const weakWindow = Duration(days: 30);
+
+  Future<void> refreshWeakAyahs(DateTime now) async {
+    if (!isOpen) return;
+    final open =
+        await (db.select(db.mistakes)..where(
+          (m) => m.profileId.equals(profileId) & m.resolvedAt.isNull(),
+        )).get();
+    final since = now.subtract(weakWindow);
+    final recentCount = <(int, int), int>{};
+    final unresolved = <(int, int)>{};
+    for (final m in open) {
+      unresolved.add((m.surah, m.ayah));
+      if (m.createdAt.isAfter(since)) {
+        recentCount.update((m.surah, m.ayah), (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    await db.transaction(() async {
+      final rows = await weakAyahs();
+      final have = {for (final w in rows) (w.surah, w.ayah)};
+      for (final w in rows) {
+        if (unresolved.contains((w.surah, w.ayah))) continue;
+        await (db.delete(db.weakAyahs)..where(
+          (x) =>
+              x.profileId.equals(profileId) &
+              x.surah.equals(w.surah) &
+              x.ayah.equals(w.ayah),
+        )).go();
+      }
+      await db.batch((b) {
+        b.insertAll(db.weakAyahs, [
+          for (final e in recentCount.entries)
+            if (e.value >= weakMistakes && !have.contains(e.key))
+              WeakAyahsCompanion.insert(
+                profileId: profileId,
+                surah: e.key.$1,
+                ayah: e.key.$2,
+              ),
+        ]);
+      });
+    });
+  }
+
   // --- Review logs ---
 
   Future<void> addReviewLog({

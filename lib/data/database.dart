@@ -42,6 +42,12 @@ enum MistakeType {
 abstract final class ReviewMode {
   /// A page finished in the interim plan (M2), before ratings existed.
   static const interim = 'interim';
+
+  /// A page read and rated in today's review (M4).
+  static const read = 'read';
+
+  /// A weak ayah drilled in today's review (logged with its page).
+  static const weakAyah = 'weak_ayah';
 }
 
 @DataClassName('Profile')
@@ -67,6 +73,10 @@ class MemorizedUnits extends Table {
   TextColumn get fsrsState => text().nullable()();
   DateTimeColumn get dueAt => dateTime().nullable()();
   DateTimeColumn get lastReviewAt => dateTime().nullable()();
+
+  /// When new memorization finished this page (schema 2). Null for pages
+  /// that were already memorized when the user set up the app.
+  DateTimeColumn get addedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {profileId, pageNumber};
@@ -178,7 +188,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump with a migration step whenever the schema changes; `.hifz` files
   /// carry this number.
-  static const int version = 1;
+  static const int version = 2;
 
   @override
   int get schemaVersion => version;
@@ -186,6 +196,11 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(memorizedUnits, memorizedUnits.addedAt);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

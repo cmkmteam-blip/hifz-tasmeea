@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
-import '../review/interim_plan.dart' show dateKey;
+import '../review/session_builder.dart' show dateKey;
 import 'database.dart';
 
 /// Rolling local backup (PLAN 5.1): one consistent copy of the database per

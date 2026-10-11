@@ -397,6 +397,103 @@ class L10nAr extends L10n {
   }
 
   @override
+  String ayahsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n آية',
+      many: '$n آية',
+      few: '$n آيات',
+      two: 'آيتان',
+      one: 'آية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySessionWithAyahs(String pages, String ayahs) {
+    return '$pages و$ayahs للمراجعة';
+  }
+
+  @override
+  String get statRetention => 'نسبة التذكّر';
+
+  @override
+  String sessionItemOf(String x, String n) {
+    return '$x من $n';
+  }
+
+  @override
+  String get sessionRecent => 'حفظ هذا الأسبوع';
+
+  @override
+  String get sessionRate => 'قيّم الصفحة';
+
+  @override
+  String get sessionRateAyah => 'قيّم الآية';
+
+  @override
+  String get ratePrompt => 'كيف كانت هذه الصفحة؟';
+
+  @override
+  String get rateAyahPrompt => 'كيف كانت هذه الآية؟';
+
+  @override
+  String get rateAgain => 'أعِد';
+
+  @override
+  String get rateHard => 'صعبة';
+
+  @override
+  String get rateGood => 'جيدة';
+
+  @override
+  String get rateEasy => 'سهلة';
+
+  @override
+  String rateInDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بعد $n يوم',
+      many: 'بعد $n يومًا',
+      few: 'بعد $n أيام',
+      two: 'بعد يومين',
+      one: 'غدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateMistakes(String mistakes, String rating) {
+    return 'علّمت $mistakes في هذه الصفحة، فأعلى تقييم متاح هو «$rating».';
+  }
+
+  @override
+  String get rateNoMistakes =>
+      'لتعليم خطأ، اضغط مطوّلًا على الكلمة قبل التقييم.';
+
+  @override
+  String get weakAyahEyebrow => 'آية تحتاج تثبيتًا';
+
+  @override
+  String get weakAyahBody => 'سمّعها من حفظك، ثم اكشفها وقيّم.';
+
+  @override
+  String get weakAyahReveal => 'اكشف الآية';
+
+  @override
+  String get newDoneAction => 'حفظت ورد اليوم';
+
+  @override
+  String get newDoneToday => 'أتممت حفظ اليوم';
+
+  @override
+  String newPageDone(String page) {
+    return 'اكتملت الصفحة $page، وستُراجَع يوميًا هذا الأسبوع.';
+  }
+
+  @override
   String get progressTitle => 'التقدّم';
 
   @override

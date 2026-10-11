@@ -2,6 +2,7 @@
 // 6.1" and a small 5" phone, written to design/screens/.
 //
 //   flutter test test/screens --update-goldens
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -15,10 +16,14 @@ import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
-import 'package:quran_memorization_helper/review/interim_plan.dart';
+import 'package:quran_memorization_helper/review/review_store.dart';
+import 'package:quran_memorization_helper/review/scheduler.dart';
+import 'package:quran_memorization_helper/review/session_builder.dart';
+import 'package:quran_memorization_helper/quran_data/ayat.dart';
 import 'package:quran_memorization_helper/screens/more/more_screen.dart';
 import 'package:quran_memorization_helper/screens/onboarding/memorized_selector.dart';
 import 'package:quran_memorization_helper/screens/onboarding/onboarding_flow.dart';
+import 'package:quran_memorization_helper/screens/review/review_session_screen.dart';
 import 'package:quran_memorization_helper/screens/settings/settings_screen.dart';
 import 'package:quran_memorization_helper/ui/components/components.dart';
 
@@ -81,7 +86,7 @@ void _seedUser({bool arabic = true}) {
     1,
     29,
   ], Mushaf.Uthmani15Line);
-  InterimReviewStore.instance.reset();
+  ReviewStore.instance.reset();
 }
 
 typedef _ScreenBuilder = Widget Function();
@@ -89,7 +94,7 @@ typedef _ScreenBuilder = Widget Function();
 void _shot(
   String name,
   _ScreenBuilder build, {
-  void Function()? seed,
+  FutureOr<void> Function()? seed,
   Future<void> Function(WidgetTester t)? after,
   bool settle = true,
   int tab = AppState.tabToday,
@@ -100,7 +105,7 @@ void _shot(
         final variant =
             '${arabic ? 'ar' : 'en'}_${palette == AppPalette.paper ? 'light' : 'dark'}_${d.name}';
         testWidgets('$name [$variant]', (tester) async {
-          (seed ?? _seedUser)();
+          await tester.runAsync(() async => (seed ?? _seedUser)());
           Settings.instance.language = arabic ? 'ar' : 'en';
           await tester.binding.setSurfaceSize(d.size);
           tester.view.devicePixelRatio = 1;
@@ -164,7 +169,7 @@ void main() {
   // Onboarding (PLAN 4.3)
   void freshUser() {
     Settings.instance.initFromJson({});
-    InterimReviewStore.instance.reset();
+    ReviewStore.instance.reset();
   }
 
   _shot(
@@ -212,16 +217,17 @@ void main() {
   _shot(
     'today_done',
     () => const HomeShell(),
-    seed: () {
+    seed: () async {
       _seedUser();
       final s = Settings.instance;
-      final plan = InterimReviewStore.instance.today(
+      final store = ReviewStore.instance;
+      final session = store.today(
         now: _now,
         memorized: s.memorizedPages,
         dailyMinutes: s.dailyMinutes,
       );
-      for (final p in plan.pages) {
-        InterimReviewStore.instance.markDone(p, _now);
+      for (final i in session.items.whereType<PageItem>()) {
+        await store.ratePage(i.page, ReviewRating.good, mistakes: 0, now: _now);
       }
     },
   );
@@ -232,6 +238,59 @@ void main() {
       _seedUser();
       Settings.instance.memorizedPages = const [];
       Settings.instance.learningNew = false;
+    },
+  );
+
+  _shot(
+    'today_backlog',
+    () => const HomeShell(),
+    seed: () async {
+      _seedUser();
+      // Thirty pages last reviewed ten days ago: all due at once.
+      final s = Settings.instance;
+      for (final p in s.memorizedPages.take(30)) {
+        await ReviewStore.instance.ratePage(
+          p,
+          ReviewRating.good,
+          mistakes: 0,
+          now: _now.subtract(const Duration(days: 10)),
+        );
+      }
+    },
+  );
+
+  // Today's review (M4): the rating sheet, with and without mistakes.
+  Future<void> openRating(WidgetTester t, {int marks = 0}) async {
+    if (marks > 0) {
+      final app = AppScope.read(t.element(find.byType(ReviewSessionScreen)));
+      // Words of Al-Fatihah 1:2 and 1:3 (page 1).
+      app.model.addAyahs([
+        Ayat('', [for (var w = 0; w < marks; w++) w], ayahIdx: 1),
+      ]);
+      app.model.timer?.cancel();
+    }
+    await t.tap(find.byType(PrimaryButton));
+    await t.pumpAndSettle();
+  }
+
+  _shot(
+    'review_rate',
+    () => const ReviewSessionScreen(items: [PageItem(0, PageReason.due)]),
+    after: (t) => openRating(t),
+  );
+  _shot(
+    'review_rate_capped',
+    () => const ReviewSessionScreen(items: [PageItem(0, PageReason.due)]),
+    after: (t) => openRating(t, marks: 2),
+  );
+  _shot(
+    'review_weak_ayah',
+    () => const ReviewSessionScreen(
+      items: [WeakAyahItem(2, 255), PageItem(0, PageReason.due)],
+    ),
+    after: (t) async {
+      await t.tap(find.byType(SecondaryButton));
+      await t.pumpAndSettle();
     },
   );
 

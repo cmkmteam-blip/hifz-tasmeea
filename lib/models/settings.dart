@@ -58,6 +58,7 @@ class Settings extends ChangeNotifier {
   int _dailyMinutes = 20;
   bool _learningNew = false;
   int _newPosition = 0;
+  int _newLine = 0;
   int _newLinesPerDay = 5;
   double _desiredRetention = 0.90;
   bool _haptics = true;
@@ -97,6 +98,10 @@ class Settings extends ChangeNotifier {
   /// 0-based page where new memorization currently is.
   int get newPosition => _newPosition;
   set newPosition(int v) => _set(() => _newPosition = v);
+
+  /// Lines of [newPosition] already memorized (0 = start of the page).
+  int get newLine => _newLine;
+  set newLine(int v) => _set(() => _newLine = v < 0 ? 0 : v);
 
   int get newLinesPerDay => _newLinesPerDay;
   set newLinesPerDay(int v) => _set(() => _newLinesPerDay = v.clamp(1, 60));
@@ -239,6 +244,7 @@ class Settings extends ChangeNotifier {
       'dailyMinutes': _dailyMinutes,
       'learningNew': _learningNew,
       'newPosition': _newPosition,
+      'newLine': _newLine,
       'newLinesPerDay': _newLinesPerDay,
       'desiredRetention': _desiredRetention,
       'haptics': _haptics,
@@ -276,6 +282,7 @@ class Settings extends ChangeNotifier {
     _dailyMinutes = (json["dailyMinutes"] as int? ?? 20).clamp(5, 120);
     _learningNew = json["learningNew"] ?? false;
     _newPosition = json["newPosition"] ?? 0;
+    _newLine = json["newLine"] ?? 0;
     _newLinesPerDay = (json["newLinesPerDay"] as int? ?? 5).clamp(1, 60);
     _desiredRetention = ((json["desiredRetention"] as num?)?.toDouble() ?? 0.90)
         .clamp(0.85, 0.95);

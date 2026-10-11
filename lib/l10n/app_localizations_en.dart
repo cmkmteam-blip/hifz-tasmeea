@@ -376,6 +376,97 @@ class L10nEn extends L10n {
   }
 
   @override
+  String ayahsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ayahs',
+      one: '1 ayah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySessionWithAyahs(String pages, String ayahs) {
+    return '$pages and $ayahs to review';
+  }
+
+  @override
+  String get statRetention => 'retention';
+
+  @override
+  String sessionItemOf(String x, String n) {
+    return '$x of $n';
+  }
+
+  @override
+  String get sessionRecent => 'Learned this week';
+
+  @override
+  String get sessionRate => 'Rate this page';
+
+  @override
+  String get sessionRateAyah => 'Rate this ayah';
+
+  @override
+  String get ratePrompt => 'How did this page go?';
+
+  @override
+  String get rateAyahPrompt => 'How did this ayah go?';
+
+  @override
+  String get rateAgain => 'Again';
+
+  @override
+  String get rateHard => 'Hard';
+
+  @override
+  String get rateGood => 'Good';
+
+  @override
+  String get rateEasy => 'Easy';
+
+  @override
+  String rateInDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $n days',
+      one: 'tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateMistakes(String mistakes, String rating) {
+    return 'You marked $mistakes on this page, so the highest rating is $rating.';
+  }
+
+  @override
+  String get rateNoMistakes =>
+      'To mark a mistake, long-press the word before rating.';
+
+  @override
+  String get weakAyahEyebrow => 'An ayah to strengthen';
+
+  @override
+  String get weakAyahBody => 'Recite it from memory, then reveal it and rate.';
+
+  @override
+  String get weakAyahReveal => 'Reveal the ayah';
+
+  @override
+  String get newDoneAction => 'I\'ve memorized today\'s portion';
+
+  @override
+  String get newDoneToday => 'Today\'s portion is done';
+
+  @override
+  String newPageDone(String page) {
+    return 'Page $page is complete. It will be reviewed daily this week.';
+  }
+
+  @override
   String get progressTitle => 'Progress';
 
   @override

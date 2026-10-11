@@ -667,6 +667,138 @@ abstract class L10n {
   /// **'راجعت {pages} اليوم.'**
   String sessionFinishedBody(String pages);
 
+  /// No description provided for @ayahsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{آية واحدة} =2{آيتان} few{{n} آيات} many{{n} آية} other{{n} آية}}'**
+  String ayahsCount(int count, String n);
+
+  /// No description provided for @todaySessionWithAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} و{ayahs} للمراجعة'**
+  String todaySessionWithAyahs(String pages, String ayahs);
+
+  /// No description provided for @statRetention.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة التذكّر'**
+  String get statRetention;
+
+  /// No description provided for @sessionItemOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{x} من {n}'**
+  String sessionItemOf(String x, String n);
+
+  /// No description provided for @sessionRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ هذا الأسبوع'**
+  String get sessionRecent;
+
+  /// No description provided for @sessionRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم الصفحة'**
+  String get sessionRate;
+
+  /// No description provided for @sessionRateAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم الآية'**
+  String get sessionRateAyah;
+
+  /// No description provided for @ratePrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كانت هذه الصفحة؟'**
+  String get ratePrompt;
+
+  /// No description provided for @rateAyahPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كانت هذه الآية؟'**
+  String get rateAyahPrompt;
+
+  /// No description provided for @rateAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعِد'**
+  String get rateAgain;
+
+  /// No description provided for @rateHard.
+  ///
+  /// In ar, this message translates to:
+  /// **'صعبة'**
+  String get rateHard;
+
+  /// No description provided for @rateGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيدة'**
+  String get rateGood;
+
+  /// No description provided for @rateEasy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهلة'**
+  String get rateEasy;
+
+  /// No description provided for @rateInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{غدًا} =2{بعد يومين} few{بعد {n} أيام} many{بعد {n} يومًا} other{بعد {n} يوم}}'**
+  String rateInDays(int count, String n);
+
+  /// No description provided for @rateMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّمت {mistakes} في هذه الصفحة، فأعلى تقييم متاح هو «{rating}».'**
+  String rateMistakes(String mistakes, String rating);
+
+  /// No description provided for @rateNoMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتعليم خطأ، اضغط مطوّلًا على الكلمة قبل التقييم.'**
+  String get rateNoMistakes;
+
+  /// No description provided for @weakAyahEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية تحتاج تثبيتًا'**
+  String get weakAyahEyebrow;
+
+  /// No description provided for @weakAyahBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعها من حفظك، ثم اكشفها وقيّم.'**
+  String get weakAyahBody;
+
+  /// No description provided for @weakAyahReveal.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكشف الآية'**
+  String get weakAyahReveal;
+
+  /// No description provided for @newDoneAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظت ورد اليوم'**
+  String get newDoneAction;
+
+  /// No description provided for @newDoneToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت حفظ اليوم'**
+  String get newDoneToday;
+
+  /// No description provided for @newPageDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت الصفحة {page}، وستُراجَع يوميًا هذا الأسبوع.'**
+  String newPageDone(String page);
+
   /// No description provided for @progressTitle.
   ///
   /// In ar, this message translates to:
