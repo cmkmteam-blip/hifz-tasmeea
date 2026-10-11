@@ -1,0 +1,132 @@
+# Arabic copy — AI Hifz & Tasmeea
+
+Source of truth for the app's Arabic text (PLAN 3.8). Copy is written and reviewed here as a whole, then moved into `lib/l10n/app_ar.arb` (M2). English (`app_en.arb`) follows the same meaning, not a word-for-word translation.
+
+## 1. Voice
+
+- Modern Standard Arabic that every Arab reader understands. No dialect, no slang.
+- Warm, respectful, short. Speak to the user in the second person, masculine form by default, without honorific inflation.
+- Describe the benefit, never the technology: «يستمع إلى تلاوتك ويبيّن مواضع الخطأ», not «مدعوم بالذكاء الاصطناعي». The only exception is the app name.
+- No guilt or pressure. Say what is there and how long it takes: «لديك ٨ صفحات اليوم، نحو ٢٠ دقيقة». Never «أنت متأخر».
+- No exclamation marks, except genuine celebration (completing a juz or the whole Quran). No emojis.
+- Religious expressions are short, sincere and not repeated on every screen: «بارك الله فيك» at a completion, not on every button.
+- Digits are Arabic-Indic (٠١٢٣٤٥٦٧٨٩). The percent sign is «٪».
+- Buttons are verbs in the imperative: «ابدأ»، «احفظ»، «أعد». Titles are nouns: «مراجعة اليوم»، «التقدّم».
+- Shadda and the necessary hamza are always written; other diacritics only where a word could be misread (e.g. «تقدُّمك»).
+
+## 2. Glossary (use these words, and only these)
+
+| Concept | Arabic | English |
+|---|---|---|
+| App name | الحفظ والتسميع الذكي | AI Hifz & Tasmeea |
+| Memorization | الحفظ | Memorization (hifz) |
+| Recitation check | التسميع | Recitation check (tasmee') |
+| Review (revision) | المراجعة | Review |
+| Today's review | مراجعة اليوم | Today's review |
+| New portion | الحفظ الجديد | New memorization |
+| Page | صفحة / صفحات | page(s) |
+| Juz / hizb | الجزء / الحزب | juz / hizb |
+| Surah / ayah | السورة / الآية | surah / ayah |
+| Mushaf | المصحف | Mushaf |
+| Mistake | خطأ / أخطاء | mistake(s) |
+| Forgot | نسيان | Forgot |
+| Similar verse (mutashabih) | متشابه | Similar verse |
+| Hesitation | تردّد | Hesitation |
+| Pronunciation / vowel | نطق وتشكيل | Pronunciation |
+| Added word | زيادة | Added word |
+| Retention (estimate) | نسبة التذكّر | Retention |
+| Streak | أيام متتالية | day streak |
+| Again / Hard / Good / Easy | أعِد / صعبة / جيدة / سهلة | Again / Hard / Good / Easy |
+| Teacher mode | وضع المعلّم | Teacher mode |
+| Halaqa | الحلقة | Halaqa |
+| Student | الطالب / الطلاب | student(s) |
+| Hide / reveal | إخفاء / إظهار | Hide / Reveal |
+| First letter | الحرف الأول | First letter |
+
+## 3. Navigation
+
+| Key | Arabic | English |
+|---|---|---|
+| navToday | اليوم | Today |
+| navMushaf | المصحف | Mushaf |
+| navProgress | التقدّم | Progress |
+| navMore | المزيد | More |
+| navHalaqa | الحلقة | Halaqa |
+
+## 4. Onboarding (PLAN 4.3)
+
+| Key | Arabic | English |
+|---|---|---|
+| onbWelcomeTitle | الحفظ والتسميع | Hifz & Tasmeea |
+| onbWelcomeBody | خطة مراجعة يومية هادئة تحفظ ما حفظت، وتسمع تلاوتك على هاتفك دون إنترنت. | A calm daily review that keeps what you have memorized, and listens to your recitation on your phone, offline. |
+| onbStart | ابدأ | Start |
+| onbMemorizedTitle | ماذا تحفظ من القرآن؟ | What have you memorized? |
+| onbMemorizedBody | اختر الأجزاء التي تحفظها، ويمكنك تعديلها لاحقًا. | Choose the juz you know. You can change this later. |
+| onbBySurah | بالسورة | By surah |
+| onbByJuz | بالجزء | By juz |
+| onbAll | القرآن كاملًا | The whole Quran |
+| onbTimeTitle | كم دقيقة للمراجعة يوميًا؟ | How much time for review each day? |
+| onbTimeBody | نوزّع المراجعة على هذا الوقت، ولا نطلب أكثر منه. | We fit your review into this time, never more. |
+| onbMinutes | {n} دقيقة | {n} min |
+| onbNewTitle | هل تحفظ جديدًا هذه الأيام؟ | Are you memorizing something new? |
+| onbNewBody | أخبرنا أين وصلت وكم تحفظ في اليوم، فنضيف له مراجعة قريبة. | Tell us where you are and how much you learn a day, and we add a short review for it. |
+| onbSkip | تخطٍّ | Skip |
+| onbReadyTitle | مراجعة اليوم جاهزة | Today's review is ready |
+
+## 5. Today (PLAN 4.4)
+
+| Key | Arabic | English |
+|---|---|---|
+| greetMorning | صباح الخير | Good morning |
+| greetEvening | مساء الخير | Good evening |
+| todayPages | {n, plural, =1{صفحة واحدة للمراجعة} =2{صفحتان للمراجعة} few{{n} صفحات للمراجعة} other{{n} صفحة للمراجعة}} | {n, plural, =1{1 page to review} other{{n} pages to review}} |
+| todayMinutes | نحو {n} دقيقة | About {n} minutes |
+| todayStart | ابدأ مراجعة اليوم | Start today's review |
+| todayContinue | تابع المراجعة | Continue review |
+| todayDoneTitle | أتممت مراجعة اليوم | Today's review is done |
+| todayDoneBlessing | بارك الله في حفظك. | May Allah bless your memorization. |
+| todayExtra | مراجعة إضافية | Extra review |
+| todayReciteOne | سمّع آية واحدة | Recite one ayah |
+| todayBacklog | المراجعة المتأخرة كثيرة، فوزّعناها على {n} أيام بهدوء. | There is a lot to catch up on, so we spread it over {n} days. |
+
+## 6. Review and mistakes (PLAN 6–7)
+
+| Key | Arabic | English |
+|---|---|---|
+| rateAgain | أعِد | Again |
+| rateHard | صعبة | Hard |
+| rateGood | جيدة | Good |
+| rateEasy | سهلة | Easy |
+| ratePrompt | كيف كانت هذه الصفحة؟ | How did this page go? |
+| rateCapped | مع {n} أخطاء، أعلى تقييم متاح هو «{rating}». | With {n} mistakes, the highest rating is {rating}. |
+| mistakeSheetTitle | نوع الخطأ | Mistake type |
+| mistakeSheetBody | اختر ما حدث في هذه الكلمة | Choose what happened with this word |
+| finish | إنهاء | Finish |
+| pageOf | صفحة {x} من {n} | Page {x} of {n} |
+
+## 7. Recitation check (PLAN 11)
+
+| Key | Arabic | English |
+|---|---|---|
+| reciteListen | اضغط وابدأ التلاوة | Tap and start reciting |
+| reciteListening | أستمع إليك… | Listening… |
+| reciteProcessing | أراجع تلاوتك… | Checking your recitation… |
+| reciteMicTitle | التسميع على هاتفك | Recitation check on your phone |
+| reciteMicBody | يستمع التطبيق إلى تلاوتك ويبيّن مواضع الخطأ. يجري ذلك على هاتفك فقط، ولا يخرج الصوت منه أبدًا. | The app listens to your recitation and shows where you made mistakes. This happens only on your phone; the audio never leaves it. |
+| reciteDisclaimer | التسميع هنا معين لك، ولا يغني عن الشيخ. يدعم رواية حفص عن عاصم فقط. | This check helps you; it does not replace a teacher. It supports Hafs 'an 'Asim only. |
+| reciteTryAgain | حاول مرة أخرى | Try again |
+| reciteLog | سجّل المراجعة | Log review |
+
+## 8. Empty and error states
+
+| Key | Arabic | English |
+|---|---|---|
+| emptyMistakes | لا أخطاء محفوظة بعد | No saved mistakes yet |
+| emptyMistakesHint | علّم الكلمات بالضغط المطوّل أثناء المراجعة. | Long-press a word during review to mark it. |
+| emptyStudents | لا طلاب في الحلقة بعد | No students in the halaqa yet |
+| emptyStudentsAction | أضف طالبًا | Add a student |
+| errorGeneric | تعذّر إكمال ذلك. حاول مرة أخرى. | That didn't work. Please try again. |
+
+## 9. Review notes
+
+- 2026-10-11 (M1): voice, glossary and first strings drafted. Read as a whole: consistent use of «المراجعة» (never «التكرار» or «المذاكرة»), «التسميع» only for the recitation checker, plurals checked against Arabic number agreement.

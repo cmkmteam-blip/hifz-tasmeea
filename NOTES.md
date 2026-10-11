@@ -70,6 +70,43 @@ Added: Settings → "Source code" with the URL as selectable text and a copy but
 | `lib/quran_data/text_uthmani.dart`, `fifteen_line_uthmani_layout.dart` and the IndoPak text/layout files | Text and line layouts matching the DigitalKhatt fonts; upstream commits record no source | **FLAG: source not recorded.** Very likely DigitalKhatt/QUL (Tarteel) data. Confirm the source and license with upstream before release. |
 | `LICENSE` | MIT, © 2023 Waqar Ahmed | Keep as is. |
 
+## M1: Design system
+
+Code: `lib/ui/theme/` (tokens), `lib/ui/ornament/`, `lib/ui/components/` (barrel `components.dart`), `lib/ui/brand/`, `lib/ui/format.dart`. Applied app-wide in `lib/main.dart` (Paper light, Night dark).
+
+Decisions:
+- **Display font: Amiri** (OFL), chosen over Noto Naskh Arabic after rendering both (`design/font_choice/display_fonts.png`). Amiri's classical Naskh and traditional ligatures fit the printed-mushaf direction; Noto Naskh was cleaner but generic and too close to the UI sans. Noto Naskh is not bundled. In English, headings use IBM Plex Sans Arabic (Amiri's Latin does not match the UI).
+- **Icons: Phosphor 2.1 fonts bundled directly** (`fonts/icons/`, MIT, regular + fill). The `phosphor_flutter` package (last release 2.1.0, May 2024) does not compile on Flutter 3.47 (`IconData` became a final class). Code points copied for the icons we use (`lib/ui/theme/app_icons.dart`). Only arrows/carets mirror in RTL (the package mirrored every icon).
+- **Dark semantic colors** (contrast >= 4.5:1 on Night surface): correct `#6CC79C`, mistake `#F08A76`, hesitation `#E5AE5F`, mutashabih `#A9ACF2`, hint `#BDB29A`. Sepia: `correct` darkened to `#286F51` (4.33 → 5.23 on sepia surface). All checked by `test/ui/theme/app_colors_test.dart`.
+- **Paper `hesitation` `#C9852B` is 2.9:1 on paper**: kept as the plan specifies but used only for marks/underlines, never text (documented in `AppColors`).
+- **Arabic line height >= 1.6x** applied on top of the type scale (display 32/40 becomes 32/51 in Arabic, etc.).
+- Component names that clash with Material: `AppCard`, `AppChip`, `AppDialog`, `AppBottomSheet`, `AppToast`. Extra: `Pressable` (shared pressed state), `SectionHeader`, `Gap`.
+- Mistake types differ by underline style as well as color (forgot solid, similar double, hesitation dashed, pronunciation dotted, added wavy) so meaning never relies on color alone.
+- First-letter mode shows the first grapheme plus a zero-width joiner so the letter keeps its connected (initial) form.
+- Upstream screens are themed but not yet redesigned; they are rebuilt in M2. The design lint (`test/design_lint_test.dart`: no raw `Color(`, `TextStyle(`, `Colors.*`, `Icons.*`) covers `lib/ui/` now; each redesigned folder is added to it.
+- Added `flutter_localizations` (SDK) for locale-aware goldens; ARB setup is M2.
+
+Brand (PLAN 3.9), all from `lib/ui/brand/brand_mark.dart`:
+- 3 icon variants for the human: `design/brand/icon_variants.png` (A outline, B solid, C seal). **A is installed provisionally.** Regenerate after the choice with `flutter test tool/brand/render_android_test.dart --dart-define=BRAND_VARIANT=<outline|solid|seal>` (writes adaptive foreground/background/monochrome, legacy and round icons for all densities, splash icon light/night, splash branding image ar/en × light/night, `store/icon-512.png`).
+- Splash: Android 12+ splash API (`values-v31`, `values-night-v31`) with paper/night background, the mark, and the app name in Amiri (Arabic) or Plex (English) as the branding image; pre-12 uses `launch_background.xml` with the same mark.
+- Feature graphics: `store/feature-graphic-ar.png`, `store/feature-graphic-en.png` (`tool/brand/feature_graphic_test.dart`).
+
+Goldens: `test/ui/goldens/<component>/<ar|en>_<paper|night>.png`, plus `cards/ar_paper_x1.3.png` for 130 % text. 61 golden/unit tests in `test/ui`, 72 tests total.
+
+### Design QA self-critique (M1)
+
+Fixed before commit:
+1. Juz heatmap: white digits on the middle tone were too faint. Light digits now only on the two darkest steps.
+2. RecordButton "processing" centre read as a settings gear (outlined star). Now a solid star inside the slowly turning rosette.
+3. Feature graphic: the faint rosette sat behind the tagline (rule: never behind readable text). Moved behind the mark.
+Also fixed: icon variant C's book covered the star points (book scaled to 74 %); `EmptyState` overflowed in short spaces (now scrolls when tight).
+
+Still to improve (later milestones):
+- The 8-point star in the app icon reads a little heavy at small sizes; revisit after the human picks a variant.
+- Toasts use the stock SnackBar entrance; replace with a calmer fade-rise in M2.
+- In-app "Licenses & credits" screen should also list the bundled fonts (register them with `LicenseRegistry`), M2/M12.
+
 ## Blocked / pending tasks for the human
 
-- None right now. (Developer Mode: done 2026-10-11.)
+- Choose one of the three app-icon variants (A, B or C) in `design/brand/icon_variants.png` (manual step 4). A is in place until then.
+- Developer Mode: done 2026-10-11.
