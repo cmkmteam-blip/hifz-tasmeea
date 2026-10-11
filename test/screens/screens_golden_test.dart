@@ -20,7 +20,7 @@ import 'package:quran_memorization_helper/screens/more/more_screen.dart';
 import 'package:quran_memorization_helper/screens/onboarding/memorized_selector.dart';
 import 'package:quran_memorization_helper/screens/onboarding/onboarding_flow.dart';
 import 'package:quran_memorization_helper/screens/settings/settings_screen.dart';
-import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
+import 'package:quran_memorization_helper/ui/components/components.dart';
 
 import '../helpers/fonts.dart';
 
@@ -239,6 +239,32 @@ void main() {
   _shot('more', () => const HomeShell(), tab: AppState.tabMore);
   _shot('settings', () => const SettingsScreen());
   _shot('about', () => const AboutScreen());
+  // Data section (M3): backup and restore.
+  _shot(
+    'settings_data',
+    () => const SettingsScreen(),
+    after: (t) async {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -4000));
+      await t.pump();
+    },
+  );
+  _shot(
+    'restore_confirm',
+    () => Builder(
+      builder: (context) {
+        final l = L10n.of(context);
+        return Scaffold(
+          body: AppDialog(
+            title: l.setRestoreConfirmTitle,
+            message: l.setRestoreConfirmBody,
+            confirmLabel: l.setRestoreConfirm,
+            cancelLabel: l.cancel,
+            destructive: true,
+          ),
+        );
+      },
+    ),
+  );
 
   // Mushaf (PLAN 4.5), chrome visible.
   _shot(

@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/quran_data/quran_text.dart';
-import 'dart:convert';
 import 'dart:async';
 
-import 'package:quran_memorization_helper/utils/utils.dart' as utils;
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
 import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
 
@@ -35,14 +34,14 @@ class ParaAyatModel extends ChangeNotifier {
   void dispose() async {
     if (timer?.isActive ?? false) {
       timer?.cancel();
-      await saveToDisk();
+      await save();
     }
     super.dispose();
   }
 
   void persist() {
     timer?.cancel();
-    timer = Timer(const Duration(seconds: 1), () => saveToDisk());
+    timer = Timer(const Duration(seconds: 1), () => save());
   }
 
   // Only for testing,
@@ -282,31 +281,36 @@ class ParaAyatModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<(bool, Object?)> readJsonDB({String? path}) async {
+  /// Loads marked words and bookmarks from the database.
+  Future<(bool, Object?)> load() async {
     try {
-      final Map<String, dynamic> json =
-          path == null
-              ? await utils.readJsonFile("ayatsdb")
-              : await utils.readJsonFromFilePath(path);
-      resetfromJson(json);
+      final store = HifzStore.instance;
+      final byAyah = <int, List<int>>{};
+      for (final w in await store.markedWords()) {
+        (byAyah[w.ayahIdx] ??= []).add(w.word);
+      }
+      _ayats = [
+        for (final e in byAyah.entries)
+          Ayat("", e.value.toSet().toList()..sort(), ayahIdx: e.key),
+      ]..sort((a, b) => a.ayahIdx - b.ayahIdx);
+      _bookmarks = await store.bookmarks();
+      notifyListeners();
       return (true, null);
     } catch (e) {
       return (false, e);
     }
   }
 
-  Future<void> saveToDisk({String? fileName}) async {
-    await utils.saveJsonToDisk(jsonStringify(), fileName ?? "ayatsdb");
-  }
-
-  String jsonStringify() =>
-      const JsonEncoder.withIndent("  ").convert(toJson());
-
-  Map<String, dynamic> toJson() {
-    Map<String, dynamic> json = {};
-    json["ayats"] = _ayats;
-    json["bookmarks"] = _bookmarks;
-    json["version"] = VERSION;
-    return json;
+  /// Writes marked words and bookmarks to the database (one transaction
+  /// each; removed marks are kept as resolved).
+  Future<void> save() async {
+    timer?.cancel();
+    final now = DateTime.now();
+    final store = HifzStore.instance;
+    await store.syncMarkedWords([
+      for (final a in _ayats)
+        for (final w in a.markedWords) (ayahIdx: a.ayahIdx, word: w),
+    ], now);
+    await store.setBookmarks(_bookmarks, now);
   }
 }

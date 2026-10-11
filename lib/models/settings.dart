@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'dart:convert';
 import 'dart:async';
 import 'dart:core';
-import 'package:quran_memorization_helper/utils/utils.dart' as utils;
+import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
 import 'package:quran_memorization_helper/utils/utils.dart';
 
@@ -310,17 +309,23 @@ class Settings extends ChangeNotifier {
     }
   }
 
-  Future<void> saveToDisk() async {
-    String json = const JsonEncoder.withIndent("  ").convert(toJson());
-    await utils.saveJsonToDisk(json, "settings");
+  /// Writes the preferences to the database; memorized pages go to
+  /// `memorized_units`.
+  Future<void> save() async {
+    timer?.cancel();
+    final store = HifzStore.instance;
+    final json = toJson()..remove('memorizedPages');
+    await store.writeSettings(json);
+    await store.setMemorizedPages(_memorizedPages);
   }
 
   Future<void> readSettings() async {
     try {
-      final Map<String, dynamic> json = await utils.readJsonFile("settings");
-      initFromJson(json);
+      final store = HifzStore.instance;
+      initFromJson(await store.readSettings());
+      _memorizedPages = List.unmodifiable(await store.memorizedPages());
     } catch (e) {
-      // nothing for now
+      debugPrint('Settings not read: $e');
     }
   }
 
@@ -330,7 +335,7 @@ class Settings extends ChangeNotifier {
       return;
     }
     _currentReadingPage = page;
-    await saveToDisk();
+    await save();
   }
 
   void saveScrollPositionDelayed(int page) {
@@ -343,7 +348,7 @@ class Settings extends ChangeNotifier {
 
   void persist({int seconds = 1}) {
     timer?.cancel();
-    timer = Timer(Duration(seconds: seconds), saveToDisk);
+    timer = Timer(Duration(seconds: seconds), save);
   }
 
   static double _defaultTextFontSize() {

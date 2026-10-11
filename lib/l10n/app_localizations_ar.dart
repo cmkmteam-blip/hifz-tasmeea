@@ -624,6 +624,26 @@ class L10nAr extends L10n {
   String get setRestorePick => 'اختر ملف النسخة الاحتياطية';
 
   @override
+  String get setRestoreConfirmTitle => 'استعادة هذه النسخة؟';
+
+  @override
+  String get setRestoreConfirmBody =>
+      'ستحلّ بيانات الملف محلّ ما على هذا الهاتف: المحفوظ والمراجعات والأخطاء والإعدادات.';
+
+  @override
+  String get setRestoreConfirm => 'استعد النسخة';
+
+  @override
+  String get setRestoreTooNew =>
+      'هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق ثم أعد المحاولة.';
+
+  @override
+  String get setRestoreUnknown => 'هذا الملف ليس نسخة احتياطية من التطبيق.';
+
+  @override
+  String get setRestoreProfile => 'هذا ملف طالب واحد، ويُفتح من الحلقة.';
+
+  @override
   String get setVersion => 'الإصدار';
 
   @override

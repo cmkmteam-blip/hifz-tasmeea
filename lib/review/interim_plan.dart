@@ -1,9 +1,10 @@
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import '../utils/utils.dart' as utils;
+import '../data/database.dart' show ReviewMode;
+import '../data/hifz_store.dart';
+import '../data/legacy_import.dart' show interimPlanKey;
 
 /// Today's review before the FSRS scheduler exists (M2 only; replaced in M4).
 ///
@@ -105,7 +106,7 @@ abstract final class InterimPlanner {
   }
 }
 
-/// One finished page review (kept for the M3 migration).
+/// One finished page review.
 @immutable
 class InterimReviewLog {
   const InterimReviewLog(this.page, this.at);
@@ -117,12 +118,11 @@ class InterimReviewLog {
       InterimReviewLog(j['page'] as int, DateTime.parse(j['at'] as String));
 }
 
-/// Persists the interim plan in `review_plan.json` next to the upstream data.
+/// Keeps the interim plan in the database: its state as one settings
+/// value, finished pages as `review_logs`.
 class InterimReviewStore extends ChangeNotifier {
   InterimReviewStore._();
   static final InterimReviewStore instance = InterimReviewStore._();
-
-  static const _file = 'review_plan';
 
   DailyPlan? _plan;
   int _cursor = 0;
@@ -135,8 +135,18 @@ class InterimReviewStore extends ChangeNotifier {
   List<InterimReviewLog> get logs => List.unmodifiable(_logs);
 
   Future<void> load() async {
+    final store = HifzStore.instance;
     try {
-      final j = await utils.readJsonFile(_file);
+      final j =
+          ((await store.readValue(interimPlanKey)) as Map?)
+              ?.cast<String, dynamic>() ??
+          const {};
+      _logs
+        ..clear()
+        ..addAll([
+          for (final r in await store.reviewLogs())
+            InterimReviewLog(r.unitPage - 1, r.reviewedAt),
+        ]);
       if (j.isNotEmpty) {
         _cursor = j['cursor'] as int? ?? 0;
         _plan =
@@ -148,12 +158,6 @@ class InterimReviewStore extends ChangeNotifier {
         _completed
           ..clear()
           ..addAll(((j['completed'] as List?) ?? const []).cast<String>());
-        _logs
-          ..clear()
-          ..addAll([
-            for (final l in (j['logs'] as List?) ?? const [])
-              InterimReviewLog.fromJson((l as Map).cast<String, dynamic>()),
-          ]);
       }
     } catch (_) {
       // A damaged plan file only loses today's plan; start fresh.
@@ -195,6 +199,9 @@ class InterimReviewStore extends ChangeNotifier {
     _plan = plan.copyWith(done: {...plan.done, page});
     _logs.add(InterimReviewLog(page, now));
     if (_plan!.isComplete) _completed.add(plan.date);
+    HifzStore.instance
+        .addReviewLog(page: page, at: now, mode: ReviewMode.interim)
+        .catchError((Object e) => debugPrint('Review not saved: $e'));
     _save();
     notifyListeners();
   }
@@ -221,12 +228,12 @@ class InterimReviewStore extends ChangeNotifier {
   }
 
   void _save() {
-    final json = const JsonEncoder.withIndent('  ').convert({
-      'cursor': _cursor,
-      'plan': _plan?.toJson(),
-      'completed': _completed.toList()..sort(),
-      'logs': [for (final l in _logs) l.toJson()],
-    });
-    utils.saveJsonToDisk(json, _file).catchError((_) {});
+    HifzStore.instance
+        .writeValue(interimPlanKey, {
+          'cursor': _cursor,
+          'plan': _plan?.toJson(),
+          'completed': _completed.toList()..sort(),
+        })
+        .catchError((Object e) => debugPrint('Plan not saved: $e'));
   }
 }

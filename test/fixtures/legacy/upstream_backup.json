@@ -1,0 +1,8 @@
+{
+  "db": {
+    "ayats": [{"idx": 9, "words": [0]}, {"idx": 141, "words": [0, 1]}],
+    "bookmarks": [5],
+    "version": 1
+  },
+  "settings": {"themeMode": 0, "mushaf": 0, "currentReadingPage": 7}
+}

@@ -1,55 +1,40 @@
 // ignore_for_file: avoid_print
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:path_provider/path_provider.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'dart:io';
 import 'dart:convert';
 
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:quran_memorization_helper/data/hifz_store.dart';
+import 'package:quran_memorization_helper/data/legacy_import.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
-
-Future<String> getDocPath() async {
-  Directory docs = await getApplicationDocumentsDirectory();
-  return docs.path;
-}
-
-dynamic getDiskJson() async {
-  final path = await getDocPath();
-  File jsonFile = File("$path${Platform.pathSeparator}ayatsdb.json");
-  String jsonText = await jsonFile.readAsString();
-  return jsonDecode(jsonText);
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   ParaAyatModel model = ParaAyatModel();
+  final store = HifzStore.instance;
 
   setUpAll(() async {
-    PathProviderPlatform.instance = FakePath();
-    Directory docs = await getApplicationDocumentsDirectory();
-    File jsonFile = File("${docs.path}${Platform.pathSeparator}ayatsdb.json");
-    await jsonFile.writeAsString(initData);
-    print("Created test db ${jsonFile.path}");
-    await model.readJsonDB();
+    await store.openInMemory();
+    // The oldest upstream format, imported like a first launch.
+    await importLegacy(
+      store,
+      LegacyData(ayatsDb: jsonDecode(initData)),
+      now: DateTime(2026, 10, 11),
+    );
+    await model.load();
   });
+
+  tearDownAll(() => store.close());
 
   test("ParaAyatModel initial state", () async {
     expect(model.ayahs.length, 3);
-    await model.saveToDisk();
-
-    final diskJson = await getDiskJson();
-    final expected = jsonDecode('''{
-  "ayats": [
-      {"idx": 9, "words": [0]},
-      {"idx": 141, "words": [0]},
-      {"idx": 144, "words": [0]}
-  ],
-  "bookmarks": [],
-  "version": 1
-  }''');
-    expect(diskJson, equals(expected));
+    await model.save();
+    expect(await store.markedWords(), [
+      (ayahIdx: 9, word: 0),
+      (ayahIdx: 141, word: 0),
+      (ayahIdx: 144, word: 0),
+    ]);
+    expect(await store.bookmarks(), isEmpty);
   });
 
   test('ParaAyatModel test modify model', () async {
@@ -68,13 +53,7 @@ void main() {
 
     // wait one and a half second for save to happen
     await Future.delayed(const Duration(seconds: 1, milliseconds: 500), () {});
-
-    // our backup file should be there
-    final docPath = await getDocPath();
-    expect(
-      File("$docPath${Platform.pathSeparator}ayatsdb_bck.json").existsSync(),
-      isTrue,
-    );
+    expect((await store.markedWords()).first, (ayahIdx: 4, word: 0));
 
     model.removeMarkedWordInAyat(4, 0);
     expect(model.ayahs.length, 3);
@@ -102,33 +81,6 @@ void main() {
 
     print("test add invalid ayah OK");
   });
-
-  tearDownAll(() async {
-    Directory docs = await getApplicationDocumentsDirectory();
-    File jsonFile = File("${docs.path}${Platform.pathSeparator}ayatsdb.json");
-    File jsonBckFile = File(
-      "${docs.path}${Platform.pathSeparator}ayatsdb_bck.json",
-    );
-    await jsonFile.delete();
-    print("deleted test db file");
-    if (jsonBckFile.existsSync()) {
-      await jsonBckFile.delete();
-      print("deleted test db backup file");
-    }
-  });
-}
-
-class FakePath extends Fake
-    with MockPlatformInterfaceMixin
-    implements PathProviderPlatform {
-  // A private folder per test file, so files that run in parallel do not
-  // overwrite each other's ayatsdb*.json.
-  static final Directory dir = Directory.systemTemp.createTempSync('qmh_test_');
-
-  @override
-  Future<String> getApplicationDocumentsPath() async {
-    return dir.path;
-  }
 }
 
 String initData = '''

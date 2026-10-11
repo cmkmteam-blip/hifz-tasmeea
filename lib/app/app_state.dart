@@ -21,9 +21,19 @@ class AppState extends ChangeNotifier {
   String? loadError;
 
   Future<void> _load() async {
-    final (ok, error) = await model.readJsonDB();
+    final (ok, error) = await model.load();
     if (!ok) loadError = '$error';
     await InterimReviewStore.instance.load();
+  }
+
+  /// Re-reads everything from the database (after a restore).
+  Future<void> reloadFromStore() async {
+    await Settings.instance.readSettings();
+    Settings.instance.notifyListeners();
+    final (ok, error) = await model.load();
+    loadError = ok ? null : '$error';
+    await InterimReviewStore.instance.load();
+    notifyListeners();
   }
 
   // --- Navigation between tabs ---

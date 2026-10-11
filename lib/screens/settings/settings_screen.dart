@@ -1,13 +1,16 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
 import '../../app/l10n.dart';
+import '../../data/hifz_file.dart';
+import '../../data/hifz_store.dart';
 import '../../models/settings.dart';
+import '../../quran_data/quran_text.dart';
 import '../../ui/components/components.dart';
-import '../../utils/utils.dart';
 import '../onboarding/memorized_selector.dart';
 import '../onboarding/onboarding_flow.dart';
 
@@ -234,12 +237,13 @@ class SettingsScreen extends StatelessWidget {
               SettingsRow(
                 icon: AppIcons.export,
                 title: l.setBackup,
-                value: null,
+                subtitle: l.setBackupSub,
                 onTap: () => _backup(context),
               ),
               SettingsRow(
                 icon: AppIcons.import,
                 title: l.setRestore,
+                subtitle: l.setRestoreSub,
                 onTap: () => _restore(context),
               ),
             ],
@@ -327,19 +331,39 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  /// Exports everything as a `.hifz` file the user saves where they like
+  /// (PLAN 5.4).
   static Future<void> _backup(BuildContext context) async {
     final l = context.l10n;
+    final app = AppScope.read(context);
     try {
-      final ok = await backupData(AppScope.read(context).model);
-      if (ok && context.mounted) AppToast.show(context, l.setBackupDone);
+      // Write pending changes first so the file has everything.
+      await Settings.instance.save();
+      await app.model.save();
+      final now = AppState.clock();
+      final json = await HifzFile.export(HifzStore.instance, now: now);
+      final bytes = Uint8List.fromList(HifzFile.encode(json));
+      final name = HifzFile.fileName(now);
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: l.setBackup,
+        fileName: name,
+        bytes: bytes,
+      );
+      if (path == null) return;
+      // Desktop pickers only return the path.
+      if (!Platform.isAndroid && !Platform.isIOS) {
+        await File(path).writeAsBytes(bytes, flush: true);
+      }
+      if (context.mounted) AppToast.show(context, l.setBackupDone);
     } catch (e) {
       if (context.mounted) _error(context, '$e');
     }
   }
 
+  /// Restores a `.hifz` file, or a JSON backup from the upstream app.
   static Future<void> _restore(BuildContext context) async {
     final l = context.l10n;
-    final model = AppScope.read(context).model;
+    final app = AppScope.read(context);
     try {
       try {
         await FilePicker.platform.clearTemporaryFiles();
@@ -347,31 +371,82 @@ class SettingsScreen extends StatelessWidget {
       final result = await FilePicker.platform.pickFiles(
         dialogTitle: l.setRestorePick,
         type: FileType.any, // allowedExtensions fails on Android <= 9
+        withData: true,
       );
-      final path = result?.paths.firstOrNull;
-      if (path == null) return;
-      final json = await readJsonFromFilePath(path);
-      final s = Settings.instance;
-      if (json.containsKey('db')) {
-        model.resetfromJson(json['db']);
-        final restored = Map<String, dynamic>.from(json['settings'] as Map);
-        // Backups from the upstream app have no onboarding/language keys;
-        // keep this device's answers for those.
-        restored.putIfAbsent('onboardingDone', () => s.onboardingDone);
-        restored.putIfAbsent('language', () => s.language);
-        restored.putIfAbsent('memorizedPages', () => s.memorizedPages);
-        s.initFromJson(restored, notify: true);
-        s.persist();
-      } else {
-        model.resetfromJson(json);
+      final file = result?.files.firstOrNull;
+      if (file == null || !context.mounted) return;
+      final bytes = file.bytes ?? await File(file.path!).readAsBytes();
+      if (!context.mounted) return;
+      final contents = HifzFile.decode(bytes);
+      switch (contents) {
+        case HifzContents(isProfile: true):
+          if (context.mounted) _message(context, l.setRestoreProfile);
+          return;
+        case HifzContents():
+          final ok = await AppDialog.show(
+            context,
+            AppDialog(
+              title: l.setRestoreConfirmTitle,
+              message: l.setRestoreConfirmBody,
+              confirmLabel: l.setRestoreConfirm,
+              cancelLabel: l.cancel,
+              destructive: true,
+            ),
+          );
+          if (ok != true) return;
+          Settings.instance.timer?.cancel();
+          app.model.timer?.cancel();
+          await HifzFile.import(HifzStore.instance, contents);
+          await app.reloadFromStore();
+        case LegacyContents(:final json):
+          await _restoreLegacy(app, json);
       }
-      await model.saveToDisk();
       if (context.mounted) {
-        AppToast.show(context, l.setRestoreDone(result!.names.first ?? ''));
+        AppToast.show(context, l.setRestoreDone(file.name));
       }
+    } on HifzFileException catch (e) {
+      if (!context.mounted) return;
+      _message(
+        context,
+        e.error == HifzFileError.tooNew
+            ? l.setRestoreTooNew
+            : l.setRestoreUnknown,
+      );
     } catch (e) {
       if (context.mounted) _error(context, '$e');
     }
+  }
+
+  /// Upstream backups: `{"db": ..., "settings": ...}` or a bare
+  /// `ayatsdb.json`. Marks are merged into the database like edits.
+  static Future<void> _restoreLegacy(
+    AppState app,
+    Map<String, dynamic> json,
+  ) async {
+    final s = Settings.instance;
+    final model = app.model;
+    if (json.containsKey('db')) {
+      final restored = Map<String, dynamic>.from(json['settings'] as Map);
+      // Backups from the upstream app have no onboarding/language keys;
+      // keep this device's answers for those.
+      restored.putIfAbsent('onboardingDone', () => s.onboardingDone);
+      restored.putIfAbsent('language', () => s.language);
+      restored.putIfAbsent('memorizedPages', () => s.memorizedPages);
+      s.initFromJson(restored, notify: true);
+      await s.save();
+    }
+    // Word indexes are checked against the mushaf text.
+    QuranText.instance.loadData(s.mushaf);
+    model.resetfromJson((json['db'] as Map?)?.cast<String, dynamic>() ?? json);
+    await model.save();
+  }
+
+  static void _message(BuildContext context, String message) {
+    final l = context.l10n;
+    AppDialog.show(
+      context,
+      AppDialog(title: l.setRestore, message: message, confirmLabel: l.ok),
+    );
   }
 
   static void _error(BuildContext context, String detail) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/app/home_shell.dart';
+import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/screens/onboarding/onboarding_flow.dart';
@@ -11,6 +12,7 @@ import 'package:quran_memorization_helper/utils/routing.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await HifzStore.instance.open();
   await Settings.instance.readSettings();
   runApp(MyApp());
 }

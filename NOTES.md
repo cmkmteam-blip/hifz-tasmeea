@@ -145,6 +145,44 @@ Still to improve:
 - The page header row of the mushaf (surah, page, juz) sits under the top bar while the chrome is shown; consider merging them.
 - Ayah numbers inside the page come from the font; check the small-screen line fit for IndoPak layouts (screenshots cover Madinah only).
 
+## M3: Local database
+
+Structure: `lib/data/` — `database.dart` (drift schema, generated `database.g.dart` committed), `hifz_store.dart` (the only access point; converts the app's 0-based indexes to the database's human numbering), `legacy_import.dart`, `local_backup.dart`, `hifz_file.dart`. Regenerate with `dart run build_runner build` (`build.yaml` limits the builder to `database.dart`).
+
+Choices:
+- **drift 2.35 + sqlite3 3.7** (MIT; SQLite itself is public domain). `sqlite3` 3.x ships SQLite through a Dart build hook: at **build time** it downloads a prebuilt `libsqlite3.so` from the package's GitHub release and checks it against hashes pinned in the package. Nothing is fetched at runtime; the release manifest still has no INTERNET permission. Cost: ~1.7 MB per ABI in the APK (~0.8 MB per device with Play's split APKs). `drift_flutter` was not used: opening the file ourselves gives us its path for backups and recovery.
+- **Numbering in the database is the printed one**: page numbers, surah and ayah from 1. Word indexes keep the upstream numbering (from 0) because the mushaf layouts use it.
+- **Atomic writes:** every multi-row change (settings, memorized set, marks, bookmarks, migration, import) is one transaction or batch. The upstream JSON write-rename dance is gone.
+- **Rolling local backup:** at launch, one `VACUUM INTO` copy per day in `backups/`, newest 7 kept. If the database fails `PRAGMA quick_check` at launch, it is moved aside (`hifz.sqlite.damaged-<time>`, never deleted) and the newest healthy backup takes its place.
+- **One-time migration** (`LegacyImport.runOnce`): `settings.json`, `ayatsdb.json` (all upstream formats) and M2's `review_plan.json`, falling back to the upstream `_bck` safety copies; unreadable files are skipped. Import and "done" flag share one transaction. Files then move to `legacy/` (kept). Fixture tests in `test/data/` and `test/fixtures/legacy/`.
+
+Schema (PLAN 5.3) and deviations:
+- Tables as planned: `profiles`, `memorized_units`, `review_logs`, `mistakes`, `weak_ayahs`, `mutashabihat_progress`, `settings`. All child rows reference `profiles` with ON DELETE CASCADE (foreign keys on).
+- **Added `bookmarks`** (profile_id, page_number, created_at): the upstream app has bookmarks and they belong to a profile.
+- `review_logs.rating` is **nullable**: M2 interim reviews had no rating. Their `mode` is `interim`; M4 can treat them as "reviewed, no rating".
+- `memorized_units.status`: `memorized | learning | removed`. Taking a page out of the memorized set marks it `removed` and **keeps its scheduler state**, so adding it back loses nothing.
+- Upstream "marked words" are `mistakes` with `type = marked`, `source = self`. Unmarking sets `resolved_at` instead of deleting (history for the "≥2 unresolved mistakes in 30 days" rule, PLAN 6.2). Teacher and ASR mistakes are never touched by this sync.
+- `settings` holds one JSON value per key. Keys starting with `_` are internal (migration flag, interim plan state) and hidden from preferences.
+- Page numbers belong to the current mushaf. Changing the mushaf converts the memorized set by juz (M2) and the old pages become `removed`; their scheduling state does not carry over. Acceptable for a rare action; revisit in M4 if needed.
+
+`.hifz` file (PLAN 5.4):
+- gzip-compressed JSON: `format`, `schemaVersion` (= `AppDatabase.version`), `scope` (`all` | `profile`), `exportedAt`, `settings` (scope all), `profiles[]` with their rows. Dates as ISO 8601 text. Gzip rather than zip: no extra dependency, and the content is one document.
+- Settings → Back up saves it through the system "save as" picker (`file_picker` `saveFile`, no storage permission). The upstream `backupDB` method channel in `MainActivity` was removed.
+- Restore accepts `.hifz` (asks first, then replaces everything in one transaction) and upstream JSON backups (merged like edits). Files from a newer schema are refused with a clear message. Profile files are reserved for Halaqa (M8) and refused here for now.
+
+Fixed along the way: since M2 the marked-ayah file could be read before the mushaf text was loaded, and the upstream validation then reset word indexes to 0. Loading now comes from the database (no validation needed), and the legacy import loads the right mushaf text before validating.
+
+### Design QA self-critique (M3)
+
+Little UI changed. Reviewed `settings_data` and `restore_confirm` screenshots (ar/en, light/dark, both phones).
+1. Back up / Restore rows had no explanation although the strings existed; they now show their hint lines.
+2. Restore replaces data, so its confirmation uses the destructive tone and says exactly what is replaced.
+3. Restore errors used to show raw exception text for wrong files; now "not a backup from this app" or "from a newer version, update first".
+
+Still to improve:
+- Show "last backup: <date>" under Back up, and gently suggest a backup after the first month of reviews (M7 reminders).
+- The local `backups/` copies are invisible to the user; a "restore an automatic copy" screen could help after a bad import.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.

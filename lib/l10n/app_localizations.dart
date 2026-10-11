@@ -1105,6 +1105,42 @@ abstract class L10n {
   /// **'اختر ملف النسخة الاحتياطية'**
   String get setRestorePick;
 
+  /// No description provided for @setRestoreConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة هذه النسخة؟'**
+  String get setRestoreConfirmTitle;
+
+  /// No description provided for @setRestoreConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحلّ بيانات الملف محلّ ما على هذا الهاتف: المحفوظ والمراجعات والأخطاء والإعدادات.'**
+  String get setRestoreConfirmBody;
+
+  /// No description provided for @setRestoreConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعد النسخة'**
+  String get setRestoreConfirm;
+
+  /// No description provided for @setRestoreTooNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق ثم أعد المحاولة.'**
+  String get setRestoreTooNew;
+
+  /// No description provided for @setRestoreUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الملف ليس نسخة احتياطية من التطبيق.'**
+  String get setRestoreUnknown;
+
+  /// No description provided for @setRestoreProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا ملف طالب واحد، ويُفتح من الحلقة.'**
+  String get setRestoreProfile;
+
   /// No description provided for @setVersion.
   ///
   /// In ar, this message translates to:

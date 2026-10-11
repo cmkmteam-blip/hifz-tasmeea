@@ -1,0 +1,9 @@
+{
+  "ayats": [
+    {"idx": 0, "words": [1, 2]},
+    {"idx": 7, "words": [5]},
+    {"idx": 290, "words": [0, 0, 3]}
+  ],
+  "bookmarks": [3, 10, 3],
+  "version": 1
+}

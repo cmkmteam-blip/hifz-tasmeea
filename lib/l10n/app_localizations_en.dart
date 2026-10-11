@@ -605,6 +605,27 @@ class L10nEn extends L10n {
   String get setRestorePick => 'Choose the backup file';
 
   @override
+  String get setRestoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String get setRestoreConfirmBody =>
+      'The file replaces what is on this phone: memorized pages, reviews, mistakes and settings.';
+
+  @override
+  String get setRestoreConfirm => 'Restore';
+
+  @override
+  String get setRestoreTooNew =>
+      'This backup comes from a newer version of the app. Update the app, then try again.';
+
+  @override
+  String get setRestoreUnknown => 'This file isn\'t a backup from this app.';
+
+  @override
+  String get setRestoreProfile =>
+      'This is a single student file. Open it from Halaqa.';
+
+  @override
   String get setVersion => 'Version';
 
   @override
