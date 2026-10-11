@@ -215,6 +215,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
             : (1 - (mistakes + hints * 0.5) / words).clamp(0.0, 1.0);
     final preview = store.preview(item.page, now);
     final max = RatingCap.maxFor(mistakes);
+    final offered = RatingChoices.offered(easy: store.easyAllowed(item.page));
 
     final rating = await AppBottomSheet.show<ReviewRating>(
       context,
@@ -234,15 +235,14 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                 ],
                 ratingPrompt: l.ratePrompt,
                 ratings: [
-                  for (final r in ReviewRating.values)
+                  for (final r in offered)
                     RatingOption(
                       _ratingLabel(l, r),
                       detail: context.inDays(preview[r] ?? 1),
                       enabled: RatingCap.allows(r, mistakes),
                     ),
                 ],
-                onRate:
-                    (i) => Navigator.of(context).pop(ReviewRating.values[i]),
+                onRate: (i) => Navigator.of(context).pop(offered[i]),
                 note:
                     mistakes > 0
                         ? l.rateMistakes(
@@ -501,12 +501,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   }
 }
 
-String _ratingLabel(L10n l, ReviewRating r) => switch (r) {
-  ReviewRating.again => l.rateAgain,
-  ReviewRating.hard => l.rateHard,
-  ReviewRating.good => l.rateGood,
-  ReviewRating.easy => l.rateEasy,
-};
+String _ratingLabel(L10n l, ReviewRating r) => ratingLabel(l, r);
 
 /// The six recall modes as chips, with the Hide unit next to Hide.
 class _ModeBar extends StatelessWidget {
@@ -571,6 +566,7 @@ String recallModeLabel(L10n l, RecallMode m) => switch (m) {
   RecallMode.nextAyah => l.modeNextAyah,
   RecallMode.fillGap => l.modeFillGap,
   RecallMode.ayahEnding => l.modeAyahEnding,
+  RecallMode.firstWord => l.modeFirstWord,
 };
 
 /// The mushaf page under review, in the reading palette.
@@ -785,14 +781,15 @@ class _RatingSheet extends StatelessWidget {
         children: [
           RatingButtons(
             ratings: [
-              for (final r in ReviewRating.values)
+              for (final r in RatingChoices.offered())
                 RatingOption(
                   _ratingLabel(l, r),
                   detail: context.inDays(preview[r] ?? 1),
                   enabled: RatingCap.allows(r, mistakes),
                 ),
             ],
-            onRate: (i) => Navigator.of(context).pop(ReviewRating.values[i]),
+            onRate:
+                (i) => Navigator.of(context).pop(RatingChoices.offered()[i]),
           ),
           if (note != null) ...[
             const Gap(AppSpace.s12),

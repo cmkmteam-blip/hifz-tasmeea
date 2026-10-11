@@ -1102,19 +1102,19 @@ abstract class L10n {
   /// No description provided for @rateAgain.
   ///
   /// In ar, this message translates to:
-  /// **'أعِد'**
+  /// **'أخطأت'**
   String get rateAgain;
 
   /// No description provided for @rateHard.
   ///
   /// In ar, this message translates to:
-  /// **'صعبة'**
+  /// **'احتجت تلميحًا'**
   String get rateHard;
 
   /// No description provided for @rateGood.
   ///
   /// In ar, this message translates to:
-  /// **'جيدة'**
+  /// **'أتقنتها'**
   String get rateGood;
 
   /// No description provided for @rateEasy.
@@ -2460,6 +2460,132 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'يُدمج في سجلّك ما سجّله لك المعلّم'**
   String get halaqaReceiveSub;
+
+  /// No description provided for @modeFirstWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول كلمة'**
+  String get modeFirstWord;
+
+  /// No description provided for @moreSurahTest.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبار في سورة'**
+  String get moreSurahTest;
+
+  /// No description provided for @moreSurahTestSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات عشوائية من سورة تحفظها'**
+  String get moreSurahTestSub;
+
+  /// No description provided for @surahTestPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة'**
+  String get surahTestPick;
+
+  /// No description provided for @surahTestPickSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من السور التي تحفظها'**
+  String get surahTestPickSub;
+
+  /// No description provided for @surahTestNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا سور محفوظة بعد. حدّد محفوظاتك من الإعدادات.'**
+  String get surahTestNone;
+
+  /// No description provided for @surahTestCue.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلميح'**
+  String get surahTestCue;
+
+  /// No description provided for @surahTestCueNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الآية فقط'**
+  String get surahTestCueNone;
+
+  /// No description provided for @surahTestCueFirstWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول كلمة'**
+  String get surahTestCueFirstWord;
+
+  /// No description provided for @surahTestCuePrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية السابقة'**
+  String get surahTestCuePrevious;
+
+  /// No description provided for @surahTestCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الآيات'**
+  String get surahTestCount;
+
+  /// No description provided for @surahTestStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الاختبار'**
+  String get surahTestStart;
+
+  /// No description provided for @surahTestRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآية من حفظك، ثم أظهرها.'**
+  String get surahTestRecite;
+
+  /// No description provided for @surahTestBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلها:'**
+  String get surahTestBefore;
+
+  /// No description provided for @surahTestStartsWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ بـ:'**
+  String get surahTestStartsWith;
+
+  /// No description provided for @surahTestReveal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الآية'**
+  String get surahTestReveal;
+
+  /// No description provided for @surahTestHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كانت؟'**
+  String get surahTestHow;
+
+  /// No description provided for @surahTestResultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجة الاختبار'**
+  String get surahTestResultTitle;
+
+  /// No description provided for @surahTestResultBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتقنت {mastered} من {total}.'**
+  String surahTestResultBody(String mastered, String total);
+
+  /// No description provided for @surahTestWeakNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات التي أخطأت فيها أُضيفت إلى مراجعتك.'**
+  String get surahTestWeakNote;
+
+  /// No description provided for @surahTestAllGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آيات تحتاج إعادة، بارك الله فيك.'**
+  String get surahTestAllGood;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -139,4 +139,18 @@ void main() {
       }
     });
   });
+
+  test('rating choices: three, Easy after three successes in a row', () {
+    expect(RatingChoices.offered(), [
+      ReviewRating.again,
+      ReviewRating.hard,
+      ReviewRating.good,
+    ]);
+    expect(RatingChoices.offered(easy: true).last, ReviewRating.easy);
+    expect(RatingChoices.easyAllowed([3, 4]), isFalse);
+    expect(RatingChoices.easyAllowed([1, 3, 3, 4]), isTrue);
+    expect(RatingChoices.easyAllowed([3, 3, 2]), isFalse);
+    expect(RatingChoices.easyAllowed([null, 3, 3, 3]), isTrue);
+    expect(RatingChoices.easyAllowed([3, 3, null]), isFalse);
+  });
 }

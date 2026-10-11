@@ -204,18 +204,16 @@ class _MutDrillViewState extends State<MutDrillView> {
       );
       return RatingButtons(
         ratings: [
-          for (final r in ReviewRating.values)
-            RatingOption(switch (r) {
-              ReviewRating.again => l.rateAgain,
-              ReviewRating.hard => l.rateHard,
-              ReviewRating.good => l.rateGood,
-              ReviewRating.easy => l.rateEasy,
-            }, detail: context.inDays(preview[r] ?? 1)),
+          for (final r in RatingChoices.offered())
+            RatingOption(
+              ratingLabel(l, r),
+              detail: context.inDays(preview[r] ?? 1),
+            ),
         ],
         onRate:
             widget.busy
                 ? null
-                : (i) => widget.onDone(ReviewRating.values[i], null),
+                : (i) => widget.onDone(RatingChoices.offered()[i], null),
       );
     }
     final chosen = _chosen;

@@ -121,6 +121,28 @@ void main() {
     expect(c.hints, 1);
   });
 
+  test(
+    'first word: only the first word of each ayah; a tap reveals the ayah',
+    () {
+      final c = page(RecallMode.firstWord);
+      expect(looks(c), ['S', '_', '_', '_', 'S', '_', '_']);
+      expect(c.onWordTap(2, 2, 2), isTrue);
+      expect(looks(c), ['S', '_', '_', '_', 'S', 'S', 'S']);
+      expect(c.hints, 1);
+      c.revealNext();
+      expect(c.allShown, isTrue);
+      expect(c.hints, 2);
+    },
+  );
+
+  test('first word: an ayah that began on the previous page', () {
+    final c = RecallController(mode: RecallMode.firstWord)..startPage(2);
+    c.register(0, 5, 4);
+    c.register(0, 5, 5);
+    expect(c.look(0, 5, 4), WordLook.shown);
+    expect(c.look(0, 5, 5), WordLook.hidden);
+  });
+
   test('changing mode or page starts over', () {
     final c = page(RecallMode.hide)..revealAll();
     expect(c.allShown, isTrue);
