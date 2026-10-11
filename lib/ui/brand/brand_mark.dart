@@ -10,6 +10,9 @@ import '../theme/app_colors.dart';
 /// mushaf, primary green on paper with a gold hairline. Drawn in code so the
 /// launcher icons, splash, store graphics and in-app uses all come from one
 /// source (`tools/brand` renders the PNGs).
+/// The variant chosen by the owner (2026-10-11): B, solid.
+const BrandVariant kBrandVariant = BrandVariant.solid;
+
 enum BrandVariant {
   /// A: outlined star and book on paper, gold hairline circle.
   outline,
@@ -20,6 +23,12 @@ enum BrandVariant {
   /// C: a solid green star with the book cut out in paper, gold hairline
   /// echoing the star.
   seal,
+}
+
+extension BrandVariantInfo on BrandVariant {
+  /// True when the mark sits on its own colored field (B), so it needs that
+  /// field behind it wherever it appears on paper (splash, store graphic).
+  bool get hasField => this == BrandVariant.solid;
 }
 
 /// Which layer of an Android adaptive icon to paint.
@@ -205,7 +214,7 @@ class BrandMark extends StatelessWidget {
   const BrandMark({
     super.key,
     this.size = 96,
-    this.variant = BrandVariant.outline,
+    this.variant = kBrandVariant,
     this.layer = BrandLayer.foreground,
     this.colors,
   });

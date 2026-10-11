@@ -74,9 +74,23 @@ class _FeatureGraphic extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 88, end: 64),
             child: Row(
               children: [
-                const SizedBox.square(
+                // The chosen icon as on a home screen (B carries its own
+                // green field).
+                SizedBox.square(
                   dimension: 260,
-                  child: BrandMark(size: 260, layer: BrandLayer.foreground),
+                  child:
+                      kBrandVariant.hasField
+                          ? ClipRSuperellipse(
+                            borderRadius: BorderRadius.circular(64),
+                            child: const BrandMark(
+                              size: 260,
+                              layer: BrandLayer.full,
+                            ),
+                          )
+                          : const BrandMark(
+                            size: 260,
+                            layer: BrandLayer.foreground,
+                          ),
                 ),
                 const SizedBox(width: 40),
                 Expanded(

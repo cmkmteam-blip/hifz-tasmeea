@@ -11,13 +11,11 @@ import '../../test/helpers/fonts.dart';
 /// Writes every launcher, splash and store icon PNG from [BrandMarkPainter]
 /// (PLAN 3.9). After the human picks a variant:
 ///
-///   flutter test tool/brand/render_android_test.dart --dart-define=BRAND_VARIANT=solid
+///   flutter test tool/brand/render_android_test.dart
 ///
-/// Variants: outline (A, default), solid (B), seal (C).
-const _variantName = String.fromEnvironment(
-  'BRAND_VARIANT',
-  defaultValue: 'outline',
-);
+/// Renders [kBrandVariant] unless overridden, e.g.
+/// `--dart-define=BRAND_VARIANT=seal` (outline = A, solid = B, seal = C).
+const _variantName = String.fromEnvironment('BRAND_VARIANT');
 
 const _res = 'android/app/src/main/res';
 
@@ -62,7 +60,10 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('render Android launcher, splash and store icons', () async {
-    final v = BrandVariant.values.byName(_variantName);
+    final v =
+        _variantName.isEmpty
+            ? kBrandVariant
+            : BrandVariant.values.byName(_variantName);
 
     for (final d in _densities.entries) {
       final dir = '$_res/mipmap-${d.key}';
@@ -114,9 +115,10 @@ void main() {
                       ),
                     ));
             c.clipPath(shape);
-            // 108 → 72 crop: scale 1.5 around the center.
+            // Crop to the mark: scale 1.32 around the center, leaving a margin
+            // outside the gold ring.
             c.translate(s / 2, s / 2);
-            c.scale(1.5);
+            c.scale(1.32);
             c.translate(-s / 2, -s / 2);
             _mark(c, s, v);
           },
@@ -124,9 +126,12 @@ void main() {
       }
     }
 
-    // Android 12+ splash icon: 288 dp canvas, mark inside the 192 dp
-    // circle. Rendered once at xxxhdpi; Android scales it down.
-    const splash = 288 * 4;
+    // Android 12+ splash icon. Without a field: 288 dp canvas, mark inside
+    // the 192 dp circle. With a field (B): 240 dp canvas inside a 160 dp
+    // circle filled with windowSplashScreenIconBackgroundColor (green), so
+    // the mark keeps its own colors in light and dark.
+    // Rendered once at xxxhdpi; Android scales it down.
+    final splash = (v.hasField ? 240 : 288) * 4;
     for (final night in [false, true]) {
       await _png(
         '$_res/drawable${night ? '-night' : ''}-xxxhdpi/splash_icon.png',
@@ -137,11 +142,28 @@ void main() {
           splash.toDouble(),
           v,
           layer: BrandLayer.foreground,
-          colors: night ? AppColors.night : AppColors.paper,
-          markScale: 0.95,
+          colors: v.hasField || !night ? AppColors.paper : AppColors.night,
+          markScale: v.hasField ? 0.9 : 0.95,
         ),
       );
     }
+
+    // Splash before Android 12: the full icon in a 160 dp disc.
+    const legacySplash = 160 * 4;
+    await _png(
+      '$_res/drawable-xxxhdpi/splash_legacy.png',
+      legacySplash,
+      legacySplash,
+      (c) {
+        const s = legacySplash * 1.0;
+        c.clipPath(Path()..addOval(const Rect.fromLTWH(0, 0, s, s)));
+        // Scale 1.32: the mark and its gold ring fill the disc with a margin.
+        c.translate(s / 2, s / 2);
+        c.scale(1.32);
+        c.translate(-s / 2, -s / 2);
+        _mark(c, s, v);
+      },
+    );
 
     // Splash branding image (200×80 dp): the app name in the display font.
     for (final arabic in [false, true]) {

@@ -87,8 +87,8 @@ Decisions:
 - Added `flutter_localizations` (SDK) for locale-aware goldens; ARB setup is M2.
 
 Brand (PLAN 3.9), all from `lib/ui/brand/brand_mark.dart`:
-- 3 icon variants for the human: `design/brand/icon_variants.png` (A outline, B solid, C seal). **A is installed provisionally.** Regenerate after the choice with `flutter test tool/brand/render_android_test.dart --dart-define=BRAND_VARIANT=<outline|solid|seal>` (writes adaptive foreground/background/monochrome, legacy and round icons for all densities, splash icon light/night, splash branding image ar/en × light/night, `store/icon-512.png`).
-- Splash: Android 12+ splash API (`values-v31`, `values-night-v31`) with paper/night background, the mark, and the app name in Amiri (Arabic) or Plex (English) as the branding image; pre-12 uses `launch_background.xml` with the same mark.
+- 3 icon variants were offered (`design/brand/icon_variants.png`: A outline, B solid, C seal). **The owner chose B (2026-10-11)**; it is set once in `kBrandVariant` (`lib/ui/brand/brand_mark.dart`). Regenerate with `flutter test tool/brand/render_android_test.dart` (writes adaptive foreground/background/monochrome, legacy and round icons for all densities, splash icon light/night, splash branding image ar/en × light/night, `store/icon-512.png`).
+- Splash: Android 12+ splash API (`values-v31`, `values-night-v31`) with paper/night background, the mark on its green icon circle (`windowSplashScreenIconBackgroundColor`, because B's mark is paper-colored), and the app name in Amiri (Arabic) or Plex (English) as the branding image; pre-12 uses `launch_background.xml` with the full icon in a disc (`splash_legacy.png`). Legacy launcher icons and the pre-12 splash crop the 108 grid at 1.32x so the gold ring keeps a margin.
 - Feature graphics: `store/feature-graphic-ar.png`, `store/feature-graphic-en.png` (`tool/brand/feature_graphic_test.dart`).
 
 Goldens: `test/ui/goldens/<component>/<ar|en>_<paper|night>.png`, plus `cards/ar_paper_x1.3.png` for 130 % text. 61 golden/unit tests in `test/ui`, 72 tests total.
@@ -102,11 +102,10 @@ Fixed before commit:
 Also fixed: icon variant C's book covered the star points (book scaled to 74 %); `EmptyState` overflowed in short spaces (now scrolls when tight).
 
 Still to improve (later milestones):
-- The 8-point star in the app icon reads a little heavy at small sizes; revisit after the human picks a variant.
 - Toasts use the stock SnackBar entrance; replace with a calmer fade-rise in M2.
 - In-app "Licenses & credits" screen should also list the bundled fonts (register them with `LicenseRegistry`), M2/M12.
 
 ## Blocked / pending tasks for the human
 
-- Choose one of the three app-icon variants (A, B or C) in `design/brand/icon_variants.png` (manual step 4). A is in place until then.
+- App icon: chosen (B), 2026-10-11.
 - Developer Mode: done 2026-10-11.
