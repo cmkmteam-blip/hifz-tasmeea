@@ -219,6 +219,40 @@ Still to improve:
 - A short "why this page today" line (due / new / weak) would build trust in the scheduler; today only "Learned this week" is shown.
 - The new-memorization card mixes a tap target (open the mushaf) with a button; consider splitting.
 
+## M5: Active-recall modes and mistake marking
+
+Structure: `lib/review/recall.dart` (`RecallController`, `RecallScope`), the reader draws every word through it (`read_quran.dart` `_buildLineSpans`); `lib/widgets/mistake_type_sheet.dart`; the session screen hosts modes, mistakes and the result.
+
+Recall modes (PLAN 7), one controller for any mushaf page:
+- The page **registers its words while it builds** (line, ayah, word), so the modes work on the real layout of every mushaf, including ayahs that continue on the next page. Hidden words keep their exact width: drawn in transparent ink on a soft veil (`ink` at 7 %), so the line never reflows and justified lines stay justified.
+- **Hide** (default): line by line or ayah by ayah (chip next to the mode); the Reveal button, a tap on anything hidden (reveals down to there), or **dragging down** (one unit per 44 px).
+- **First letter:** each word's first letter with its marks; a tap reveals the word and counts a hint. The letter shows in its isolated form: text is shaped separately on each side of a style change and the DigitalKhatt font ignores a zero-width joiner across the cut. Isolated first letters are also the usual look of this technique.
+- **Word by word**, **Next ayah** (first ayah given), **Fill the gap** (15–30 %, setting, default 20 %; a fixed integer hash per page, not `Object.hash`, which changes between runs), **Ayah ending** (last 40 % of each ayah hidden).
+- Changing mode cross-fades the page (reduce motion respected). Hints (first letter, gaps, endings) appear in the result but do not cap the rating; only marked mistakes do.
+
+Mistake marking:
+- Long-press a word → type sheet: forgot, mixed up with a similar verse, hesitation, vowel/pronunciation, added word. Saved as its own `mistakes` row at once; long-press a marked word to unmark it (resolved, history kept). Words keep the M1 visual vocabulary: each type has its color **and** underline style (solid, double, dashed, dotted, wavy), so meaning never depends on color alone. The UI enum was renamed `MistakeMark` (visual) next to the data `MistakeType`.
+- "Show my mistakes in the mushaf" (setting, on by default) toggles the highlights in the reader; review sessions always show them.
+- **Auto-resolve:** a mistake is resolved once its page has been rated Good/Easy three times after it was made (`HifzStore.autoResolve`), with a quiet toast.
+
+Session (PLAN 7 UX): top bar "X of N", page and elapsed time (from the app clock, so screenshots are stable), a calm "Finish" text action; a mode bar; Reveal + "Page done". "Page done" reveals everything and opens `ResultSummary`: an accuracy ring (1 − (mistakes + ½·hints) / words), counts by type, the four ratings with their next interval, capped by the mistakes made on this page during this visit.
+
+Quiz port: the upstream quiz is now **Practice** (More → same juz picker): up to 10 random pages of the chosen juz (memorized ones first) in "Next ayah" or "Ayah ending" (mixed picks one), using the same session; ratings count (logged as `practice`). `quiz_page.dart` and its strings were removed.
+
+Fixed along the way: the surah header's ayah count used the Urdu Nastaliq font (Extended Arabic-Indic digit shapes, and boxes without it); it now uses the UI font. The bismillah band scales its text down on short pages instead of clipping.
+
+### Design QA self-critique (M5)
+
+Reviewed: `review_mode_hide`, `review_mode_first_letter`, `review_mode_fill_gap`, `review_mode_ayah_ending`, `review_rate`, `review_rate_capped`, `mistake_sheet` (ar/en, light/dark, both phones).
+1. The result sheet filled the whole screen (its column took all the height); it now fits its content and the page stays visible above it.
+2. "Done with this page" wrapped to two lines on the 5" phone in English; now "Page done".
+3. First letters: tried keeping joined forms (zero-width joiners); the mushaf font doesn't honour them, so the isolated look is kept on purpose and documented.
+
+Still to improve:
+- Veiled words read as grey blocks; a hairline underline in the word's width may feel calmer than a filled veil. Try on a phone.
+- The mode bar scrolls sideways on small phones; consider a "modes" sheet if users miss the later modes.
+- Accuracy is an estimate from marks and hints; the ASR checker (M9) will measure it properly.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.

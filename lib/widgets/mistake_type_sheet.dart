@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+
+import '../app/l10n.dart';
+import '../data/database.dart' show MistakeType;
+import '../ui/components/components.dart';
+
+/// Labels and colors of mistake types (PLAN 7).
+extension MistakeTypeLook on MistakeType {
+  String label(L10n l) => switch (this) {
+    MistakeType.forgot => l.mistakeForgot,
+    MistakeType.mutashabih => l.mistakeMutashabih,
+    MistakeType.hesitation => l.mistakeHesitation,
+    MistakeType.pronunciation => l.mistakePronunciation,
+    MistakeType.addedWord => l.mistakeAdded,
+    MistakeType.marked => l.mistakeMarked,
+  };
+
+  /// How it is drawn: color and underline style (PLAN 3; never color
+  /// alone). A word marked without a type looks like "forgot".
+  MistakeMark get mark => switch (this) {
+    MistakeType.forgot || MistakeType.marked => MistakeMark.forgot,
+    MistakeType.mutashabih => MistakeMark.similar,
+    MistakeType.hesitation => MistakeMark.hesitation,
+    MistakeType.pronunciation => MistakeMark.pronunciation,
+    MistakeType.addedWord => MistakeMark.added,
+  };
+
+  Color color(AppColors c) => mark.color(c);
+
+  /// The types offered when marking a word, in this order.
+  static const choices = [
+    MistakeType.forgot,
+    MistakeType.mutashabih,
+    MistakeType.hesitation,
+    MistakeType.pronunciation,
+    MistakeType.addedWord,
+  ];
+}
+
+/// Long-press a word → what kind of mistake was it?
+class MistakeTypeSheet extends StatelessWidget {
+  const MistakeTypeSheet({super.key, this.word});
+
+  /// The word, shown in the mushaf font above the choices.
+  final Widget? word;
+
+  static Future<MistakeType?> show(BuildContext context, {Widget? word}) =>
+      AppBottomSheet.show<MistakeType>(context, MistakeTypeSheet(word: word));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    return AppBottomSheet(
+      title: l.mistakeSheetTitle,
+      subtitle: l.mistakeSheetBody,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (word != null) ...[Center(child: word!), const Gap(AppSpace.s8)],
+          for (final t in MistakeTypeLook.choices)
+            ListTileRow(
+              title: t.label(l),
+              leading: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: t.color(c),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              onTap: () {
+                AppHaptics.mistake();
+                Navigator.of(context).pop(t);
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -16,7 +16,10 @@ import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
+import 'package:quran_memorization_helper/data/hifz_store.dart';
+import 'package:quran_memorization_helper/review/recall.dart';
 import 'package:quran_memorization_helper/review/review_store.dart';
+import 'package:quran_memorization_helper/widgets/mistake_type_sheet.dart';
 import 'package:quran_memorization_helper/review/scheduler.dart';
 import 'package:quran_memorization_helper/review/session_builder.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
@@ -105,6 +108,8 @@ void _shot(
         final variant =
             '${arabic ? 'ar' : 'en'}_${palette == AppPalette.paper ? 'light' : 'dark'}_${d.name}';
         testWidgets('$name [$variant]', (tester) async {
+          // No storage unless a scene opens it.
+          await tester.runAsync(() => HifzStore.instance.close());
           await tester.runAsync(() async => (seed ?? _seedUser)());
           Settings.instance.language = arabic ? 'ar' : 'en';
           await tester.binding.setSurfaceSize(d.size);
@@ -280,6 +285,11 @@ void main() {
   );
   _shot(
     'review_rate_capped',
+    seed: () async {
+      _seedUser();
+      // Mistakes are counted from the database.
+      await HifzStore.instance.openInMemory();
+    },
     () => const ReviewSessionScreen(items: [PageItem(0, PageReason.due)]),
     after: (t) => openRating(t, marks: 2),
   );
@@ -292,6 +302,46 @@ void main() {
       await t.tap(find.byType(SecondaryButton));
       await t.pumpAndSettle();
     },
+  );
+
+  // Active-recall modes (M5) on the first page of Al-Baqarah.
+  const baqarah = [PageItem(1, PageReason.due)];
+  _shot(
+    'review_mode_hide',
+    () => const ReviewSessionScreen(items: baqarah),
+    after: (t) async {
+      for (var i = 0; i < 3; i++) {
+        await t.tap(find.byType(SecondaryButton));
+        await t.pump();
+      }
+    },
+  );
+  _shot(
+    'review_mode_first_letter',
+    () => const ReviewSessionScreen(
+      items: baqarah,
+      initialMode: RecallMode.firstLetter,
+    ),
+  );
+  _shot(
+    'review_mode_fill_gap',
+    () => const ReviewSessionScreen(
+      items: baqarah,
+      initialMode: RecallMode.fillGap,
+    ),
+  );
+  _shot(
+    'review_mode_ayah_ending',
+    () => const ReviewSessionScreen(
+      items: baqarah,
+      initialMode: RecallMode.ayahEnding,
+    ),
+  );
+  _shot(
+    'mistake_sheet',
+    () => const Scaffold(
+      body: Align(alignment: Alignment.bottomCenter, child: MistakeTypeSheet()),
+    ),
   );
 
   _shot('progress', () => const HomeShell(), tab: AppState.tabProgress);

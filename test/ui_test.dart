@@ -11,6 +11,10 @@ import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
+import 'package:quran_memorization_helper/ui/components/components.dart'
+    show ListTileRow;
+import 'package:quran_memorization_helper/widgets/mistake_type_sheet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -129,16 +133,28 @@ void main() {
         await tester.pump();
       }
 
+      // M5: a long press asks for the mistake type first.
       Offset offset = Offset(200, 200);
       for (int i = 200; i < 500; i++) {
         offset = Offset(i.toDouble(), i.toDouble());
         await longPressAt(offset);
-        if (state.model.ayahs.isNotEmpty) {
+        await tester.pumpAndSettle();
+        if (find.byType(MistakeTypeSheet).evaluate().isNotEmpty) {
           print("Match at $i");
           break;
         }
       }
+      expect(find.byType(MistakeTypeSheet), findsOneWidget);
+      await tester.tap(find.byType(ListTileRow).at(2)); // hesitation
+      await tester.pumpAndSettle();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
       expect(state.model.ayahs, isNotEmpty);
+      final marked = state.model.ayahs.first;
+      expect(
+        state.model.typeOf(marked.ayahIdx, marked.markedWords.first),
+        MistakeType.hesitation,
+      );
 
       // Long press again removes the mark.
       await longPressAt(offset);

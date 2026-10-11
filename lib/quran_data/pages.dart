@@ -230,6 +230,22 @@ int paraForPage(int page, Mushaf mushaf) {
   return 30 - 1;
 }
 
+/// Absolute ayahs on a page, inclusive: an ayah that continues onto the
+/// next page counts for both.
+(int, int) ayahRangeOfPage(int pageIdx, Mushaf mushaf) {
+  final first = firstAyahOfPage(pageIdx, mushaf) ?? 0;
+  final pages = switch (mushaf) {
+    Mushaf.Indopak16Line => pages16Indopak,
+    Mushaf.Uthmani15Line => pages15Uthmani,
+    Mushaf.Indopak15Line => pages15Indopak,
+    Mushaf.Indopak13Line => pages13Indopak,
+  };
+  if (pageIdx + 1 >= pages.length) return (first, 6235);
+  final next = pages[pageIdx + 1].lines.firstWhere((l) => l.ayahIdx >= 0);
+  final last = next.wordStartInAyahIdx > 0 ? next.ayahIdx : next.ayahIdx - 1;
+  return (first, last < first ? first : last);
+}
+
 int? firstAyahOfPage(int pageIdx, Mushaf mushaf) {
   final pages = switch (mushaf) {
     Mushaf.Indopak16Line => pages16Indopak,

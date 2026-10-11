@@ -709,6 +709,168 @@ abstract class L10n {
   /// **'قيّم الآية'**
   String get sessionRateAyah;
 
+  /// No description provided for @mistakeSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الخطأ'**
+  String get mistakeSheetTitle;
+
+  /// No description provided for @mistakeSheetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما حدث في هذه الكلمة.'**
+  String get mistakeSheetBody;
+
+  /// No description provided for @mistakeForgot.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيان'**
+  String get mistakeForgot;
+
+  /// No description provided for @mistakeMutashabih.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلط بآية متشابهة'**
+  String get mistakeMutashabih;
+
+  /// No description provided for @mistakeHesitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تردّد'**
+  String get mistakeHesitation;
+
+  /// No description provided for @mistakePronunciation.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطق وتشكيل'**
+  String get mistakePronunciation;
+
+  /// No description provided for @mistakeAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة'**
+  String get mistakeAdded;
+
+  /// No description provided for @mistakeMarked.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ'**
+  String get mistakeMarked;
+
+  /// No description provided for @mistakesCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيل {mistakes} بعد ثلاث مراجعات صحيحة.'**
+  String mistakesCleared(String mistakes);
+
+  /// No description provided for @modeRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة'**
+  String get modeRead;
+
+  /// No description provided for @modeHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get modeHide;
+
+  /// No description provided for @modeFirstLetter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحرف الأول'**
+  String get modeFirstLetter;
+
+  /// No description provided for @modeWordByWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة كلمة'**
+  String get modeWordByWord;
+
+  /// No description provided for @modeNextAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية التالية'**
+  String get modeNextAyah;
+
+  /// No description provided for @modeFillGap.
+  ///
+  /// In ar, this message translates to:
+  /// **'املأ الفراغ'**
+  String get modeFillGap;
+
+  /// No description provided for @modeAyahEnding.
+  ///
+  /// In ar, this message translates to:
+  /// **'خاتمة الآية'**
+  String get modeAyahEnding;
+
+  /// No description provided for @hideByLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'سطرًا سطرًا'**
+  String get hideByLine;
+
+  /// No description provided for @hideByAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيةً آية'**
+  String get hideByAyah;
+
+  /// No description provided for @recallReveal.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكشف'**
+  String get recallReveal;
+
+  /// No description provided for @recallRevealHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب للأسفل أو اضغط على المخفي لتكشفه.'**
+  String get recallRevealHint;
+
+  /// No description provided for @sessionDonePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهيت الصفحة'**
+  String get sessionDonePage;
+
+  /// No description provided for @resultHints.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلميحات'**
+  String get resultHints;
+
+  /// No description provided for @resultClean.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا أخطاء'**
+  String get resultClean;
+
+  /// No description provided for @resultAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة التسميع'**
+  String get resultAccuracy;
+
+  /// No description provided for @setRecallMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة المراجعة'**
+  String get setRecallMode;
+
+  /// No description provided for @setGapRatio.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الفراغات'**
+  String get setGapRatio;
+
+  /// No description provided for @setShowMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار أخطائي في المصحف'**
+  String get setShowMistakes;
+
   /// No description provided for @ratePrompt.
   ///
   /// In ar, this message translates to:
@@ -1560,60 +1722,6 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'ابدأ الاختبار'**
   String get quizStart;
-
-  /// No description provided for @quizReciteNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'سمّع الآية التالية'**
-  String get quizReciteNext;
-
-  /// No description provided for @quizFinishAyah.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكمل الآية'**
-  String get quizFinishAyah;
-
-  /// No description provided for @quizShowAnswer.
-  ///
-  /// In ar, this message translates to:
-  /// **'أظهر الإجابة'**
-  String get quizShowAnswer;
-
-  /// No description provided for @quizWereYouRight.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل أصبت؟'**
-  String get quizWereYouRight;
-
-  /// No description provided for @quizQuestionOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'السؤال {x} من {n}'**
-  String quizQuestionOf(String x, String n);
-
-  /// No description provided for @quizResults.
-  ///
-  /// In ar, this message translates to:
-  /// **'النتيجة'**
-  String get quizResults;
-
-  /// No description provided for @quizScore.
-  ///
-  /// In ar, this message translates to:
-  /// **'نتيجتك {score} من {total}'**
-  String quizScore(String score, String total);
-
-  /// No description provided for @quizWrongHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذه الآيات التي أخطأت فيها. اسحب آية لإضافتها إلى جزئها للمراجعة، أو أضفها كلها بالزر أدناه.'**
-  String get quizWrongHelp;
-
-  /// No description provided for @quizAddAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف كل الآيات للمراجعة'**
-  String get quizAddAll;
 
   /// No description provided for @searchTitle.
   ///

@@ -372,6 +372,66 @@
   "@sessionRate": {},
   "sessionRateAyah": "قيّم الآية",
   "@sessionRateAyah": {},
+  "mistakeSheetTitle": "نوع الخطأ",
+  "@mistakeSheetTitle": {},
+  "mistakeSheetBody": "اختر ما حدث في هذه الكلمة.",
+  "@mistakeSheetBody": {},
+  "mistakeForgot": "نسيان",
+  "@mistakeForgot": {},
+  "mistakeMutashabih": "خلط بآية متشابهة",
+  "@mistakeMutashabih": {},
+  "mistakeHesitation": "تردّد",
+  "@mistakeHesitation": {},
+  "mistakePronunciation": "نطق وتشكيل",
+  "@mistakePronunciation": {},
+  "mistakeAdded": "زيادة",
+  "@mistakeAdded": {},
+  "mistakeMarked": "خطأ",
+  "@mistakeMarked": {},
+  "mistakesCleared": "أُزيل {mistakes} بعد ثلاث مراجعات صحيحة.",
+  "@mistakesCleared": {
+    "placeholders": {
+      "mistakes": {
+        "type": "String"
+      }
+    }
+  },
+  "modeRead": "قراءة",
+  "@modeRead": {},
+  "modeHide": "إخفاء",
+  "@modeHide": {},
+  "modeFirstLetter": "الحرف الأول",
+  "@modeFirstLetter": {},
+  "modeWordByWord": "كلمة كلمة",
+  "@modeWordByWord": {},
+  "modeNextAyah": "الآية التالية",
+  "@modeNextAyah": {},
+  "modeFillGap": "املأ الفراغ",
+  "@modeFillGap": {},
+  "modeAyahEnding": "خاتمة الآية",
+  "@modeAyahEnding": {},
+  "hideByLine": "سطرًا سطرًا",
+  "@hideByLine": {},
+  "hideByAyah": "آيةً آية",
+  "@hideByAyah": {},
+  "recallReveal": "اكشف",
+  "@recallReveal": {},
+  "recallRevealHint": "اسحب للأسفل أو اضغط على المخفي لتكشفه.",
+  "@recallRevealHint": {},
+  "sessionDonePage": "أنهيت الصفحة",
+  "@sessionDonePage": {},
+  "resultHints": "تلميحات",
+  "@resultHints": {},
+  "resultClean": "بلا أخطاء",
+  "@resultClean": {},
+  "resultAccuracy": "دقة التسميع",
+  "@resultAccuracy": {},
+  "setRecallMode": "طريقة المراجعة",
+  "@setRecallMode": {},
+  "setGapRatio": "نسبة الفراغات",
+  "@setGapRatio": {},
+  "setShowMistakes": "إظهار أخطائي في المصحف",
+  "@setShowMistakes": {},
   "ratePrompt": "كيف كانت هذه الصفحة؟",
   "@ratePrompt": {},
   "rateAyahPrompt": "كيف كانت هذه الآية؟",
@@ -746,42 +806,6 @@
   "@quizModeMix": {},
   "quizStart": "ابدأ الاختبار",
   "@quizStart": {},
-  "quizReciteNext": "سمّع الآية التالية",
-  "@quizReciteNext": {},
-  "quizFinishAyah": "أكمل الآية",
-  "@quizFinishAyah": {},
-  "quizShowAnswer": "أظهر الإجابة",
-  "@quizShowAnswer": {},
-  "quizWereYouRight": "هل أصبت؟",
-  "@quizWereYouRight": {},
-  "quizQuestionOf": "السؤال {x} من {n}",
-  "@quizQuestionOf": {
-    "placeholders": {
-      "x": {
-        "type": "String"
-      },
-      "n": {
-        "type": "String"
-      }
-    }
-  },
-  "quizResults": "النتيجة",
-  "@quizResults": {},
-  "quizScore": "نتيجتك {score} من {total}",
-  "@quizScore": {
-    "placeholders": {
-      "score": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "quizWrongHelp": "هذه الآيات التي أخطأت فيها. اسحب آية لإضافتها إلى جزئها للمراجعة، أو أضفها كلها بالزر أدناه.",
-  "@quizWrongHelp": {},
-  "quizAddAll": "أضف كل الآيات للمراجعة",
-  "@quizAddAll": {},
   "searchTitle": "البحث في المصحف",
   "@searchTitle": {},
   "searchHint": "اكتب كلمة أو عبارة…",

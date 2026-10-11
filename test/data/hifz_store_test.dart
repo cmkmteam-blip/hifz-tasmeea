@@ -135,4 +135,38 @@ void main() {
     await store.writeSettings({'a': 1});
     await store.syncMarkedWords([(ayahIdx: 0, word: 0)], _t0);
   });
+
+  test('typed mistakes: types, counts since a time', () async {
+    await store.addMistake(1, 2, MistakeType.hesitation, _t0);
+    await store.addMistake(1, 3, MistakeType.forgot, _t1);
+    await store.addMistake(300, 0, MistakeType.forgot, _t1);
+    final types = await store.markedWordTypes();
+    expect(types[(1, 2)], MistakeType.hesitation);
+    expect(types[(1, 3)], MistakeType.forgot);
+    // Typed rows are what sync sees: nothing new is added.
+    await store.syncMarkedWords([
+      (ayahIdx: 1, word: 2),
+      (ayahIdx: 1, word: 3),
+      (ayahIdx: 300, word: 0),
+    ], _t1);
+    expect((await store.db.select(store.db.mistakes).get()).length, 3);
+    expect(await store.mistakeCountsSince(_t1, firstAyah: 0, lastAyah: 6), {
+      MistakeType.forgot: 1,
+    });
+  });
+
+  test('auto-resolve after three clean reviews of the page', () async {
+    await store.addMistake(1, 2, MistakeType.forgot, _t0);
+    Future<int> review(int day, int rating) async {
+      final at = _t0.add(Duration(days: day));
+      await store.addReviewLog(page: 0, at: at, mode: 'hide', rating: rating);
+      return store.autoResolve(0, firstAyah: 0, lastAyah: 6, now: at);
+    }
+
+    expect(await review(1, 3), 0);
+    expect(await review(2, 2), 0, reason: 'Hard is not clean');
+    expect(await review(3, 4), 0);
+    expect(await review(4, 3), 1);
+    expect(await store.markedWords(), isEmpty);
+  });
 }

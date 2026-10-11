@@ -208,6 +208,7 @@ class ResultSummary extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(

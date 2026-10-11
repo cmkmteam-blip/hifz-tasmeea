@@ -64,6 +64,10 @@ class Settings extends ChangeNotifier {
   bool _haptics = true;
   bool _reduceMotion = false;
   String? _reminderTime;
+  String _recallMode = 'hide';
+  String _hideUnit = 'line';
+  double _gapRatio = 0.2;
+  bool _showMistakes = true;
 
   bool get onboardingDone => _onboardingDone;
   set onboardingDone(bool v) => _set(() => _onboardingDone = v);
@@ -116,6 +120,22 @@ class Settings extends ChangeNotifier {
 
   bool get reduceMotion => _reduceMotion;
   set reduceMotion(bool v) => _set(() => _reduceMotion = v);
+
+  /// Default active-recall mode (a `RecallMode` name, PLAN 7).
+  String get recallMode => _recallMode;
+  set recallMode(String v) => _set(() => _recallMode = v);
+
+  /// `line` or `ayah` for the Hide mode.
+  String get hideUnit => _hideUnit;
+  set hideUnit(String v) => _set(() => _hideUnit = v);
+
+  /// Share of blanked words in "Fill the gap", 0.15–0.30.
+  double get gapRatio => _gapRatio;
+  set gapRatio(double v) => _set(() => _gapRatio = v.clamp(0.15, 0.30));
+
+  /// Whether marked mistakes are highlighted in the mushaf.
+  bool get showMistakes => _showMistakes;
+  set showMistakes(bool v) => _set(() => _showMistakes = v);
 
   /// "HH:mm" or null when reminders are off (M7).
   String? get reminderTime => _reminderTime;
@@ -250,6 +270,10 @@ class Settings extends ChangeNotifier {
       'haptics': _haptics,
       'reduceMotion': _reduceMotion,
       'reminderTime': _reminderTime,
+      'recallMode': _recallMode,
+      'hideUnit': _hideUnit,
+      'gapRatio': _gapRatio,
+      'showMistakes': _showMistakes,
     };
   }
 
@@ -289,6 +313,13 @@ class Settings extends ChangeNotifier {
     _haptics = json["haptics"] ?? true;
     _reduceMotion = json["reduceMotion"] ?? false;
     _reminderTime = json["reminderTime"];
+    _recallMode = json["recallMode"] as String? ?? 'hide';
+    _hideUnit = json["hideUnit"] as String? ?? 'line';
+    _gapRatio = ((json["gapRatio"] as num?)?.toDouble() ?? 0.2).clamp(
+      0.15,
+      0.30,
+    );
+    _showMistakes = json["showMistakes"] ?? true;
     _reflowMode = json["reflowMode"] ?? false;
     _fontSize = json["fontSize"] ?? _minFontSize;
     if (_fontSize < _minFontSize) {

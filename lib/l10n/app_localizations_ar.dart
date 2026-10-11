@@ -433,6 +433,89 @@ class L10nAr extends L10n {
   String get sessionRateAyah => 'قيّم الآية';
 
   @override
+  String get mistakeSheetTitle => 'نوع الخطأ';
+
+  @override
+  String get mistakeSheetBody => 'اختر ما حدث في هذه الكلمة.';
+
+  @override
+  String get mistakeForgot => 'نسيان';
+
+  @override
+  String get mistakeMutashabih => 'خلط بآية متشابهة';
+
+  @override
+  String get mistakeHesitation => 'تردّد';
+
+  @override
+  String get mistakePronunciation => 'نطق وتشكيل';
+
+  @override
+  String get mistakeAdded => 'زيادة';
+
+  @override
+  String get mistakeMarked => 'خطأ';
+
+  @override
+  String mistakesCleared(String mistakes) {
+    return 'أُزيل $mistakes بعد ثلاث مراجعات صحيحة.';
+  }
+
+  @override
+  String get modeRead => 'قراءة';
+
+  @override
+  String get modeHide => 'إخفاء';
+
+  @override
+  String get modeFirstLetter => 'الحرف الأول';
+
+  @override
+  String get modeWordByWord => 'كلمة كلمة';
+
+  @override
+  String get modeNextAyah => 'الآية التالية';
+
+  @override
+  String get modeFillGap => 'املأ الفراغ';
+
+  @override
+  String get modeAyahEnding => 'خاتمة الآية';
+
+  @override
+  String get hideByLine => 'سطرًا سطرًا';
+
+  @override
+  String get hideByAyah => 'آيةً آية';
+
+  @override
+  String get recallReveal => 'اكشف';
+
+  @override
+  String get recallRevealHint => 'اسحب للأسفل أو اضغط على المخفي لتكشفه.';
+
+  @override
+  String get sessionDonePage => 'أنهيت الصفحة';
+
+  @override
+  String get resultHints => 'تلميحات';
+
+  @override
+  String get resultClean => 'بلا أخطاء';
+
+  @override
+  String get resultAccuracy => 'دقة التسميع';
+
+  @override
+  String get setRecallMode => 'طريقة المراجعة';
+
+  @override
+  String get setGapRatio => 'نسبة الفراغات';
+
+  @override
+  String get setShowMistakes => 'إظهار أخطائي في المصحف';
+
+  @override
   String get ratePrompt => 'كيف كانت هذه الصفحة؟';
 
   @override
@@ -902,38 +985,6 @@ class L10nAr extends L10n {
 
   @override
   String get quizStart => 'ابدأ الاختبار';
-
-  @override
-  String get quizReciteNext => 'سمّع الآية التالية';
-
-  @override
-  String get quizFinishAyah => 'أكمل الآية';
-
-  @override
-  String get quizShowAnswer => 'أظهر الإجابة';
-
-  @override
-  String get quizWereYouRight => 'هل أصبت؟';
-
-  @override
-  String quizQuestionOf(String x, String n) {
-    return 'السؤال $x من $n';
-  }
-
-  @override
-  String get quizResults => 'النتيجة';
-
-  @override
-  String quizScore(String score, String total) {
-    return 'نتيجتك $score من $total';
-  }
-
-  @override
-  String get quizWrongHelp =>
-      'هذه الآيات التي أخطأت فيها. اسحب آية لإضافتها إلى جزئها للمراجعة، أو أضفها كلها بالزر أدناه.';
-
-  @override
-  String get quizAddAll => 'أضف كل الآيات للمراجعة';
 
   @override
   String get searchTitle => 'البحث في المصحف';

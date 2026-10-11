@@ -289,6 +289,112 @@ class HifzStore {
     });
   }
 
+  /// Type of each unresolved self-marked word (the newest row wins).
+  Future<Map<(int, int), MistakeType>> markedWordTypes() async {
+    if (!isOpen) return const {};
+    final rows =
+        await (db.select(db.mistakes)
+              ..where(
+                (m) =>
+                    m.profileId.equals(profileId) &
+                    m.source.equalsValue(MistakeSource.self) &
+                    m.resolvedAt.isNull(),
+              )
+              ..orderBy([(m) => OrderingTerm.asc(m.createdAt)]))
+            .get();
+    return {
+      for (final r in rows)
+        (absoluteAyahOf(r.surah, r.ayah), r.wordIndex ?? 0): r.type,
+    };
+  }
+
+  /// Records one typed mistake (PLAN 7).
+  Future<void> addMistake(
+    int ayahIdx,
+    int word,
+    MistakeType type,
+    DateTime now, {
+    MistakeSource source = MistakeSource.self,
+  }) async {
+    if (!isOpen) return;
+    final sa = surahAyahOf(ayahIdx);
+    await db
+        .into(db.mistakes)
+        .insert(
+          MistakesCompanion.insert(
+            profileId: profileId,
+            surah: sa.surah,
+            ayah: sa.ayah,
+            wordIndex: Value(word),
+            type: type,
+            source: source,
+            createdAt: now,
+          ),
+        );
+  }
+
+  /// Mistakes recorded since [since] and still marked, in ayahs
+  /// [firstAyah]..[lastAyah] (absolute, inclusive), counted by type.
+  Future<Map<MistakeType, int>> mistakeCountsSince(
+    DateTime since, {
+    required int firstAyah,
+    required int lastAyah,
+  }) async {
+    if (!isOpen) return const {};
+    final rows =
+        await (db.select(db.mistakes)..where(
+          (m) =>
+              m.profileId.equals(profileId) &
+              m.resolvedAt.isNull() &
+              m.createdAt.isBiggerOrEqualValue(since),
+        )).get();
+    final counts = <MistakeType, int>{};
+    for (final r in rows) {
+      final a = absoluteAyahOf(r.surah, r.ayah);
+      if (a < firstAyah || a > lastAyah) continue;
+      counts.update(r.type, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
+  /// Auto-resolve (PLAN 7): an unresolved mistake in ayahs
+  /// [firstAyah]..[lastAyah] is resolved once its page ([page], 0-based)
+  /// has been rated Good or Easy [cleanSessions] times after the mistake
+  /// was made. Returns how many were resolved.
+  static const cleanSessions = 3;
+
+  Future<int> autoResolve(
+    int page, {
+    required int firstAyah,
+    required int lastAyah,
+    required DateTime now,
+  }) async {
+    if (!isOpen) return 0;
+    final good =
+        await (db.select(db.reviewLogs)..where(
+          (r) =>
+              r.profileId.equals(profileId) &
+              r.unitPage.equals(page + 1) &
+              r.rating.isBiggerOrEqualValue(3),
+        )).get();
+    final open =
+        await (db.select(db.mistakes)..where(
+          (m) => m.profileId.equals(profileId) & m.resolvedAt.isNull(),
+        )).get();
+    final resolve = <int>[];
+    for (final m in open) {
+      final a = absoluteAyahOf(m.surah, m.ayah);
+      if (a < firstAyah || a > lastAyah) continue;
+      final after = good.where((r) => r.reviewedAt.isAfter(m.createdAt));
+      if (after.length >= cleanSessions) resolve.add(m.id);
+    }
+    if (resolve.isEmpty) return 0;
+    await (db.update(db.mistakes)..where(
+      (m) => m.id.isIn(resolve),
+    )).write(MistakesCompanion(resolvedAt: Value(now)));
+    return resolve.length;
+  }
+
   /// Bookmarked pages, 0-based, ascending.
   Future<List<int>> bookmarks() async {
     if (!isOpen) return const [];

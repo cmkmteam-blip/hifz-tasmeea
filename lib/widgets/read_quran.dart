@@ -26,6 +26,11 @@ import 'package:quran_memorization_helper/utils/utils.dart';
 import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
 import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
 import 'package:quran_memorization_helper/widgets/mutashabiha_ayat_list_item.dart';
+import 'package:quran_memorization_helper/widgets/mistake_type_sheet.dart';
+import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
+import 'package:quran_memorization_helper/review/recall.dart';
+import 'package:quran_memorization_helper/ui/components/mushaf.dart'
+    show MistakeMark, MistakeStyle;
 import 'package:quran_memorization_helper/widgets/tap_and_longpress_gesture_recognizer.dart';
 import 'package:quran_memorization_helper/pages/page_constants.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -34,14 +39,42 @@ import 'dart:math';
 
 // Word and ayah marks use the design tokens (lib/ui/theme), so they follow
 // the reading palette (paper, sepia, night).
-TextStyle _markedWordStyle(AppColors c) => TextStyle(
+/// A marked word, in the color and underline style of its mistake type.
+TextStyle _markedWordStyle(MistakeMark mark, AppColors c) => TextStyle(
   inherit: true,
-  backgroundColor: c.mistake.withValues(alpha: 0.16),
-  color: c.mistake,
+  backgroundColor: mark.color(c).withValues(alpha: 0.16),
+  color: mark.color(c),
   decoration: TextDecoration.underline,
-  decorationColor: c.mistake,
+  decorationColor: mark.color(c),
+  decorationStyle: mark.decoration,
   decorationThickness: 1.5,
 );
+
+/// A word hidden by active recall: invisible ink on a soft veil, so the
+/// line keeps its exact width.
+TextStyle _veilStyle(AppColors c) => TextStyle(
+  inherit: true,
+  color: Colors.transparent,
+  backgroundColor: c.ink.withValues(alpha: 0.07),
+);
+
+/// Arabic combining marks (harakat, Quranic annotation signs).
+bool _isMark(int u) =>
+    (u >= 0x064B && u <= 0x065F) ||
+    u == 0x0670 ||
+    (u >= 0x06D6 && u <= 0x06ED) ||
+    (u >= 0x08D3 && u <= 0x08FF);
+
+/// The first letter of [w] with its marks, and the rest. Text is shaped
+/// separately on each side of a style change, so the letter shows in its
+/// isolated form, the usual look of the first-letter technique (NOTES, M5).
+(String, String) _splitFirstLetter(String w) {
+  var i = 1;
+  while (i < w.length && _isMark(w.codeUnitAt(i))) {
+    i++;
+  }
+  return (w.substring(0, i), w.substring(i));
+}
 
 TextStyle _markedAyahBGStyle(AppColors c) => TextStyle(
   inherit: true,
@@ -591,7 +624,7 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       } else if (Settings.instance.tapToShowTranslation) {
         _onAyahLongPressed(ayahIdx);
       } else {
-        _toggleMarkedWord(ayahIdx, wordIdx);
+        _markWord(ayahIdx, wordIdx);
       }
       return;
     }
@@ -603,6 +636,20 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     }
 
     _toggleMarkedWord(ayahIdx, wordIdx);
+  }
+
+  /// Long press (PLAN 7): unmark a marked word, or ask what kind of
+  /// mistake it was and mark it.
+  Future<void> _markWord(int ayahIdx, int wordIdx) async {
+    final ayatInDb = _getAyatInDB(ayahIdx);
+    if (ayatInDb != null && ayatInDb.markedWords.contains(wordIdx)) {
+      AppHaptics.reveal();
+      widget.model.removeMarkedWordInAyat(ayahIdx, wordIdx);
+      return;
+    }
+    final type = await MistakeTypeSheet.show(context);
+    if (type == null || !mounted) return;
+    await widget.model.markWord(ayahIdx, wordIdx, type);
   }
 
   void _toggleMarkedWord(int ayahIdx, int wordIdx) {
@@ -732,6 +779,7 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       _pages[index].pageNum,
       _linesForPage(_pages, index),
       getAyatInDB: _getAyatInDB,
+      markTypeOf: widget.model.typeOf,
       onAyahTapped: _onAyahTapped,
       isMutashabihaAyat: _isMutashabihaAyat,
       repaintStream: _repaintNotifier.stream,
@@ -862,6 +910,7 @@ class PageWidget extends StatefulWidget {
   final List<Line> _pageLines;
   final bool Function(int ayahIdx, int surahIdx) isMutashabihaAyat;
   final Ayat? Function(int ayahIdx) getAyatInDB;
+  final MistakeType Function(int ayahIdx, int wordIdx)? markTypeOf;
   final void Function(int ayahIdx, int wordIdx, bool longPress) onAyahTapped;
   final Stream<int> repaintStream;
   final bool Function() isBookmarked;
@@ -874,6 +923,7 @@ class PageWidget extends StatefulWidget {
     this._pageLines, {
     required this.isMutashabihaAyat,
     required this.getAyatInDB,
+    this.markTypeOf,
     required this.onAyahTapped,
     required this.repaintStream,
     required this.isBookmarked,
@@ -926,13 +976,17 @@ class _PageWidgetState extends State<PageWidget> {
       height: rowHeight,
       width: MediaQuery.sizeOf(context).width,
       decoration: _headerDecoration(context),
-      child: Text(
-        String.fromCharCode(0xFDFD),
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.rtl,
-        style: style.copyWith(
-          fontFamily: "Bismillah",
-          fontSize: Theme.of(context).textTheme.headlineLarge?.fontSize,
+      // Scaled down on short pages so the band never clips it.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          String.fromCharCode(0xFDFD),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          style: style.copyWith(
+            fontFamily: "Bismillah",
+            fontSize: Theme.of(context).textTheme.headlineLarge?.fontSize,
+          ),
         ),
       ),
     );
@@ -954,11 +1008,12 @@ class _PageWidgetState extends State<PageWidget> {
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
+            // The UI font: Arabic-Indic digits in the app's own style.
             child: Text(
               " ${toArabicNumber(surahData.ayahCount)}",
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.center,
-              style: style.copyWith(fontFamily: "Urdu"),
+              style: context.text.bodyStrong.copyWith(color: style.color),
             ),
           ),
           FittedBox(
@@ -1055,6 +1110,8 @@ class _PageWidgetState extends State<PageWidget> {
     List<TextSpan> spans = [];
     final isIndoPk = isIndoPak(Settings.instance.mushaf);
     final c = themeData.extension<AppColors>() ?? AppColors.paper;
+    final recall = RecallScope.maybeOf(context);
+    final showMarks = Settings.instance.showMistakes || recall != null;
 
     for (final a in line.lineAyahs) {
       final (
@@ -1098,9 +1155,17 @@ class _PageWidgetState extends State<PageWidget> {
         }
 
         int wordIdx = i;
+        final ayahIndex = a.ayahIndex;
         final tapHandler = TapAndLongPressGestureRecognizer(
-          onTap: () => widget.onAyahTapped(a.ayahIndex, wordIdx, false),
-          onLongPress: () => widget.onAyahTapped(a.ayahIndex, wordIdx, true),
+          onTap: () {
+            // Active recall: a tap on a hidden word reveals it.
+            if (recall != null &&
+                recall.onWordTap(lineIdx, ayahIndex, wordIdx)) {
+              return;
+            }
+            widget.onAyahTapped(ayahIndex, wordIdx, false);
+          },
+          onLongPress: () => widget.onAyahTapped(ayahIndex, wordIdx, true),
         );
 
         TextStyle? style;
@@ -1143,9 +1208,51 @@ class _PageWidgetState extends State<PageWidget> {
           continue;
         }
 
-        if (ayahInDb != null) {
+        // Active recall decides whether the word is seen at all.
+        final look =
+            recall == null
+                ? WordLook.shown
+                : (recall..register(lineIdx, a.ayahIndex, wordIdx)).look(
+                  lineIdx,
+                  a.ayahIndex,
+                  wordIdx,
+                );
+        if (look == WordLook.hidden) {
+          spans.add(
+            TextSpan(recognizer: tapHandler, text: w, style: _veilStyle(c)),
+          );
+          if (reflowMode || idx != lastWordInLineIndex) {
+            spans.add(const TextSpan(text: ' '));
+          }
+          i++;
+          continue;
+        }
+        if (look == WordLook.firstLetter) {
+          final (first, rest) = _splitFirstLetter(w);
+          spans.add(
+            TextSpan(
+              recognizer: tapHandler,
+              children: [
+                TextSpan(text: first),
+                TextSpan(text: rest, style: _veilStyle(c)),
+              ],
+            ),
+          );
+          if (reflowMode || idx != lastWordInLineIndex) {
+            spans.add(const TextSpan(text: ' '));
+          }
+          i++;
+          continue;
+        }
+
+        if (ayahInDb != null && showMarks) {
           if (ayahInDb.markedWords.contains(wordIdx)) {
-            style = _markedWordStyle(c);
+            style = _markedWordStyle(
+              (widget.markTypeOf?.call(a.ayahIndex, wordIdx) ??
+                      MistakeType.marked)
+                  .mark,
+              c,
+            );
           } else if (isMutashabihaAyat) {
             style = _markedMutAyahBGStyle(c);
           } else {

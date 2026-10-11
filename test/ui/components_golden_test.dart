@@ -330,7 +330,7 @@ void main() {
   goldenTest('mushaf', (v) {
     // Al-Fatihah 1:2 from the bundled Uthmani text (upstream data).
     const words = ['ٱلْحَمْدُ', 'لِلَّهِ', 'رَبِّ', 'ٱلْعَٰلَمِينَ'];
-    Widget line(List<WordState> states, {MistakeType? type}) => Wrap(
+    Widget line(List<WordState> states, {MistakeMark? type}) => Wrap(
       spacing: 10,
       textDirection: TextDirection.rtl,
       children: [
@@ -356,14 +356,14 @@ void main() {
               WordState.firstLetter,
               WordState.revealed,
             ]),
-            line(const [n, WordState.mistake, n, n], type: MistakeType.forgot),
-            line(const [n, n, WordState.mistake, n], type: MistakeType.similar),
+            line(const [n, WordState.mistake, n, n], type: MistakeMark.forgot),
+            line(const [n, n, WordState.mistake, n], type: MistakeMark.similar),
             line(const [
               WordState.mistake,
               n,
               n,
               WordState.mistake,
-            ], type: MistakeType.hesitation),
+            ], type: MistakeMark.hesitation),
             line(const [
               WordState.asrCorrect,
               WordState.asrMissing,

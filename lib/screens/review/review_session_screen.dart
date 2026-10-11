@@ -1,27 +1,42 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
 import '../../app/l10n.dart';
-import '../../data/hifz_store.dart' show absoluteAyahOf;
+import '../../data/hifz_store.dart';
 import '../../models/settings.dart';
 import '../../quran_data/pages.dart';
-import '../../quran_data/para_bounds.dart' show getPageForAyah;
 import '../../quran_data/quran_text.dart';
+import '../../review/recall.dart';
 import '../../review/review_store.dart';
 import '../../review/scheduler.dart';
 import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
 import '../../utils/utils.dart' show getQuranFont;
+import '../../widgets/mistake_type_sheet.dart';
 import '../../widgets/read_quran.dart';
 
-/// Today's review (PLAN 6.5): pages and weak ayahs one by one, each rated
-/// Again / Hard / Good / Easy. Words marked with a long press while a page
-/// is open count as its mistakes and cap the rating (PLAN 6.3).
+/// Today's review (PLAN 6.5, 7): pages in an active-recall mode and weak
+/// ayahs, one by one. Long-press a word to mark a mistake; finishing a page
+/// shows a summary with the rating, capped by the mistakes (PLAN 6.3).
 class ReviewSessionScreen extends StatefulWidget {
-  const ReviewSessionScreen({super.key, required this.items});
+  const ReviewSessionScreen({
+    super.key,
+    required this.items,
+    this.initialMode,
+    this.practice = false,
+  });
 
-  /// What is still to do today, in order.
+  /// What is still to do, in order.
   final List<SessionItem> items;
+
+  /// Recall mode to start in; the user's default when null.
+  final RecallMode? initialMode;
+
+  /// Practice outside today's plan (the former quiz): ratings are still
+  /// saved, logged as practice.
+  final bool practice;
 
   @override
   State<ReviewSessionScreen> createState() => _ReviewSessionScreenState();
@@ -33,16 +48,37 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   bool _finished = false;
   bool _busy = false;
   PageController? _controller;
-  final Stopwatch _watch = Stopwatch();
+  late final RecallController _recall;
 
-  /// Marked words on the page when it was opened.
-  int _marksAtStart = 0;
+  /// Time on the current item, and on the whole session (shown).
+  final Stopwatch _watch = Stopwatch();
+  final DateTime _sessionStart = AppState.clock();
+  Timer? _tick;
+
+  /// When the current page was opened: mistakes after this are its own.
+  DateTime _openedAt = DateTime.now();
+
+  /// Drag-to-reveal progress.
+  double _drag = 0;
+  double _fade = 1;
 
   SessionItem get _item => widget.items[_index];
 
   @override
   void initState() {
     super.initState();
+    final s = Settings.instance;
+    _recall = RecallController(
+      mode:
+          widget.initialMode ??
+          RecallMode.values.asNameMap()[s.recallMode] ??
+          RecallMode.hide,
+      unit: s.hideUnit == 'ayah' ? HideUnit.ayah : HideUnit.line,
+      gapRatio: s.gapRatio,
+    )..addListener(_onRecall);
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
     if (widget.items.isEmpty) {
       _finished = true;
     } else {
@@ -52,14 +88,24 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   @override
   void dispose() {
+    _tick?.cancel();
+    _recall
+      ..removeListener(_onRecall)
+      ..dispose();
     _controller?.dispose();
     super.dispose();
+  }
+
+  void _onRecall() {
+    if (mounted) setState(() {});
   }
 
   void _open() {
     _watch
       ..reset()
       ..start();
+    _openedAt = AppState.clock();
+    _drag = 0;
     final item = _item;
     if (item is PageItem) {
       final target = mapToDualModePage(item.page);
@@ -68,70 +114,167 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       } else if (_controller!.hasClients) {
         _controller!.jumpToPage(target);
       }
-      _marksAtStart = _marksOnPage(item.page);
+      _recall.startPage(item.page);
     }
   }
 
-  int _marksOnPage(int page) {
-    final mushaf = Settings.instance.mushaf;
-    var n = 0;
-    for (final a in AppScope.read(context).model.ayahs) {
-      if (getPageForAyah(a.ayahIdx, mushaf) == page) n += a.markedWords.length;
-    }
-    return n;
+  /// Changes mode with a short cross-fade (PLAN 7).
+  Future<void> _setMode(RecallMode m) async {
+    if (m == _recall.mode) return;
+    final d = AppMotion.of(context, AppMotion.micro);
+    setState(() => _fade = 0);
+    await Future<void>.delayed(d);
+    if (!mounted) return;
+    _recall.mode = m;
+    setState(() => _fade = 1);
   }
 
-  Future<void> _rate() async {
+  void _toggleUnit() {
+    _recall.setUnit(
+      _recall.unit == HideUnit.line ? HideUnit.ayah : HideUnit.line,
+    );
+  }
+
+  void _onDrag(DragUpdateDetails d) {
+    _drag += d.delta.dy;
+    const step = 44.0;
+    while (_drag >= step) {
+      _drag -= step;
+      if (!_recall.allShown) {
+        AppHaptics.reveal();
+        _recall.revealNext();
+      }
+    }
+    if (_drag < 0) _drag = 0;
+  }
+
+  Future<void> _finishPage() async {
+    final item = _item as PageItem;
     final l = context.l10n;
-    final item = _item;
-    final now = AppState.clock();
+    final c = context.colors;
+    final app = AppScope.read(context);
     final store = ReviewStore.instance;
-    final mistakes =
-        item is PageItem
-            ? (_marksOnPage(item.page) - _marksAtStart).clamp(0, 999)
-            : 0;
-    final preview =
-        item is WeakAyahItem
-            ? store.previewAyah(item.surah, item.ayah, now)
-            : store.preview((item as PageItem).page, now);
+    final now = AppState.clock();
+    _recall.revealAll();
+    // Pending marks first, so the page's mistakes are counted and saved.
+    await app.model.save();
+    final (first, last) = ayahRangeOfPage(item.page, Settings.instance.mushaf);
+    final counts = await HifzStore.instance.mistakeCountsSince(
+      _openedAt,
+      firstAyah: first,
+      lastAyah: last,
+    );
+    if (!mounted) return;
+    final mistakes = counts.values.fold(0, (a, b) => a + b);
+    final words = _recall.wordCountOnPage;
+    final hints = _recall.hints;
+    final accuracy =
+        words == 0
+            ? 1.0
+            : (1 - (mistakes + hints * 0.5) / words).clamp(0.0, 1.0);
+    final preview = store.preview(item.page, now);
+    final max = RatingCap.maxFor(mistakes);
 
     final rating = await AppBottomSheet.show<ReviewRating>(
       context,
-      _RatingSheet(
-        prompt: item is PageItem ? l.ratePrompt : l.rateAyahPrompt,
-        mistakes: mistakes,
-        preview: preview,
-        showHint: item is PageItem,
+      AppBottomSheet(
+        child: Builder(
+          builder:
+              (context) => ResultSummary(
+                title: l.readerPage(context.num(item.page + 1)),
+                accuracy: accuracy,
+                counts: [
+                  if (mistakes == 0)
+                    ResultCount(l.resultClean, 0, c.correct)
+                  else
+                    for (final e in counts.entries)
+                      ResultCount(e.key.label(l), e.value, e.key.color(c)),
+                  if (hints > 0) ResultCount(l.resultHints, hints, c.hint),
+                ],
+                ratingPrompt: l.ratePrompt,
+                ratings: [
+                  for (final r in ReviewRating.values)
+                    RatingOption(
+                      _ratingLabel(l, r),
+                      detail: context.inDays(preview[r] ?? 1),
+                      enabled: RatingCap.allows(r, mistakes),
+                    ),
+                ],
+                onRate:
+                    (i) => Navigator.of(context).pop(ReviewRating.values[i]),
+                note:
+                    mistakes > 0
+                        ? l.rateMistakes(
+                          context.mistakes(mistakes),
+                          _ratingLabel(l, max),
+                        )
+                        : l.rateNoMistakes,
+              ),
+        ),
       ),
     );
     if (rating == null || !mounted) return;
 
     setState(() => _busy = true);
-    final ms = _watch.elapsedMilliseconds;
     try {
-      // Pending marks first, so the page's mistakes are saved with it.
-      await AppScope.read(context).model.save();
-      if (item is PageItem) {
-        await store.ratePage(
-          item.page,
-          rating,
-          mistakes: mistakes,
-          now: now,
-          durationMs: ms,
-        );
-        _pagesDone++;
-      } else if (item is WeakAyahItem) {
-        await store.rateWeakAyah(
-          item.surah,
-          item.ayah,
-          rating,
-          now: now,
-          durationMs: ms,
-        );
+      await store.ratePage(
+        item.page,
+        rating,
+        mistakes: mistakes,
+        now: now,
+        durationMs: _watch.elapsedMilliseconds,
+        mode: widget.practice ? 'practice' : _recall.mode.name,
+      );
+      final cleared = await HifzStore.instance.autoResolve(
+        item.page,
+        firstAyah: first,
+        lastAyah: last,
+        now: now,
+      );
+      if (cleared > 0) {
+        await app.model.load();
+        if (mounted) {
+          AppToast.show(context, l.mistakesCleared(context.mistakes(cleared)));
+        }
       }
+      _pagesDone++;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+    _next();
+  }
+
+  /// Weak ayahs keep the rating sheet (no mistakes to count).
+  Future<void> _rateAyah() async {
+    final item = _item as WeakAyahItem;
+    final l = context.l10n;
+    final now = AppState.clock();
+    final rating = await AppBottomSheet.show<ReviewRating>(
+      context,
+      _RatingSheet(
+        prompt: l.rateAyahPrompt,
+        mistakes: 0,
+        preview: ReviewStore.instance.previewAyah(item.surah, item.ayah, now),
+        showHint: false,
+      ),
+    );
+    if (rating == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ReviewStore.instance.rateWeakAyah(
+        item.surah,
+        item.ayah,
+        rating,
+        now: now,
+        durationMs: _watch.elapsedMilliseconds,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    _next();
+  }
+
+  void _next() {
     if (!mounted) return;
     if (_index + 1 >= widget.items.length) {
       AppHaptics.success();
@@ -142,6 +285,15 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     _open();
   }
 
+  String _elapsed(BuildContext context) {
+    final s = AppState.clock().difference(_sessionStart).inSeconds;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return AppNumbers.digits(
+      '${two(s ~/ 60)}:${two(s % 60)}',
+      arabic: AppNumbers.isArabic(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -149,7 +301,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
     final item = _item;
     final total = widget.items.length;
-    final subtitle = switch (item) {
+    final where = switch (item) {
       PageItem(:final page, reason: PageReason.recent) =>
         '${l.readerPage(context.num(page + 1))} · ${l.sessionRecent}',
       PageItem(:final page) => l.readerPage(context.num(page + 1)),
@@ -162,30 +314,41 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       padded: false,
       topBar: TopBar(
         title: l.sessionItemOf(context.num(_index + 1), context.num(total)),
-        subtitle: subtitle,
-        onBack: () => Navigator.of(context).pop(),
-        backLabel: l.back,
+        subtitle: '$where · ${_elapsed(context)}',
+        actions: [
+          GhostButton(
+            label: l.sessionFinish,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
       bottomAction:
           item is WeakAyahItem
               ? _WeakAyahActions(
                 key: ValueKey(item.key),
                 busy: _busy,
-                onRate: _rate,
-                onFinish: () => Navigator.of(context).pop(),
+                onRate: _rateAyah,
               )
               : Row(
                 children: [
-                  GhostButton(
-                    label: l.sessionFinish,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const Gap(AppSpace.s12),
+                  if (!_recall.allShown) ...[
+                    Expanded(
+                      child: SecondaryButton(
+                        label: l.recallReveal,
+                        icon: AppIcons.eye,
+                        onPressed: () {
+                          AppHaptics.reveal();
+                          _recall.revealNext();
+                        },
+                      ),
+                    ),
+                    const Gap(AppSpace.s12),
+                  ],
                   Expanded(
                     child: PrimaryButton(
-                      label: l.sessionRate,
+                      label: l.sessionDonePage,
                       loading: _busy,
-                      onPressed: _busy ? null : _rate,
+                      onPressed: _busy ? null : _finishPage,
                     ),
                   ),
                 ],
@@ -193,9 +356,28 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       body: Column(
         children: [
           LinearProgressIndicator(value: _index / total, minHeight: 2),
+          if (item is PageItem)
+            _ModeBar(
+              mode: _recall.mode,
+              unit: _recall.unit,
+              onMode: _setMode,
+              onUnit: _toggleUnit,
+            ),
           Expanded(
             child: switch (item) {
-              PageItem() => _PageView(controller: _controller!),
+              PageItem() => GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragUpdate: _onDrag,
+                onVerticalDragEnd: (_) => _drag = 0,
+                child: AnimatedOpacity(
+                  opacity: _fade,
+                  duration: AppMotion.of(context, AppMotion.micro),
+                  child: RecallScope(
+                    controller: _recall,
+                    child: _PageView(controller: _controller!),
+                  ),
+                ),
+              ),
               WeakAyahItem() => _WeakAyahView(
                 key: ValueKey(item.key),
                 item: item,
@@ -207,6 +389,71 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     );
   }
 }
+
+String _ratingLabel(L10n l, ReviewRating r) => switch (r) {
+  ReviewRating.again => l.rateAgain,
+  ReviewRating.hard => l.rateHard,
+  ReviewRating.good => l.rateGood,
+  ReviewRating.easy => l.rateEasy,
+};
+
+/// The six recall modes as chips, with the Hide unit next to Hide.
+class _ModeBar extends StatelessWidget {
+  const _ModeBar({
+    required this.mode,
+    required this.unit,
+    required this.onMode,
+    required this.onUnit,
+  });
+
+  final RecallMode mode;
+  final HideUnit unit;
+  final ValueChanged<RecallMode> onMode;
+  final VoidCallback onUnit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.gutter,
+          vertical: AppSpace.s8,
+        ),
+        children: [
+          for (final m in RecallMode.recall) ...[
+            AppChip(
+              label: recallModeLabel(l, m),
+              selected: m == mode,
+              onTap: () => onMode(m),
+            ),
+            if (m == RecallMode.hide && mode == RecallMode.hide) ...[
+              const Gap(AppSpace.s4),
+              AppChip(
+                label: unit == HideUnit.line ? l.hideByLine : l.hideByAyah,
+                icon: AppIcons.refresh,
+                onTap: onUnit,
+              ),
+            ],
+            const Gap(AppSpace.s8),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String recallModeLabel(L10n l, RecallMode m) => switch (m) {
+  RecallMode.read => l.modeRead,
+  RecallMode.hide => l.modeHide,
+  RecallMode.firstLetter => l.modeFirstLetter,
+  RecallMode.wordByWord => l.modeWordByWord,
+  RecallMode.nextAyah => l.modeNextAyah,
+  RecallMode.fillGap => l.modeFillGap,
+  RecallMode.ayahEnding => l.modeAyahEnding,
+};
 
 /// The mushaf page under review, in the reading palette.
 class _PageView extends StatelessWidget {
@@ -347,16 +594,10 @@ class _WeakAyahViewState extends State<_WeakAyahView> {
 }
 
 class _WeakAyahActions extends StatelessWidget {
-  const _WeakAyahActions({
-    super.key,
-    required this.busy,
-    required this.onRate,
-    required this.onFinish,
-  });
+  const _WeakAyahActions({super.key, required this.busy, required this.onRate});
 
   final bool busy;
   final VoidCallback onRate;
-  final VoidCallback onFinish;
 
   @override
   Widget build(BuildContext context) {
@@ -364,29 +605,21 @@ class _WeakAyahActions extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: _Reveal.shown,
       builder:
-          (context, shown, _) => Row(
-            children: [
-              GhostButton(label: l.sessionFinish, onPressed: onFinish),
-              const Gap(AppSpace.s12),
-              Expanded(
-                child:
-                    shown
-                        ? PrimaryButton(
-                          label: l.sessionRateAyah,
-                          loading: busy,
-                          onPressed: busy ? null : onRate,
-                        )
-                        : SecondaryButton(
-                          label: l.weakAyahReveal,
-                          icon: AppIcons.eye,
-                          onPressed: () {
-                            AppHaptics.reveal();
-                            _Reveal.shown.value = true;
-                          },
-                        ),
-              ),
-            ],
-          ),
+          (context, shown, _) =>
+              shown
+                  ? PrimaryButton(
+                    label: l.sessionRateAyah,
+                    loading: busy,
+                    onPressed: busy ? null : onRate,
+                  )
+                  : SecondaryButton(
+                    label: l.weakAyahReveal,
+                    icon: AppIcons.eye,
+                    onPressed: () {
+                      AppHaptics.reveal();
+                      _Reveal.shown.value = true;
+                    },
+                  ),
     );
   }
 }
@@ -406,13 +639,6 @@ class _RatingSheet extends StatelessWidget {
   final Map<ReviewRating, int> preview;
   final bool showHint;
 
-  String _label(L10n l, ReviewRating r) => switch (r) {
-    ReviewRating.again => l.rateAgain,
-    ReviewRating.hard => l.rateHard,
-    ReviewRating.good => l.rateGood,
-    ReviewRating.easy => l.rateEasy,
-  };
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -421,7 +647,7 @@ class _RatingSheet extends StatelessWidget {
     final max = RatingCap.maxFor(mistakes);
     final note =
         mistakes > 0
-            ? l.rateMistakes(context.mistakes(mistakes), _label(l, max))
+            ? l.rateMistakes(context.mistakes(mistakes), _ratingLabel(l, max))
             : showHint
             ? l.rateNoMistakes
             : null;
@@ -435,7 +661,7 @@ class _RatingSheet extends StatelessWidget {
             ratings: [
               for (final r in ReviewRating.values)
                 RatingOption(
-                  _label(l, r),
+                  _ratingLabel(l, r),
                   detail: context.inDays(preview[r] ?? 1),
                   enabled: RatingCap.allows(r, mistakes),
                 ),

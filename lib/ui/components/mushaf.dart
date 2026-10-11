@@ -17,25 +17,25 @@ enum WordState {
 }
 
 /// Mistake types (PLAN 7).
-enum MistakeType { forgot, similar, hesitation, pronunciation, added }
+enum MistakeMark { forgot, similar, hesitation, pronunciation, added }
 
 /// Color and underline style per mistake type. The underline style differs
 /// per type so the meaning never depends on color alone.
-extension MistakeStyle on MistakeType {
+extension MistakeStyle on MistakeMark {
   Color color(AppColors c) => switch (this) {
-    MistakeType.forgot => c.mistake,
-    MistakeType.similar => c.mutashabih,
-    MistakeType.hesitation => c.hesitation,
-    MistakeType.pronunciation => c.hint,
-    MistakeType.added => c.mistake,
+    MistakeMark.forgot => c.mistake,
+    MistakeMark.similar => c.mutashabih,
+    MistakeMark.hesitation => c.hesitation,
+    MistakeMark.pronunciation => c.hint,
+    MistakeMark.added => c.mistake,
   };
 
   TextDecorationStyle get decoration => switch (this) {
-    MistakeType.forgot => TextDecorationStyle.solid,
-    MistakeType.similar => TextDecorationStyle.double,
-    MistakeType.hesitation => TextDecorationStyle.dashed,
-    MistakeType.pronunciation => TextDecorationStyle.dotted,
-    MistakeType.added => TextDecorationStyle.wavy,
+    MistakeMark.forgot => TextDecorationStyle.solid,
+    MistakeMark.similar => TextDecorationStyle.double,
+    MistakeMark.hesitation => TextDecorationStyle.dashed,
+    MistakeMark.pronunciation => TextDecorationStyle.dotted,
+    MistakeMark.added => TextDecorationStyle.wavy,
   };
 }
 
@@ -57,7 +57,7 @@ class WordToken extends StatefulWidget {
   final WordState state;
 
   /// Required for [WordState.mistake].
-  final MistakeType? mistakeType;
+  final MistakeMark? mistakeType;
 
   /// Mushaf text style; defaults to the Uthmani mushaf font at 26.
   final TextStyle? style;
@@ -188,7 +188,7 @@ class _WordTokenState extends State<WordToken>
           child: Text(widget.word, style: base),
         );
       case WordState.mistake:
-        final type = widget.mistakeType ?? MistakeType.forgot;
+        final type = widget.mistakeType ?? MistakeMark.forgot;
         final color = type.color(c);
         word = AnimatedBuilder(
           animation: _anim,

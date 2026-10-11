@@ -11,7 +11,9 @@ import '../../data/hifz_store.dart';
 import '../../models/settings.dart';
 import '../../quran_data/quran_text.dart';
 import '../../ui/components/components.dart';
+import '../../review/recall.dart';
 import '../onboarding/memorized_selector.dart';
+import '../review/review_session_screen.dart' show recallModeLabel;
 import '../onboarding/onboarding_flow.dart';
 
 /// Settings (PLAN 4.6), grouped: appearance, mushaf, review, comfort,
@@ -157,6 +159,12 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: (v) => s.tapToShowTranslation = v,
               ),
               _SwitchRow(
+                icon: AppIcons.mistake,
+                title: l.setShowMistakes,
+                value: s.showMistakes,
+                onChanged: (v) => s.showMistakes = v,
+              ),
+              _SwitchRow(
                 icon: AppIcons.similar,
                 title: l.setColorMutashabihat,
                 value: s.colorMutashabihat,
@@ -218,6 +226,42 @@ class SettingsScreen extends StatelessWidget {
                           (r, AppNumbers.percent(context, r)),
                       ],
                       onSelected: (r) => s.desiredRetention = r,
+                    ),
+              ),
+              SettingsRow(
+                icon: AppIcons.eyeSlash,
+                title: l.setRecallMode,
+                value: recallModeLabel(
+                  l,
+                  RecallMode.values.asNameMap()[s.recallMode] ??
+                      RecallMode.hide,
+                ),
+                onTap:
+                    () => _choose<String>(
+                      context,
+                      title: l.setRecallMode,
+                      current: s.recallMode,
+                      options: [
+                        for (final m in RecallMode.recall)
+                          (m.name, recallModeLabel(l, m)),
+                      ],
+                      onSelected: (m) => s.recallMode = m,
+                    ),
+              ),
+              SettingsRow(
+                icon: AppIcons.textSize,
+                title: l.setGapRatio,
+                value: AppNumbers.percent(context, s.gapRatio),
+                onTap:
+                    () => _choose<double>(
+                      context,
+                      title: l.setGapRatio,
+                      current: s.gapRatio,
+                      options: [
+                        for (final r in [0.15, 0.20, 0.25, 0.30])
+                          (r, AppNumbers.percent(context, r)),
+                      ],
+                      onSelected: (r) => s.gapRatio = r,
                     ),
               ),
               SectionHeader(l.setSectionComfort),

@@ -409,6 +409,90 @@ class L10nEn extends L10n {
   String get sessionRateAyah => 'Rate this ayah';
 
   @override
+  String get mistakeSheetTitle => 'Mistake type';
+
+  @override
+  String get mistakeSheetBody => 'Choose what happened with this word.';
+
+  @override
+  String get mistakeForgot => 'Forgot';
+
+  @override
+  String get mistakeMutashabih => 'Mixed up with a similar verse';
+
+  @override
+  String get mistakeHesitation => 'Hesitation';
+
+  @override
+  String get mistakePronunciation => 'Vowel or pronunciation';
+
+  @override
+  String get mistakeAdded => 'Added word';
+
+  @override
+  String get mistakeMarked => 'Mistake';
+
+  @override
+  String mistakesCleared(String mistakes) {
+    return '$mistakes cleared after three clean reviews.';
+  }
+
+  @override
+  String get modeRead => 'Read';
+
+  @override
+  String get modeHide => 'Hide';
+
+  @override
+  String get modeFirstLetter => 'First letter';
+
+  @override
+  String get modeWordByWord => 'Word by word';
+
+  @override
+  String get modeNextAyah => 'Next ayah';
+
+  @override
+  String get modeFillGap => 'Fill the gap';
+
+  @override
+  String get modeAyahEnding => 'Ayah ending';
+
+  @override
+  String get hideByLine => 'Line by line';
+
+  @override
+  String get hideByAyah => 'Ayah by ayah';
+
+  @override
+  String get recallReveal => 'Reveal';
+
+  @override
+  String get recallRevealHint =>
+      'Drag down, or tap what is hidden, to reveal it.';
+
+  @override
+  String get sessionDonePage => 'Page done';
+
+  @override
+  String get resultHints => 'Hints';
+
+  @override
+  String get resultClean => 'No mistakes';
+
+  @override
+  String get resultAccuracy => 'Accuracy';
+
+  @override
+  String get setRecallMode => 'Review mode';
+
+  @override
+  String get setGapRatio => 'Blanks in “Fill the gap”';
+
+  @override
+  String get setShowMistakes => 'Show my mistakes in the mushaf';
+
+  @override
   String get ratePrompt => 'How did this page go?';
 
   @override
@@ -878,38 +962,6 @@ class L10nEn extends L10n {
 
   @override
   String get quizStart => 'Start quiz';
-
-  @override
-  String get quizReciteNext => 'Recite the next ayah';
-
-  @override
-  String get quizFinishAyah => 'Finish the ayah';
-
-  @override
-  String get quizShowAnswer => 'Show answer';
-
-  @override
-  String get quizWereYouRight => 'Were you right?';
-
-  @override
-  String quizQuestionOf(String x, String n) {
-    return 'Question $x of $n';
-  }
-
-  @override
-  String get quizResults => 'Results';
-
-  @override
-  String quizScore(String score, String total) {
-    return 'Your score is $score of $total';
-  }
-
-  @override
-  String get quizWrongHelp =>
-      'These are the ayahs you got wrong. Swipe an ayah to add it to its juz for review, or add them all with the button below.';
-
-  @override
-  String get quizAddAll => 'Add all ayahs for review';
 
   @override
   String get searchTitle => 'Search the Quran';

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/quran_data/quran_text.dart';
 import 'dart:async';
@@ -26,6 +27,22 @@ class ParaAyatModel extends ChangeNotifier {
   static const int VERSION = 1;
   List<Ayat> _ayats = [];
   List<int> _bookmarks = [];
+  final Map<(int, int), MistakeType> _types = {};
+
+  /// The kind of a marked word ([MistakeType.marked] when it has none).
+  MistakeType typeOf(int ayahIdx, int word) =>
+      _types[(ayahIdx, word)] ?? MistakeType.marked;
+
+  /// Marks a word with a mistake type (PLAN 7): saved as its own row at
+  /// once, and highlighted like any marked word.
+  Future<void> markWord(int ayahIdx, int word, MistakeType type) async {
+    _types[(ayahIdx, word)] = type;
+    await HifzStore.instance.addMistake(ayahIdx, word, type, DateTime.now());
+    addAyahs([
+      Ayat("", [word], ayahIdx: ayahIdx),
+    ]);
+  }
+
   Timer? timer;
 
   ParaAyatModel();
@@ -165,6 +182,7 @@ class ParaAyatModel extends ChangeNotifier {
 
     final a = _ayats[i];
     assert(a.ayahIdx == absoluteAyahIndex);
+    _types.remove((absoluteAyahIndex, wordIndex));
     if (a.markedWords.remove(wordIndex)) {
       if (a.markedWords.isEmpty) {
         _ayats.removeAt(i);
@@ -294,6 +312,9 @@ class ParaAyatModel extends ChangeNotifier {
           Ayat("", e.value.toSet().toList()..sort(), ayahIdx: e.key),
       ]..sort((a, b) => a.ayahIdx - b.ayahIdx);
       _bookmarks = await store.bookmarks();
+      _types
+        ..clear()
+        ..addAll(await store.markedWordTypes());
       notifyListeners();
       return (true, null);
     } catch (e) {
