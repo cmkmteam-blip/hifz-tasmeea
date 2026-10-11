@@ -39,6 +39,31 @@ abstract final class RatingCap {
       r.value <= maxFor(mistakes).value;
 }
 
+/// The answers offered after a review (PLAN 6.3): three plain choices,
+/// "made a mistake" (Again), "needed a hint" (Hard) and "mastered" (Good).
+/// "Easy" joins them only for a page reviewed successfully
+/// [easyAfter] times in a row.
+abstract final class RatingChoices {
+  static const easyAfter = 3;
+
+  static List<ReviewRating> offered({bool easy = false}) => [
+    ReviewRating.again,
+    ReviewRating.hard,
+    ReviewRating.good,
+    if (easy) ReviewRating.easy,
+  ];
+
+  /// Whether the latest [ratings] (oldest first) end with [easyAfter]
+  /// successful ones (Good or Easy).
+  static bool easyAllowed(Iterable<int?> ratings) {
+    final list = ratings.toList();
+    if (list.length < easyAfter) return false;
+    return list
+        .skip(list.length - easyAfter)
+        .every((r) => r != null && r >= ReviewRating.good.value);
+  }
+}
+
 /// Scheduling state of one page or ayah: an FSRS card.
 ///
 /// Stored as JSON in `fsrs_state`; null means "never rated" (the scheduler

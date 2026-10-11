@@ -582,6 +582,22 @@ class HifzStore {
     });
   }
 
+  /// Makes an ayah weak at once (the surah test, PLAN 7.8): it gets its
+  /// own card and stays weak while it has an unresolved mistake.
+  Future<void> markWeakAyah(int surah, int ayah) async {
+    if (!isOpen) return;
+    await db
+        .into(db.weakAyahs)
+        .insert(
+          WeakAyahsCompanion.insert(
+            profileId: profileId,
+            surah: surah,
+            ayah: ayah,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+  }
+
   /// Every mistake of the current profile (statistics).
   Future<List<Mistake>> allMistakes() async {
     if (!isOpen) return const [];

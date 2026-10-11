@@ -41,6 +41,7 @@ import 'package:quran_memorization_helper/screens/more/more_screen.dart';
 import 'package:quran_memorization_helper/screens/onboarding/memorized_selector.dart';
 import 'package:quran_memorization_helper/screens/onboarding/onboarding_flow.dart';
 import 'package:quran_memorization_helper/screens/review/review_session_screen.dart';
+import 'package:quran_memorization_helper/screens/review/surah_test_screen.dart';
 import 'package:quran_memorization_helper/screens/settings/settings_screen.dart';
 import 'package:quran_memorization_helper/ui/components/components.dart';
 
@@ -350,6 +351,28 @@ void main() {
       items: baqarah,
       initialMode: RecallMode.ayahEnding,
     ),
+  );
+  _shot(
+    'review_mode_first_word',
+    () => const ReviewSessionScreen(
+      items: baqarah,
+      initialMode: RecallMode.firstWord,
+    ),
+  );
+  // Surah test (PLAN 7.8): Al-Mulk is memorized (juz 29).
+  _shot('surah_test_setup', () => const SurahTestScreen(initialSurah: 66));
+  _shot(
+    'surah_test_ayah',
+    () => SurahTestScreen(
+      initialSurah: 66,
+      ayahs: [absoluteAyahOf(67, 3), absoluteAyahOf(67, 4)],
+    ),
+    after: (t) async {
+      await t.tap(find.byType(PrimaryButton));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(SecondaryButton));
+      await t.pumpAndSettle();
+    },
   );
   _shot(
     'mistake_sheet',

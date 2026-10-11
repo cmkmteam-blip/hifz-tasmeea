@@ -267,6 +267,23 @@ class ReviewStore extends ChangeNotifier {
     _markDone((i) => i is MutGroupItem && i.group == groupId, now);
   }
 
+  /// The surah test (PLAN 7.8): each ayah answered "made a mistake"
+  /// records a whole-ayah mistake and becomes a weak ayah, scheduled from
+  /// today.
+  Future<void> addWeakAyahs(List<int> ayahs, {required DateTime now}) async {
+    for (final a in ayahs) {
+      final sa = surahAyahOf(a);
+      await _store.addMistake(a, null, MistakeType.forgot, now);
+      await _store.markWeakAyah(sa.surah, sa.ayah);
+      if (_weakState(sa.surah, sa.ayah) == null) {
+        _weak.add(WeakAyahState(sa.surah, sa.ayah));
+      }
+    }
+    // Today's plan is fixed in the morning; the new ayahs join tomorrow's,
+    // or today's when it is rebuilt.
+    notifyListeners();
+  }
+
   /// What a review on [day] would hold with today's cards: (items,
   /// pages, minutes). Used to remind only on days with something due.
   (int, int, int) predict(
@@ -289,6 +306,17 @@ class ReviewStore extends ChangeNotifier {
       SessionBuilder.estimateMinutes(plan.items, minutesPerPage),
     );
   }
+
+  /// Whether "Easy" is offered for [page]: its last reviews were all
+  /// successful (PLAN 6.3).
+  bool easyAllowed(int page) => RatingChoices.easyAllowed([
+    for (final l in _logs)
+      if (l.unitPage == page + 1 &&
+          l.mode != ReviewMode.weakAyah &&
+          l.mode != ReviewMode.mutashabihat &&
+          l.rating != null)
+        l.rating,
+  ]);
 
   /// Days until the page would come back for each rating.
   Map<ReviewRating, int> preview(int page, DateTime now) => scheduler.preview(

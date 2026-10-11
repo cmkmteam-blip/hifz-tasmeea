@@ -636,13 +636,13 @@ class L10nEn extends L10n {
   String get rateAyahPrompt => 'How did this ayah go?';
 
   @override
-  String get rateAgain => 'Again';
+  String get rateAgain => 'Mistake';
 
   @override
-  String get rateHard => 'Hard';
+  String get rateHard => 'Needed a hint';
 
   @override
-  String get rateGood => 'Good';
+  String get rateGood => 'Mastered';
 
   @override
   String get rateEasy => 'Easy';
@@ -1399,4 +1399,71 @@ class L10nEn extends L10n {
   @override
   String get halaqaReceiveSub =>
       'What your teacher recorded is merged into your record';
+
+  @override
+  String get modeFirstWord => 'First word';
+
+  @override
+  String get moreSurahTest => 'Surah test';
+
+  @override
+  String get moreSurahTestSub => 'Random ayahs from a surah you know';
+
+  @override
+  String get surahTestPick => 'Choose a surah';
+
+  @override
+  String get surahTestPickSub => 'From the surahs you have memorized';
+
+  @override
+  String get surahTestNone =>
+      'No memorized surahs yet. Set what you know in Settings.';
+
+  @override
+  String get surahTestCue => 'Cue';
+
+  @override
+  String get surahTestCueNone => 'Ayah number only';
+
+  @override
+  String get surahTestCueFirstWord => 'First word';
+
+  @override
+  String get surahTestCuePrevious => 'Previous ayah';
+
+  @override
+  String get surahTestCount => 'Number of ayahs';
+
+  @override
+  String get surahTestStart => 'Start the test';
+
+  @override
+  String get surahTestRecite => 'Recite the ayah from memory, then reveal it.';
+
+  @override
+  String get surahTestBefore => 'Before it:';
+
+  @override
+  String get surahTestStartsWith => 'Starts with:';
+
+  @override
+  String get surahTestReveal => 'Reveal the ayah';
+
+  @override
+  String get surahTestHow => 'How did it go?';
+
+  @override
+  String get surahTestResultTitle => 'Test result';
+
+  @override
+  String surahTestResultBody(String mastered, String total) {
+    return 'You mastered $mastered of $total.';
+  }
+
+  @override
+  String get surahTestWeakNote =>
+      'The ayahs you missed were added to your review.';
+
+  @override
+  String get surahTestAllGood => 'Nothing to repeat, may Allah bless you.';
 }

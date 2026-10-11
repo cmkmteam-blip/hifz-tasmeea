@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../models/settings.dart';
 import '../quran_data/surahs.dart';
+import '../review/scheduler.dart' show ReviewRating;
 import '../ui/format.dart';
 
 export '../l10n/app_localizations.dart';
@@ -55,3 +56,11 @@ extension L10nContext on BuildContext {
           ? l10n.paraN(num(n))
           : l10n.juzN(num(n));
 }
+
+/// «أخطأت» / «احتجت تلميحًا» / «أتقنتها» / «سهلة» (PLAN 6.3).
+String ratingLabel(L10n l, ReviewRating r) => switch (r) {
+  ReviewRating.again => l.rateAgain,
+  ReviewRating.hard => l.rateHard,
+  ReviewRating.good => l.rateGood,
+  ReviewRating.easy => l.rateEasy,
+};

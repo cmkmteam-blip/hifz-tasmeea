@@ -26,7 +26,10 @@ enum RecallMode {
   fillGap,
 
   /// The start of each ayah shown, its ending hidden.
-  ayahEnding;
+  ayahEnding,
+
+  /// Only the first word of each ayah; a tap reveals the ayah (a hint).
+  firstWord;
 
   /// Modes offered in a review (all but plain reading).
   static const recall = [
@@ -36,6 +39,7 @@ enum RecallMode {
     nextAyah,
     fillGap,
     ayahEnding,
+    firstWord,
   ];
 }
 
@@ -78,7 +82,7 @@ class RecallController extends ChangeNotifier {
   int _wordsShown = 0;
 
   /// Words revealed one by one in modes where a reveal is a hint
-  /// (first letter, fill the gap, ayah ending).
+  /// (first letter, fill the gap, ayah ending, first word).
   int hints = 0;
 
   static int _compare(_Word a, _Word b) =>
@@ -162,7 +166,18 @@ class RecallController extends ChangeNotifier {
         return !_endingsShown.contains(ayah) && word >= endingStart(ayah)
             ? WordLook.hidden
             : WordLook.shown;
+      case RecallMode.firstWord:
+        return _endingsShown.contains(ayah) || word == _firstWordOnPage(ayah)
+            ? WordLook.shown
+            : WordLook.hidden;
     }
+  }
+
+  /// The ayah's first word on this page (word 0, or the first word drawn
+  /// here when the ayah began on the previous page).
+  int _firstWordOnPage(int ayah) {
+    final first = _lineOf.firstKeyAfter((ayah: ayah, word: -1));
+    return first != null && first.ayah == ayah ? first.word : 0;
   }
 
   bool _ayahShown(int ayah) {
@@ -237,7 +252,7 @@ class RecallController extends ChangeNotifier {
             break;
           }
         }
-      case RecallMode.ayahEnding:
+      case RecallMode.ayahEnding || RecallMode.firstWord:
         for (final a in _ayahs) {
           if (!_endingsShown.contains(a)) {
             _endingsShown.add(a);
@@ -274,7 +289,7 @@ class RecallController extends ChangeNotifier {
       case RecallMode.firstLetter || RecallMode.fillGap:
         _tapped.add((ayah: ayah, word: word));
         hints++;
-      case RecallMode.ayahEnding:
+      case RecallMode.ayahEnding || RecallMode.firstWord:
         _endingsShown.add(ayah);
         hints++;
     }

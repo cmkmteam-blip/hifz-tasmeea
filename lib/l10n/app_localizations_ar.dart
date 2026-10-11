@@ -661,13 +661,13 @@ class L10nAr extends L10n {
   String get rateAyahPrompt => 'كيف كانت هذه الآية؟';
 
   @override
-  String get rateAgain => 'أعِد';
+  String get rateAgain => 'أخطأت';
 
   @override
-  String get rateHard => 'صعبة';
+  String get rateHard => 'احتجت تلميحًا';
 
   @override
-  String get rateGood => 'جيدة';
+  String get rateGood => 'أتقنتها';
 
   @override
   String get rateEasy => 'سهلة';
@@ -1424,4 +1424,69 @@ class L10nAr extends L10n {
 
   @override
   String get halaqaReceiveSub => 'يُدمج في سجلّك ما سجّله لك المعلّم';
+
+  @override
+  String get modeFirstWord => 'أول كلمة';
+
+  @override
+  String get moreSurahTest => 'اختبار في سورة';
+
+  @override
+  String get moreSurahTestSub => 'آيات عشوائية من سورة تحفظها';
+
+  @override
+  String get surahTestPick => 'اختر سورة';
+
+  @override
+  String get surahTestPickSub => 'من السور التي تحفظها';
+
+  @override
+  String get surahTestNone => 'لا سور محفوظة بعد. حدّد محفوظاتك من الإعدادات.';
+
+  @override
+  String get surahTestCue => 'التلميح';
+
+  @override
+  String get surahTestCueNone => 'رقم الآية فقط';
+
+  @override
+  String get surahTestCueFirstWord => 'أول كلمة';
+
+  @override
+  String get surahTestCuePrevious => 'الآية السابقة';
+
+  @override
+  String get surahTestCount => 'عدد الآيات';
+
+  @override
+  String get surahTestStart => 'ابدأ الاختبار';
+
+  @override
+  String get surahTestRecite => 'اقرأ الآية من حفظك، ثم أظهرها.';
+
+  @override
+  String get surahTestBefore => 'قبلها:';
+
+  @override
+  String get surahTestStartsWith => 'تبدأ بـ:';
+
+  @override
+  String get surahTestReveal => 'أظهر الآية';
+
+  @override
+  String get surahTestHow => 'كيف كانت؟';
+
+  @override
+  String get surahTestResultTitle => 'نتيجة الاختبار';
+
+  @override
+  String surahTestResultBody(String mastered, String total) {
+    return 'أتقنت $mastered من $total.';
+  }
+
+  @override
+  String get surahTestWeakNote => 'الآيات التي أخطأت فيها أُضيفت إلى مراجعتك.';
+
+  @override
+  String get surahTestAllGood => 'لا آيات تحتاج إعادة، بارك الله فيك.';
 }

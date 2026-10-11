@@ -362,10 +362,36 @@ Still to improve:
 - Student rows could show a tiny retention ring next to the monogram.
 - Peer mode starts both people in plain reading; a "hide for the reciter" toggle could help when the phone is passed back and forth.
 
+## M5b: PLAN additions (first word, surah test, Arabic ratings)
+
+Added after M8 when the PLAN edits arrived (cloud session).
+- **First word only** (`RecallMode.firstWord`, PLAN 7.7): the first word of each ayah on the page (for an ayah that began on the previous page, its first word here); a tap or Reveal shows the whole ayah and counts a hint. Offered last in the mode bar and in Settings.
+- **Random surah test** (PLAN 7.8): More → Surah test. Choose a fully memorized surah, a cue (ayah number only / first word / previous ayah) and 5/10/15 ayahs; recite each, reveal, answer with the three choices. Ayahs answered "made a mistake" get a whole-ayah mistake (type forgot) and become weak ayahs at once (`HifzStore.markWeakAyah`), so they join the review; "needed a hint" records nothing. `lib/review/surah_test.dart` (pure, tested), `lib/screens/review/surah_test_screen.dart`.
+- **Rating choices** (PLAN 6.3): «أخطأت» (Again), «احتجت تلميحًا» (Hard), «أتقنتها» (Good); «سهلة» (Easy) only for a page whose last three rated reviews were Good or Easy (`RatingChoices`, `ReviewStore.easyAllowed`). Weak ayahs, similar-verse drills and the surah test never offer Easy. Applied in English too (Mistake / Needed a hint / Mastered / Easy) so both languages behave the same; the stored ratings (1–4) are unchanged.
+- Goldens: `review_mode_first_word`, `surah_test_setup`, `surah_test_ayah` (created on the next Windows run; the rating sheets' goldens change because of the new labels and must be regenerated there: `flutter test --update-goldens` on Windows, then review).
+
+### Design QA self-critique (M5b)
+
+1. The test's answer buttons stretched to the full screen height in the bottom bar; now a compact block with "How did it go?".
+2. "Made a mistake" wrapped to two lines in English; shortened to "Mistake".
+3. The cue sits in the muted ink above the hidden ayah, so it reads as a hint, not as the answer.
+
+Still to improve: a "test again with the missed ayahs" action on the result screen; partly memorized surahs are not offered yet.
+
+## M9: Recitation checker (in progress)
+
+Blocked on the model: the owner requested access to the gated repository (pending the author's review, 2026-10-12). The author confirmed in the repo discussions that free, non-profit apps may use it without special permission. Plan: ship `onnx/model.q8.onnx` (132 MB).
+
+Started without the model (`lib/tasmee/`):
+- `ArabicNormalize`: strips diacritics and Quranic marks, unifies alef/hamza forms, ta marbuta → ha, alef maqsura → ya; `skeleton` also drops alef. No edit-distance tolerance (one letter separates «العالمين» / «الظالمين»).
+- `WordAlign`: Needleman–Wunsch over words → correct / missing / substituted / inserted; `mistakes` and `accuracy`.
+- **The bundled `assets/quran_simple.txt` (Tanzil simple) matches the Uthmani 15-line text word for word in all 6236 ayahs**, so the Uthmani → plain word mapping is the word index; no separate JSON is needed.
+- Open: plain and Uthmani spellings still differ in 9004 words after normalization (e.g. «الصلوة» / «الصلاة», «يأيها»). The reference side will use the plain text (closer to the recognizer's imlaei output); the measured difference count is printed by `test/tasmee/align_test.dart`. Next: compare against real model output once the demo clips are available.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.
 - Developer Mode: done 2026-10-11.
-- PLAN.md edits (M5 modes 7–8, Arabic rating choices, optional M9b "Listen and repeat", manual step 9) never reached the repository from the owner's PC; they were re-applied in the cloud session after M8 (M9b text written from the owner's description). M5 modes 7–8 and the rating choices are **not built yet**: do them as a follow-up to M5 before M9.
+- PLAN.md edits (M5 modes 7–8, Arabic rating choices, optional M9b "Listen and repeat", manual step 9) never reached the repository from the owner's PC; they were re-applied in the cloud session after M8 (M9b text written from the owner's description). M5 modes 7–8 and the rating choices were then built (M5b).
 - Windows: run `flutter test` once (creates the new M8 goldens; commit them) and `flutter build apk --debug`; check the release manifest for permissions after adding `share_plus`.
-
+- Windows: after pulling M5b, run `flutter test --update-goldens` once (the rating labels changed every rating sheet), look at `design/screens/`, commit.

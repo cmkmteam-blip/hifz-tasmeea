@@ -18,6 +18,7 @@ import '../../widgets/search_dialog.dart';
 import '../halaqa/halaqa_screen.dart';
 import '../mutashabihat/mutashabihat_screen.dart';
 import '../review/review_session_screen.dart';
+import '../review/surah_test_screen.dart';
 import '../settings/settings_screen.dart';
 
 /// Version shown in About; keep in step with pubspec.yaml.
@@ -189,6 +190,12 @@ class MoreScreen extends StatelessWidget {
             title: l.moreQuiz,
             subtitle: l.moreQuizSub,
             onTap: () => _quiz(context),
+          ),
+          _MoreRow(
+            icon: AppIcons.target,
+            title: l.moreSurahTest,
+            subtitle: l.moreSurahTestSub,
+            onTap: () => Navigator.of(context).push(SurahTestScreen.route(app)),
           ),
           _MoreRow(
             icon: AppIcons.search,
