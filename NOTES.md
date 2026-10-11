@@ -378,6 +378,16 @@ Added after M8 when the PLAN edits arrived (cloud session).
 
 Still to improve: a "test again with the missed ayahs" action on the result screen; partly memorized surahs are not offered yet.
 
+## M9: Recitation checker (in progress)
+
+Blocked on the model: the owner requested access to the gated repository (pending the author's review, 2026-10-12). The author confirmed in the repo discussions that free, non-profit apps may use it without special permission. Plan: ship `onnx/model.q8.onnx` (132 MB).
+
+Started without the model (`lib/tasmee/`):
+- `ArabicNormalize`: strips diacritics and Quranic marks, unifies alef/hamza forms, ta marbuta → ha, alef maqsura → ya; `skeleton` also drops alef. No edit-distance tolerance (one letter separates «العالمين» / «الظالمين»).
+- `WordAlign`: Needleman–Wunsch over words → correct / missing / substituted / inserted; `mistakes` and `accuracy`.
+- **The bundled `assets/quran_simple.txt` (Tanzil simple) matches the Uthmani 15-line text word for word in all 6236 ayahs**, so the Uthmani → plain word mapping is the word index; no separate JSON is needed.
+- Open: plain and Uthmani spellings still differ in 9004 words after normalization (e.g. «الصلوة» / «الصلاة», «يأيها»). The reference side will use the plain text (closer to the recognizer's imlaei output); the measured difference count is printed by `test/tasmee/align_test.dart`. Next: compare against real model output once the demo clips are available.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.
