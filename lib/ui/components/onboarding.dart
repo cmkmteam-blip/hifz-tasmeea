@@ -66,7 +66,7 @@ class OnboardingStep extends StatelessWidget {
             ],
           ),
           if (ornament) ...[
-            const Gap(AppSpace.s32),
+            const Spacer(),
             Center(child: Ornament(size: 140, opacity: 0.9, color: c.accent)),
           ],
           const Gap(AppSpace.s32),

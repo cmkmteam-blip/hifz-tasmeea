@@ -1,0 +1,1548 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of L10n
+/// returned by `L10n.of(context)`.
+///
+/// Applications need to include `L10n.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: L10n.localizationsDelegates,
+///   supportedLocales: L10n.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the L10n.supportedLocales
+/// property.
+abstract class L10n {
+  L10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static L10n of(BuildContext context) {
+    return Localizations.of<L10n>(context, L10n)!;
+  }
+
+  static const LocalizationsDelegate<L10n> delegate = _L10nDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ والتسميع الذكي'**
+  String get appName;
+
+  /// No description provided for @ok.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get ok;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// No description provided for @close.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get close;
+
+  /// No description provided for @back.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get back;
+
+  /// No description provided for @next.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get next;
+
+  /// No description provided for @done.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get done;
+
+  /// No description provided for @start.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get start;
+
+  /// No description provided for @skip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطٍّ'**
+  String get skip;
+
+  /// No description provided for @change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get change;
+
+  /// No description provided for @copy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخ'**
+  String get copied;
+
+  /// No description provided for @yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get no;
+
+  /// No description provided for @loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل'**
+  String get loading;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إكمال ذلك. حاول مرة أخرى.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorWithDetail.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إكمال ذلك: {detail}'**
+  String errorWithDetail(String detail);
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ'**
+  String get errorTitle;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get tryAgain;
+
+  /// No description provided for @navToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get navToday;
+
+  /// No description provided for @navMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get navMushaf;
+
+  /// No description provided for @navProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدّم'**
+  String get navProgress;
+
+  /// No description provided for @navMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get navMore;
+
+  /// No description provided for @hijriMonth1.
+  ///
+  /// In ar, this message translates to:
+  /// **'محرّم'**
+  String get hijriMonth1;
+
+  /// No description provided for @hijriMonth2.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفر'**
+  String get hijriMonth2;
+
+  /// No description provided for @hijriMonth3.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربيع الأول'**
+  String get hijriMonth3;
+
+  /// No description provided for @hijriMonth4.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربيع الآخر'**
+  String get hijriMonth4;
+
+  /// No description provided for @hijriMonth5.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمادى الأولى'**
+  String get hijriMonth5;
+
+  /// No description provided for @hijriMonth6.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمادى الآخرة'**
+  String get hijriMonth6;
+
+  /// No description provided for @hijriMonth7.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجب'**
+  String get hijriMonth7;
+
+  /// No description provided for @hijriMonth8.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعبان'**
+  String get hijriMonth8;
+
+  /// No description provided for @hijriMonth9.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get hijriMonth9;
+
+  /// No description provided for @hijriMonth10.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوّال'**
+  String get hijriMonth10;
+
+  /// No description provided for @hijriMonth11.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذو القعدة'**
+  String get hijriMonth11;
+
+  /// No description provided for @hijriMonth12.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذو الحجة'**
+  String get hijriMonth12;
+
+  /// No description provided for @hijriDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year} هـ'**
+  String hijriDate(String day, String month, String year);
+
+  /// No description provided for @greetMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير'**
+  String get greetMorning;
+
+  /// No description provided for @greetAfternoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'طاب يومك'**
+  String get greetAfternoon;
+
+  /// No description provided for @greetEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get greetEvening;
+
+  /// No description provided for @pagesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صفحة واحدة} =2{صفحتان} few{{n} صفحات} many{{n} صفحة} other{{n} صفحة}}'**
+  String pagesCount(int count, String n);
+
+  /// No description provided for @minutesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{n} دقائق} many{{n} دقيقة} other{{n} دقيقة}}'**
+  String minutesCount(int count, String n);
+
+  /// No description provided for @juzCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جزء واحد} =2{جزآن} few{{n} أجزاء} many{{n} جزءًا} other{{n} جزءًا}}'**
+  String juzCount(int count, String n);
+
+  /// No description provided for @surahCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سورة واحدة} =2{سورتان} few{{n} سور} many{{n} سورة} other{{n} سورة}}'**
+  String surahCount(int count, String n);
+
+  /// No description provided for @linesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سطر واحد} =2{سطران} few{{n} أسطر} many{{n} سطرًا} other{{n} سطرًا}}'**
+  String linesCount(int count, String n);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومان} few{{n} أيام} many{{n} يومًا} other{{n} يومًا}}'**
+  String daysCount(int count, String n);
+
+  /// No description provided for @mistakesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{خطأ واحد} =2{خطآن} few{{n} أخطاء} many{{n} خطأً} other{{n} خطأً}}'**
+  String mistakesCount(int count, String n);
+
+  /// No description provided for @onbWelcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ والتسميع'**
+  String get onbWelcomeTitle;
+
+  /// No description provided for @onbWelcomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة مراجعة يومية هادئة تحفظ ما حفظت، وتسمع تلاوتك على هاتفك دون إنترنت.'**
+  String get onbWelcomeBody;
+
+  /// No description provided for @onbMemorizedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تحفظ من القرآن؟'**
+  String get onbMemorizedTitle;
+
+  /// No description provided for @onbMemorizedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما تحفظه، ويمكنك تعديله لاحقًا من الإعدادات.'**
+  String get onbMemorizedBody;
+
+  /// No description provided for @onbByJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالجزء'**
+  String get onbByJuz;
+
+  /// No description provided for @onbBySurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسورة'**
+  String get onbBySurah;
+
+  /// No description provided for @onbAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرآن كاملًا'**
+  String get onbAll;
+
+  /// No description provided for @onbClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get onbClear;
+
+  /// No description provided for @onbSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحدَّد: {amount}'**
+  String onbSelected(String amount);
+
+  /// No description provided for @onbTimeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم دقيقة للمراجعة يوميًا؟'**
+  String get onbTimeTitle;
+
+  /// No description provided for @onbTimeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوزّع المراجعة على هذا الوقت، ولا نطلب أكثر منه.'**
+  String get onbTimeBody;
+
+  /// No description provided for @onbMinutesShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} د'**
+  String onbMinutesShort(String n);
+
+  /// No description provided for @onbNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تحفظ جديدًا هذه الأيام؟'**
+  String get onbNewTitle;
+
+  /// No description provided for @onbNewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبرنا أين وصلت وكم تحفظ في اليوم، فنضيف له مراجعة قريبة.'**
+  String get onbNewBody;
+
+  /// No description provided for @onbNewNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، أراجع فقط'**
+  String get onbNewNo;
+
+  /// No description provided for @onbNewYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أحفظ جديدًا'**
+  String get onbNewYes;
+
+  /// No description provided for @onbNewWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين وصلت؟'**
+  String get onbNewWhere;
+
+  /// No description provided for @onbNewPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم تحفظ في اليوم؟'**
+  String get onbNewPerDay;
+
+  /// No description provided for @onbReadyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اليوم جاهزة'**
+  String get onbReadyTitle;
+
+  /// No description provided for @onbReadyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه خطتك، ويمكنك تعديلها في أي وقت.'**
+  String get onbReadyBody;
+
+  /// No description provided for @onbSummaryMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ'**
+  String get onbSummaryMemorized;
+
+  /// No description provided for @onbSummaryTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت المراجعة'**
+  String get onbSummaryTime;
+
+  /// No description provided for @onbSummaryNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الجديد'**
+  String get onbSummaryNew;
+
+  /// No description provided for @onbSummaryNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد'**
+  String get onbSummaryNone;
+
+  /// No description provided for @onbPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} يوميًا'**
+  String onbPerDay(String amount);
+
+  /// No description provided for @onbGoToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح مراجعة اليوم'**
+  String get onbGoToday;
+
+  /// No description provided for @onbNothingSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر جزءًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.'**
+  String get onbNothingSelected;
+
+  /// No description provided for @todaySession.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} للمراجعة'**
+  String todaySession(String pages);
+
+  /// No description provided for @todayAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {minutes}'**
+  String todayAbout(String minutes);
+
+  /// No description provided for @todayStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ مراجعة اليوم'**
+  String get todayStart;
+
+  /// No description provided for @todayContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع المراجعة'**
+  String get todayContinue;
+
+  /// No description provided for @todayDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت مراجعة اليوم'**
+  String get todayDoneTitle;
+
+  /// No description provided for @todayDoneBlessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بارك الله في حفظك.'**
+  String get todayDoneBlessing;
+
+  /// No description provided for @todayExtra.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة إضافية'**
+  String get todayExtra;
+
+  /// No description provided for @todayEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بتحديد ما تحفظه'**
+  String get todayEmptyTitle;
+
+  /// No description provided for @todayEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبني لك مراجعة يومية من محفوظك.'**
+  String get todayEmptyBody;
+
+  /// No description provided for @todayEmptyAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المحفوظ'**
+  String get todayEmptyAction;
+
+  /// No description provided for @todayNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الجديد'**
+  String get todayNewTitle;
+
+  /// No description provided for @todayNewDetail.
+  ///
+  /// In ar, this message translates to:
+  /// **'{lines} من صفحة {page}'**
+  String todayNewDetail(String lines, String page);
+
+  /// No description provided for @todayOpenNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get todayOpenNew;
+
+  /// No description provided for @statStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام متتالية'**
+  String get statStreak;
+
+  /// No description provided for @statMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات محفوظة'**
+  String get statMemorized;
+
+  /// No description provided for @todayBacklog.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة المتأخرة كثيرة، فوزّعناها على {days} بهدوء.'**
+  String todayBacklog(String days);
+
+  /// No description provided for @sessionPageOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {x} من {n}'**
+  String sessionPageOf(String x, String n);
+
+  /// No description provided for @sessionNextPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة التالية'**
+  String get sessionNextPage;
+
+  /// No description provided for @sessionFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء'**
+  String get sessionFinish;
+
+  /// No description provided for @sessionFinishedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت'**
+  String get sessionFinishedTitle;
+
+  /// No description provided for @sessionFinishedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعت {pages} اليوم.'**
+  String sessionFinishedBody(String pages);
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدّم'**
+  String get progressTitle;
+
+  /// No description provided for @progressJuzTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء'**
+  String get progressJuzTitle;
+
+  /// No description provided for @progressLegendNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محفوظ'**
+  String get progressLegendNone;
+
+  /// No description provided for @progressLegendWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج مراجعة'**
+  String get progressLegendWeak;
+
+  /// No description provided for @progressLegendStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابت'**
+  String get progressLegendStrong;
+
+  /// No description provided for @progressMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ'**
+  String get progressMemorized;
+
+  /// No description provided for @progressReviewedTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات روجعت'**
+  String get progressReviewedTotal;
+
+  /// No description provided for @progressEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر تقدّمك هنا بعد أول مراجعة.'**
+  String get progressEmpty;
+
+  /// No description provided for @progressJuzMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {n}، محفوظ'**
+  String progressJuzMemorized(String n);
+
+  /// No description provided for @progressJuzNotMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {n}، غير محفوظ'**
+  String progressJuzNotMemorized(String n);
+
+  /// No description provided for @moreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get moreTitle;
+
+  /// No description provided for @moreSectionStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get moreSectionStudy;
+
+  /// No description provided for @moreSectionApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get moreSectionApp;
+
+  /// No description provided for @moreMutashabihat.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتشابهات'**
+  String get moreMutashabihat;
+
+  /// No description provided for @moreMutashabihatSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات المتشابهة في كل جزء'**
+  String get moreMutashabihatSub;
+
+  /// No description provided for @moreMarked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات المعلّمة'**
+  String get moreMarked;
+
+  /// No description provided for @moreMarkedSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواضع التي علّمتها للمراجعة'**
+  String get moreMarkedSub;
+
+  /// No description provided for @moreBookmarks.
+  ///
+  /// In ar, this message translates to:
+  /// **'العلامات'**
+  String get moreBookmarks;
+
+  /// No description provided for @moreQuiz.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبار سريع'**
+  String get moreQuiz;
+
+  /// No description provided for @moreQuizSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية التالية ونهاية الآية'**
+  String get moreQuizSub;
+
+  /// No description provided for @moreSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث في المصحف'**
+  String get moreSearch;
+
+  /// No description provided for @moreSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get moreSettings;
+
+  /// No description provided for @moreAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن التطبيق'**
+  String get moreAbout;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @setSectionAppearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get setSectionAppearance;
+
+  /// No description provided for @setSectionMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get setSectionMushaf;
+
+  /// No description provided for @setSectionReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get setSectionReview;
+
+  /// No description provided for @setSectionComfort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الراحة'**
+  String get setSectionComfort;
+
+  /// No description provided for @setSectionData.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات'**
+  String get setSectionData;
+
+  /// No description provided for @setSectionAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن التطبيق'**
+  String get setSectionAbout;
+
+  /// No description provided for @setTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمة'**
+  String get setTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الجهاز'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتحة'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكنة'**
+  String get themeDark;
+
+  /// No description provided for @setReadingTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون صفحة المصحف'**
+  String get setReadingTheme;
+
+  /// No description provided for @readingAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل التطبيق'**
+  String get readingAuto;
+
+  /// No description provided for @readingPaper.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورقي'**
+  String get readingPaper;
+
+  /// No description provided for @readingSepia.
+  ///
+  /// In ar, this message translates to:
+  /// **'دافئ'**
+  String get readingSepia;
+
+  /// No description provided for @readingNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي'**
+  String get readingNight;
+
+  /// No description provided for @setMushafLayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع المصحف'**
+  String get setMushafLayout;
+
+  /// No description provided for @mushafUthmani15.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف المدينة، ١٥ سطرًا'**
+  String get mushafUthmani15;
+
+  /// No description provided for @mushafIndopak16.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخط الهندي، ١٦ سطرًا'**
+  String get mushafIndopak16;
+
+  /// No description provided for @mushafIndopak15.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخط الهندي، ١٥ سطرًا'**
+  String get mushafIndopak15;
+
+  /// No description provided for @mushafIndopak13.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخط الهندي، ١٣ سطرًا'**
+  String get mushafIndopak13;
+
+  /// No description provided for @setReflow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص متدفّق'**
+  String get setReflow;
+
+  /// No description provided for @setReflowSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتيح تكبير الخط، ولا يلتزم بتخطيط الصفحة.'**
+  String get setReflowSub;
+
+  /// No description provided for @setFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get setFontSize;
+
+  /// No description provided for @setFontSizeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل «نص متدفّق» لتغيير الحجم.'**
+  String get setFontSizeSub;
+
+  /// No description provided for @setPageTransition.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليب الصفحات'**
+  String get setPageTransition;
+
+  /// No description provided for @transitionSlide.
+  ///
+  /// In ar, this message translates to:
+  /// **'انزلاق'**
+  String get transitionSlide;
+
+  /// No description provided for @transitionTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلب الصفحة'**
+  String get transitionTurn;
+
+  /// No description provided for @setDailyTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت المراجعة اليومي'**
+  String get setDailyTime;
+
+  /// No description provided for @setRetention.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة التذكّر المستهدفة'**
+  String get setRetention;
+
+  /// No description provided for @setRetentionHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلما ارتفعت النسبة زادت المراجعة وقلّ النسيان. ٩٠٪ توازن مناسب لمعظم الحفّاظ.'**
+  String get setRetentionHelp;
+
+  /// No description provided for @setMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ'**
+  String get setMemorized;
+
+  /// No description provided for @setNewMemorization.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الجديد'**
+  String get setNewMemorization;
+
+  /// No description provided for @setTapTranslation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضغط المطوّل يعرض الترجمة'**
+  String get setTapTranslation;
+
+  /// No description provided for @setTapTranslationSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند إيقافه، يعلّم الضغط المطوّل الكلمة للمراجعة.'**
+  String get setTapTranslationSub;
+
+  /// No description provided for @setColorMutashabihat.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوين الآيات المتشابهة'**
+  String get setColorMutashabihat;
+
+  /// No description provided for @setTranslation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترجمة'**
+  String get setTranslation;
+
+  /// No description provided for @setTranslationDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'محمد جوناگڑھی (أردو)'**
+  String get setTranslationDefault;
+
+  /// No description provided for @setHaptics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز'**
+  String get setHaptics;
+
+  /// No description provided for @setReduceMotion.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل الحركة'**
+  String get setReduceMotion;
+
+  /// No description provided for @setLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get setLanguage;
+
+  /// No description provided for @langArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get langArabic;
+
+  /// No description provided for @langEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get langEnglish;
+
+  /// No description provided for @setBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة احتياطية'**
+  String get setBackup;
+
+  /// No description provided for @setBackupSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة من بياناتك في ملف.'**
+  String get setBackupSub;
+
+  /// No description provided for @setBackupDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت النسخة الاحتياطية'**
+  String get setBackupDone;
+
+  /// No description provided for @setRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة نسخة'**
+  String get setRestore;
+
+  /// No description provided for @setRestoreSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجع بياناتك من ملف نسخة سابقة.'**
+  String get setRestoreSub;
+
+  /// No description provided for @setRestoreDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُعيدت البيانات من {file}'**
+  String setRestoreDone(String file);
+
+  /// No description provided for @setRestorePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ملف النسخة الاحتياطية'**
+  String get setRestorePick;
+
+  /// No description provided for @setVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get setVersion;
+
+  /// No description provided for @setLicenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'التراخيص والشكر'**
+  String get setLicenses;
+
+  /// No description provided for @setLicensesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوط والبيانات والمكتبات المستخدمة'**
+  String get setLicensesSub;
+
+  /// No description provided for @setSourceCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيفرة المصدرية'**
+  String get setSourceCode;
+
+  /// No description provided for @setPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية'**
+  String get setPrivacy;
+
+  /// No description provided for @setPrivacyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يتصل التطبيق بالإنترنت، وتبقى بياناتك كلها على هاتفك.'**
+  String get setPrivacyBody;
+
+  /// No description provided for @trTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الترجمة'**
+  String get trTitle;
+
+  /// No description provided for @trBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك تحميل ملف ترجمة من موقع تنزيل بصيغة «نص» (Text) باستخدام زر «تحميل» أدناه.'**
+  String get trBody;
+
+  /// No description provided for @trRestoreDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترجمة الافتراضية'**
+  String get trRestoreDefault;
+
+  /// No description provided for @trRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادت الترجمة الافتراضية'**
+  String get trRestored;
+
+  /// No description provided for @trLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل…'**
+  String get trLoad;
+
+  /// No description provided for @trPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ملف الترجمة'**
+  String get trPick;
+
+  /// No description provided for @trInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف الترجمة غير صالح'**
+  String get trInvalid;
+
+  /// No description provided for @trLoaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُمّلت الترجمة'**
+  String get trLoaded;
+
+  /// No description provided for @readerIndex.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفهرس'**
+  String get readerIndex;
+
+  /// No description provided for @readerNextPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة التالية'**
+  String get readerNextPage;
+
+  /// No description provided for @readerPrevPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة السابقة'**
+  String get readerPrevPage;
+
+  /// No description provided for @readerBookmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة على هذه الصفحة'**
+  String get readerBookmark;
+
+  /// No description provided for @readerFontSmaller.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير الخط'**
+  String get readerFontSmaller;
+
+  /// No description provided for @readerFontLarger.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير الخط'**
+  String get readerFontLarger;
+
+  /// No description provided for @readerFontReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم الافتراضي'**
+  String get readerFontReset;
+
+  /// No description provided for @readerPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {n}'**
+  String readerPage(String n);
+
+  /// No description provided for @tocJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء'**
+  String get tocJuz;
+
+  /// No description provided for @tocSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور'**
+  String get tocSurah;
+
+  /// No description provided for @tocAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية'**
+  String get tocAyah;
+
+  /// No description provided for @tocGoToAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى الآية'**
+  String get tocGoToAyah;
+
+  /// No description provided for @juzN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {n}'**
+  String juzN(String n);
+
+  /// No description provided for @paraN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {n}'**
+  String paraN(String n);
+
+  /// No description provided for @translation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترجمة'**
+  String get translation;
+
+  /// No description provided for @ruku.
+  ///
+  /// In ar, this message translates to:
+  /// **'الركوع'**
+  String get ruku;
+
+  /// No description provided for @rukuInPara.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الركوع في الجزء: {n}'**
+  String rukuInPara(String n);
+
+  /// No description provided for @rukuInSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الركوع في السورة: {n}'**
+  String rukuInSurah(String n);
+
+  /// No description provided for @bookmarksTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العلامات'**
+  String get bookmarksTitle;
+
+  /// No description provided for @bookmarksEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا علامات بعد'**
+  String get bookmarksEmpty;
+
+  /// No description provided for @bookmarksEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف علامة من شريط المصحف لتعود إلى الصفحة لاحقًا.'**
+  String get bookmarksEmptyHint;
+
+  /// No description provided for @surahLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}'**
+  String surahLabel(String name);
+
+  /// No description provided for @markedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات المعلّمة · {juz}'**
+  String markedTitle(String juz);
+
+  /// No description provided for @markedNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء التالي'**
+  String get markedNext;
+
+  /// No description provided for @markedPrev.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء السابق'**
+  String get markedPrev;
+
+  /// No description provided for @markedEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آيات معلّمة في هذا الجزء'**
+  String get markedEmpty;
+
+  /// No description provided for @mutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتشابهات'**
+  String get mutTitle;
+
+  /// No description provided for @mutForJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'متشابهات {juz}'**
+  String mutForJuz(String juz);
+
+  /// No description provided for @quizSelectTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الأجزاء للاختبار'**
+  String get quizSelectTitle;
+
+  /// No description provided for @quizMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الاختبار'**
+  String get quizMode;
+
+  /// No description provided for @quizModeNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية التالية'**
+  String get quizModeNext;
+
+  /// No description provided for @quizModeEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية الآية'**
+  String get quizModeEnd;
+
+  /// No description provided for @quizModeMix.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزيج'**
+  String get quizModeMix;
+
+  /// No description provided for @quizStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الاختبار'**
+  String get quizStart;
+
+  /// No description provided for @quizReciteNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الآية التالية'**
+  String get quizReciteNext;
+
+  /// No description provided for @quizFinishAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الآية'**
+  String get quizFinishAyah;
+
+  /// No description provided for @quizShowAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الإجابة'**
+  String get quizShowAnswer;
+
+  /// No description provided for @quizWereYouRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أصبت؟'**
+  String get quizWereYouRight;
+
+  /// No description provided for @quizQuestionOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال {x} من {n}'**
+  String quizQuestionOf(String x, String n);
+
+  /// No description provided for @quizResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get quizResults;
+
+  /// No description provided for @quizScore.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجتك {score} من {total}'**
+  String quizScore(String score, String total);
+
+  /// No description provided for @quizWrongHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الآيات التي أخطأت فيها. اسحب آية لإضافتها إلى جزئها للمراجعة، أو أضفها كلها بالزر أدناه.'**
+  String get quizWrongHelp;
+
+  /// No description provided for @quizAddAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف كل الآيات للمراجعة'**
+  String get quizAddAll;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث في المصحف'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة أو عبارة…'**
+  String get searchHint;
+
+  /// No description provided for @searchWholeWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمة كاملة'**
+  String get searchWholeWord;
+
+  /// No description provided for @searchAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث'**
+  String get searchAction;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج'**
+  String get searchNoResults;
+
+  /// No description provided for @a11yMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات أخرى'**
+  String get a11yMore;
+
+  /// No description provided for @a11yIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة'**
+  String get a11yIncrease;
+
+  /// No description provided for @a11yDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص'**
+  String get a11yDecrease;
+
+  /// No description provided for @a11yDeleteSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المحدَّد'**
+  String get a11yDeleteSelected;
+
+  /// No description provided for @a11ySelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get a11ySelectAll;
+
+  /// No description provided for @a11yGoTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إليها'**
+  String get a11yGoTo;
+}
+
+class _L10nDelegate extends LocalizationsDelegate<L10n> {
+  const _L10nDelegate();
+
+  @override
+  Future<L10n> load(Locale locale) {
+    return SynchronousFuture<L10n>(lookupL10n(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_L10nDelegate old) => false;
+}
+
+L10n lookupL10n(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return L10nAr();
+    case 'en':
+      return L10nEn();
+  }
+
+  throw FlutterError(
+    'L10n.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

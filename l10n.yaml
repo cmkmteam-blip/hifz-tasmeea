@@ -1,0 +1,7 @@
+# Arabic is the template and the app default (PLAN 4.1). English is secondary.
+arb-dir: lib/l10n
+template-arb-file: app_ar.arb
+output-localization-file: app_localizations.dart
+output-class: L10n
+nullable-getter: false
+required-resource-attributes: false

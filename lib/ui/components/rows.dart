@@ -148,6 +148,7 @@ class SettingsRow extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
+    this.subtitle,
     this.value,
     this.control,
     this.onTap,
@@ -155,6 +156,9 @@ class SettingsRow extends StatelessWidget {
 
   final IconData icon;
   final String title;
+
+  /// A short hint under the title (e.g. why the row is unavailable).
+  final String? subtitle;
 
   /// Current value shown as text (e.g. "Paper").
   final String? value;
@@ -169,6 +173,7 @@ class SettingsRow extends StatelessWidget {
     final t = context.text;
     return ListTileRow(
       title: title,
+      subtitle: subtitle,
       onTap: onTap,
       navigates: control == null && onTap != null,
       leading: Container(

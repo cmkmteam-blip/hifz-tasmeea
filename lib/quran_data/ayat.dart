@@ -21,13 +21,6 @@ class Ayat {
     return {'idx': ayahIdx, 'words': markedWords};
   }
 
-  /// returns "SurahName":AyahNumInSurah
-  String surahAyahText() {
-    int surah = surahForAyah(ayahIdx);
-    int ayah = toSurahAyahOffset(surah, ayahIdx);
-    return "${surahNameForIdx(surah)}:${ayah + 1}";
-  }
-
   @override
   int get hashCode => ayahIdx.hashCode;
 }

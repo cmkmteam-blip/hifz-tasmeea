@@ -1,0 +1,700 @@
+{
+  "@@locale": "ar",
+  "appName": "الحفظ والتسميع الذكي",
+  "@appName": {},
+  "ok": "حسنًا",
+  "@ok": {},
+  "cancel": "إلغاء",
+  "@cancel": {},
+  "save": "حفظ",
+  "@save": {},
+  "close": "إغلاق",
+  "@close": {},
+  "back": "رجوع",
+  "@back": {},
+  "next": "التالي",
+  "@next": {},
+  "done": "تم",
+  "@done": {},
+  "start": "ابدأ",
+  "@start": {},
+  "skip": "تخطٍّ",
+  "@skip": {},
+  "change": "تغيير",
+  "@change": {},
+  "copy": "نسخ",
+  "@copy": {},
+  "copied": "نُسخ",
+  "@copied": {},
+  "yes": "نعم",
+  "@yes": {},
+  "no": "لا",
+  "@no": {},
+  "loading": "جارٍ التحميل",
+  "@loading": {},
+  "errorGeneric": "تعذّر إكمال ذلك. حاول مرة أخرى.",
+  "@errorGeneric": {},
+  "errorWithDetail": "تعذّر إكمال ذلك: {detail}",
+  "@errorWithDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "حدث خطأ",
+  "@errorTitle": {},
+  "tryAgain": "حاول مرة أخرى",
+  "@tryAgain": {},
+  "navToday": "اليوم",
+  "@navToday": {},
+  "navMushaf": "المصحف",
+  "@navMushaf": {},
+  "navProgress": "التقدّم",
+  "@navProgress": {},
+  "navMore": "المزيد",
+  "@navMore": {},
+  "hijriMonth1": "محرّم",
+  "@hijriMonth1": {},
+  "hijriMonth2": "صفر",
+  "@hijriMonth2": {},
+  "hijriMonth3": "ربيع الأول",
+  "@hijriMonth3": {},
+  "hijriMonth4": "ربيع الآخر",
+  "@hijriMonth4": {},
+  "hijriMonth5": "جمادى الأولى",
+  "@hijriMonth5": {},
+  "hijriMonth6": "جمادى الآخرة",
+  "@hijriMonth6": {},
+  "hijriMonth7": "رجب",
+  "@hijriMonth7": {},
+  "hijriMonth8": "شعبان",
+  "@hijriMonth8": {},
+  "hijriMonth9": "رمضان",
+  "@hijriMonth9": {},
+  "hijriMonth10": "شوّال",
+  "@hijriMonth10": {},
+  "hijriMonth11": "ذو القعدة",
+  "@hijriMonth11": {},
+  "hijriMonth12": "ذو الحجة",
+  "@hijriMonth12": {},
+  "hijriDate": "{day} {month} {year} هـ",
+  "@hijriDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "greetMorning": "صباح الخير",
+  "@greetMorning": {},
+  "greetAfternoon": "طاب يومك",
+  "@greetAfternoon": {},
+  "greetEvening": "مساء الخير",
+  "@greetEvening": {},
+  "pagesCount": "{count, plural, =1{صفحة واحدة} =2{صفحتان} few{{n} صفحات} many{{n} صفحة} other{{n} صفحة}}",
+  "@pagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesCount": "{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{n} دقائق} many{{n} دقيقة} other{{n} دقيقة}}",
+  "@minutesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "juzCount": "{count, plural, =1{جزء واحد} =2{جزآن} few{{n} أجزاء} many{{n} جزءًا} other{{n} جزءًا}}",
+  "@juzCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "surahCount": "{count, plural, =1{سورة واحدة} =2{سورتان} few{{n} سور} many{{n} سورة} other{{n} سورة}}",
+  "@surahCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "linesCount": "{count, plural, =1{سطر واحد} =2{سطران} few{{n} أسطر} many{{n} سطرًا} other{{n} سطرًا}}",
+  "@linesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "daysCount": "{count, plural, =1{يوم واحد} =2{يومان} few{{n} أيام} many{{n} يومًا} other{{n} يومًا}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mistakesCount": "{count, plural, =1{خطأ واحد} =2{خطآن} few{{n} أخطاء} many{{n} خطأً} other{{n} خطأً}}",
+  "@mistakesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "onbWelcomeTitle": "الحفظ والتسميع",
+  "@onbWelcomeTitle": {},
+  "onbWelcomeBody": "خطة مراجعة يومية هادئة تحفظ ما حفظت، وتسمع تلاوتك على هاتفك دون إنترنت.",
+  "@onbWelcomeBody": {},
+  "onbMemorizedTitle": "ماذا تحفظ من القرآن؟",
+  "@onbMemorizedTitle": {},
+  "onbMemorizedBody": "اختر ما تحفظه، ويمكنك تعديله لاحقًا من الإعدادات.",
+  "@onbMemorizedBody": {},
+  "onbByJuz": "بالجزء",
+  "@onbByJuz": {},
+  "onbBySurah": "بالسورة",
+  "@onbBySurah": {},
+  "onbAll": "القرآن كاملًا",
+  "@onbAll": {},
+  "onbClear": "إلغاء التحديد",
+  "@onbClear": {},
+  "onbSelected": "المحدَّد: {amount}",
+  "@onbSelected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onbTimeTitle": "كم دقيقة للمراجعة يوميًا؟",
+  "@onbTimeTitle": {},
+  "onbTimeBody": "نوزّع المراجعة على هذا الوقت، ولا نطلب أكثر منه.",
+  "@onbTimeBody": {},
+  "onbMinutesShort": "{n} د",
+  "@onbMinutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "onbNewTitle": "هل تحفظ جديدًا هذه الأيام؟",
+  "@onbNewTitle": {},
+  "onbNewBody": "أخبرنا أين وصلت وكم تحفظ في اليوم، فنضيف له مراجعة قريبة.",
+  "@onbNewBody": {},
+  "onbNewNo": "لا، أراجع فقط",
+  "@onbNewNo": {},
+  "onbNewYes": "نعم، أحفظ جديدًا",
+  "@onbNewYes": {},
+  "onbNewWhere": "أين وصلت؟",
+  "@onbNewWhere": {},
+  "onbNewPerDay": "كم تحفظ في اليوم؟",
+  "@onbNewPerDay": {},
+  "onbReadyTitle": "مراجعة اليوم جاهزة",
+  "@onbReadyTitle": {},
+  "onbReadyBody": "هذه خطتك، ويمكنك تعديلها في أي وقت.",
+  "@onbReadyBody": {},
+  "onbSummaryMemorized": "المحفوظ",
+  "@onbSummaryMemorized": {},
+  "onbSummaryTime": "وقت المراجعة",
+  "@onbSummaryTime": {},
+  "onbSummaryNew": "الحفظ الجديد",
+  "@onbSummaryNew": {},
+  "onbSummaryNone": "لا يوجد",
+  "@onbSummaryNone": {},
+  "onbPerDay": "{amount} يوميًا",
+  "@onbPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onbGoToday": "افتح مراجعة اليوم",
+  "@onbGoToday": {},
+  "onbNothingSelected": "اختر جزءًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.",
+  "@onbNothingSelected": {},
+  "todaySession": "{pages} للمراجعة",
+  "@todaySession": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAbout": "نحو {minutes}",
+  "@todayAbout": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "todayStart": "ابدأ مراجعة اليوم",
+  "@todayStart": {},
+  "todayContinue": "تابع المراجعة",
+  "@todayContinue": {},
+  "todayDoneTitle": "أتممت مراجعة اليوم",
+  "@todayDoneTitle": {},
+  "todayDoneBlessing": "بارك الله في حفظك.",
+  "@todayDoneBlessing": {},
+  "todayExtra": "مراجعة إضافية",
+  "@todayExtra": {},
+  "todayEmptyTitle": "ابدأ بتحديد ما تحفظه",
+  "@todayEmptyTitle": {},
+  "todayEmptyBody": "نبني لك مراجعة يومية من محفوظك.",
+  "@todayEmptyBody": {},
+  "todayEmptyAction": "اختر المحفوظ",
+  "@todayEmptyAction": {},
+  "todayNewTitle": "الحفظ الجديد",
+  "@todayNewTitle": {},
+  "todayNewDetail": "{lines} من صفحة {page}",
+  "@todayNewDetail": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOpenNew": "افتح",
+  "@todayOpenNew": {},
+  "statStreak": "أيام متتالية",
+  "@statStreak": {},
+  "statMemorized": "صفحات محفوظة",
+  "@statMemorized": {},
+  "todayBacklog": "المراجعة المتأخرة كثيرة، فوزّعناها على {days} بهدوء.",
+  "@todayBacklog": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionPageOf": "صفحة {x} من {n}",
+  "@sessionPageOf": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNextPage": "الصفحة التالية",
+  "@sessionNextPage": {},
+  "sessionFinish": "إنهاء",
+  "@sessionFinish": {},
+  "sessionFinishedTitle": "أحسنت",
+  "@sessionFinishedTitle": {},
+  "sessionFinishedBody": "راجعت {pages} اليوم.",
+  "@sessionFinishedBody": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTitle": "التقدّم",
+  "@progressTitle": {},
+  "progressJuzTitle": "الأجزاء",
+  "@progressJuzTitle": {},
+  "progressLegendNone": "غير محفوظ",
+  "@progressLegendNone": {},
+  "progressLegendWeak": "يحتاج مراجعة",
+  "@progressLegendWeak": {},
+  "progressLegendStrong": "ثابت",
+  "@progressLegendStrong": {},
+  "progressMemorized": "المحفوظ",
+  "@progressMemorized": {},
+  "progressReviewedTotal": "صفحات روجعت",
+  "@progressReviewedTotal": {},
+  "progressEmpty": "سيظهر تقدّمك هنا بعد أول مراجعة.",
+  "@progressEmpty": {},
+  "progressJuzMemorized": "الجزء {n}، محفوظ",
+  "@progressJuzMemorized": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "progressJuzNotMemorized": "الجزء {n}، غير محفوظ",
+  "@progressJuzNotMemorized": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "moreTitle": "المزيد",
+  "@moreTitle": {},
+  "moreSectionStudy": "المراجعة",
+  "@moreSectionStudy": {},
+  "moreSectionApp": "التطبيق",
+  "@moreSectionApp": {},
+  "moreMutashabihat": "المتشابهات",
+  "@moreMutashabihat": {},
+  "moreMutashabihatSub": "الآيات المتشابهة في كل جزء",
+  "@moreMutashabihatSub": {},
+  "moreMarked": "الآيات المعلّمة",
+  "@moreMarked": {},
+  "moreMarkedSub": "المواضع التي علّمتها للمراجعة",
+  "@moreMarkedSub": {},
+  "moreBookmarks": "العلامات",
+  "@moreBookmarks": {},
+  "moreQuiz": "اختبار سريع",
+  "@moreQuiz": {},
+  "moreQuizSub": "الآية التالية ونهاية الآية",
+  "@moreQuizSub": {},
+  "moreSearch": "البحث في المصحف",
+  "@moreSearch": {},
+  "moreSettings": "الإعدادات",
+  "@moreSettings": {},
+  "moreAbout": "عن التطبيق",
+  "@moreAbout": {},
+  "settingsTitle": "الإعدادات",
+  "@settingsTitle": {},
+  "setSectionAppearance": "المظهر",
+  "@setSectionAppearance": {},
+  "setSectionMushaf": "المصحف",
+  "@setSectionMushaf": {},
+  "setSectionReview": "المراجعة",
+  "@setSectionReview": {},
+  "setSectionComfort": "الراحة",
+  "@setSectionComfort": {},
+  "setSectionData": "البيانات",
+  "@setSectionData": {},
+  "setSectionAbout": "عن التطبيق",
+  "@setSectionAbout": {},
+  "setTheme": "السمة",
+  "@setTheme": {},
+  "themeSystem": "حسب الجهاز",
+  "@themeSystem": {},
+  "themeLight": "فاتحة",
+  "@themeLight": {},
+  "themeDark": "داكنة",
+  "@themeDark": {},
+  "setReadingTheme": "لون صفحة المصحف",
+  "@setReadingTheme": {},
+  "readingAuto": "مثل التطبيق",
+  "@readingAuto": {},
+  "readingPaper": "ورقي",
+  "@readingPaper": {},
+  "readingSepia": "دافئ",
+  "@readingSepia": {},
+  "readingNight": "ليلي",
+  "@readingNight": {},
+  "setMushafLayout": "نوع المصحف",
+  "@setMushafLayout": {},
+  "mushafUthmani15": "مصحف المدينة، ١٥ سطرًا",
+  "@mushafUthmani15": {},
+  "mushafIndopak16": "الخط الهندي، ١٦ سطرًا",
+  "@mushafIndopak16": {},
+  "mushafIndopak15": "الخط الهندي، ١٥ سطرًا",
+  "@mushafIndopak15": {},
+  "mushafIndopak13": "الخط الهندي، ١٣ سطرًا",
+  "@mushafIndopak13": {},
+  "setReflow": "نص متدفّق",
+  "@setReflow": {},
+  "setReflowSub": "يتيح تكبير الخط، ولا يلتزم بتخطيط الصفحة.",
+  "@setReflowSub": {},
+  "setFontSize": "حجم الخط",
+  "@setFontSize": {},
+  "setFontSizeSub": "فعّل «نص متدفّق» لتغيير الحجم.",
+  "@setFontSizeSub": {},
+  "setPageTransition": "تقليب الصفحات",
+  "@setPageTransition": {},
+  "transitionSlide": "انزلاق",
+  "@transitionSlide": {},
+  "transitionTurn": "قلب الصفحة",
+  "@transitionTurn": {},
+  "setDailyTime": "وقت المراجعة اليومي",
+  "@setDailyTime": {},
+  "setRetention": "نسبة التذكّر المستهدفة",
+  "@setRetention": {},
+  "setRetentionHelp": "كلما ارتفعت النسبة زادت المراجعة وقلّ النسيان. ٩٠٪ توازن مناسب لمعظم الحفّاظ.",
+  "@setRetentionHelp": {},
+  "setMemorized": "المحفوظ",
+  "@setMemorized": {},
+  "setNewMemorization": "الحفظ الجديد",
+  "@setNewMemorization": {},
+  "setTapTranslation": "الضغط المطوّل يعرض الترجمة",
+  "@setTapTranslation": {},
+  "setTapTranslationSub": "عند إيقافه، يعلّم الضغط المطوّل الكلمة للمراجعة.",
+  "@setTapTranslationSub": {},
+  "setColorMutashabihat": "تلوين الآيات المتشابهة",
+  "@setColorMutashabihat": {},
+  "setTranslation": "الترجمة",
+  "@setTranslation": {},
+  "setTranslationDefault": "محمد جوناگڑھی (أردو)",
+  "@setTranslationDefault": {},
+  "setHaptics": "الاهتزاز",
+  "@setHaptics": {},
+  "setReduceMotion": "تقليل الحركة",
+  "@setReduceMotion": {},
+  "setLanguage": "اللغة",
+  "@setLanguage": {},
+  "langArabic": "العربية",
+  "@langArabic": {},
+  "langEnglish": "English",
+  "@langEnglish": {},
+  "setBackup": "نسخة احتياطية",
+  "@setBackup": {},
+  "setBackupSub": "احفظ نسخة من بياناتك في ملف.",
+  "@setBackupSub": {},
+  "setBackupDone": "حُفظت النسخة الاحتياطية",
+  "@setBackupDone": {},
+  "setRestore": "استعادة نسخة",
+  "@setRestore": {},
+  "setRestoreSub": "استرجع بياناتك من ملف نسخة سابقة.",
+  "@setRestoreSub": {},
+  "setRestoreDone": "استُعيدت البيانات من {file}",
+  "@setRestoreDone": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "setRestorePick": "اختر ملف النسخة الاحتياطية",
+  "@setRestorePick": {},
+  "setVersion": "الإصدار",
+  "@setVersion": {},
+  "setLicenses": "التراخيص والشكر",
+  "@setLicenses": {},
+  "setLicensesSub": "الخطوط والبيانات والمكتبات المستخدمة",
+  "@setLicensesSub": {},
+  "setSourceCode": "الشيفرة المصدرية",
+  "@setSourceCode": {},
+  "setPrivacy": "الخصوصية",
+  "@setPrivacy": {},
+  "setPrivacyBody": "لا يتصل التطبيق بالإنترنت، وتبقى بياناتك كلها على هاتفك.",
+  "@setPrivacyBody": {},
+  "trTitle": "تغيير الترجمة",
+  "@trTitle": {},
+  "trBody": "يمكنك تحميل ملف ترجمة من موقع تنزيل بصيغة «نص» (Text) باستخدام زر «تحميل» أدناه.",
+  "@trBody": {},
+  "trRestoreDefault": "الترجمة الافتراضية",
+  "@trRestoreDefault": {},
+  "trRestored": "عادت الترجمة الافتراضية",
+  "@trRestored": {},
+  "trLoad": "تحميل…",
+  "@trLoad": {},
+  "trPick": "اختر ملف الترجمة",
+  "@trPick": {},
+  "trInvalid": "ملف الترجمة غير صالح",
+  "@trInvalid": {},
+  "trLoaded": "حُمّلت الترجمة",
+  "@trLoaded": {},
+  "readerIndex": "الفهرس",
+  "@readerIndex": {},
+  "readerNextPage": "الصفحة التالية",
+  "@readerNextPage": {},
+  "readerPrevPage": "الصفحة السابقة",
+  "@readerPrevPage": {},
+  "readerBookmark": "علامة على هذه الصفحة",
+  "@readerBookmark": {},
+  "readerFontSmaller": "تصغير الخط",
+  "@readerFontSmaller": {},
+  "readerFontLarger": "تكبير الخط",
+  "@readerFontLarger": {},
+  "readerFontReset": "الحجم الافتراضي",
+  "@readerFontReset": {},
+  "readerPage": "صفحة {n}",
+  "@readerPage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tocJuz": "الأجزاء",
+  "@tocJuz": {},
+  "tocSurah": "السور",
+  "@tocSurah": {},
+  "tocAyah": "الآية",
+  "@tocAyah": {},
+  "tocGoToAyah": "انتقل إلى الآية",
+  "@tocGoToAyah": {},
+  "juzN": "الجزء {n}",
+  "@juzN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "paraN": "الجزء {n}",
+  "@paraN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "translation": "الترجمة",
+  "@translation": {},
+  "ruku": "الركوع",
+  "@ruku": {},
+  "rukuInPara": "رقم الركوع في الجزء: {n}",
+  "@rukuInPara": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rukuInSurah": "رقم الركوع في السورة: {n}",
+  "@rukuInSurah": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksTitle": "العلامات",
+  "@bookmarksTitle": {},
+  "bookmarksEmpty": "لا علامات بعد",
+  "@bookmarksEmpty": {},
+  "bookmarksEmptyHint": "أضف علامة من شريط المصحف لتعود إلى الصفحة لاحقًا.",
+  "@bookmarksEmptyHint": {},
+  "surahLabel": "سورة {name}",
+  "@surahLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markedTitle": "الآيات المعلّمة · {juz}",
+  "@markedTitle": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
+  "markedNext": "الجزء التالي",
+  "@markedNext": {},
+  "markedPrev": "الجزء السابق",
+  "@markedPrev": {},
+  "markedEmpty": "لا آيات معلّمة في هذا الجزء",
+  "@markedEmpty": {},
+  "mutTitle": "المتشابهات",
+  "@mutTitle": {},
+  "mutForJuz": "متشابهات {juz}",
+  "@mutForJuz": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
+  "quizSelectTitle": "اختر الأجزاء للاختبار",
+  "@quizSelectTitle": {},
+  "quizMode": "نوع الاختبار",
+  "@quizMode": {},
+  "quizModeNext": "الآية التالية",
+  "@quizModeNext": {},
+  "quizModeEnd": "نهاية الآية",
+  "@quizModeEnd": {},
+  "quizModeMix": "مزيج",
+  "@quizModeMix": {},
+  "quizStart": "ابدأ الاختبار",
+  "@quizStart": {},
+  "quizReciteNext": "سمّع الآية التالية",
+  "@quizReciteNext": {},
+  "quizFinishAyah": "أكمل الآية",
+  "@quizFinishAyah": {},
+  "quizShowAnswer": "أظهر الإجابة",
+  "@quizShowAnswer": {},
+  "quizWereYouRight": "هل أصبت؟",
+  "@quizWereYouRight": {},
+  "quizQuestionOf": "السؤال {x} من {n}",
+  "@quizQuestionOf": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "quizResults": "النتيجة",
+  "@quizResults": {},
+  "quizScore": "نتيجتك {score} من {total}",
+  "@quizScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "quizWrongHelp": "هذه الآيات التي أخطأت فيها. اسحب آية لإضافتها إلى جزئها للمراجعة، أو أضفها كلها بالزر أدناه.",
+  "@quizWrongHelp": {},
+  "quizAddAll": "أضف كل الآيات للمراجعة",
+  "@quizAddAll": {},
+  "searchTitle": "البحث في المصحف",
+  "@searchTitle": {},
+  "searchHint": "اكتب كلمة أو عبارة…",
+  "@searchHint": {},
+  "searchWholeWord": "الكلمة كاملة",
+  "@searchWholeWord": {},
+  "searchAction": "ابحث",
+  "@searchAction": {},
+  "searchNoResults": "لا نتائج",
+  "@searchNoResults": {},
+  "a11yMore": "خيارات أخرى",
+  "@a11yMore": {},
+  "a11yIncrease": "زيادة",
+  "@a11yIncrease": {},
+  "a11yDecrease": "إنقاص",
+  "@a11yDecrease": {},
+  "a11yDeleteSelected": "حذف المحدَّد",
+  "@a11yDeleteSelected": {},
+  "a11ySelectAll": "تحديد الكل",
+  "@a11ySelectAll": {},
+  "a11yGoTo": "انتقل إليها",
+  "@a11yGoTo": {}
+}

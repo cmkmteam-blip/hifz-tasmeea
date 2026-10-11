@@ -1,3 +1,4 @@
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,6 +23,8 @@ import 'package:quran_memorization_helper/quran_data/thirteen_line_indopak_layou
 import 'package:quran_memorization_helper/quran_data/page_layout_types.dart'
     as layout;
 import 'package:quran_memorization_helper/utils/utils.dart';
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
 import 'package:quran_memorization_helper/widgets/mutashabiha_ayat_list_item.dart';
 import 'package:quran_memorization_helper/widgets/tap_and_longpress_gesture_recognizer.dart';
 import 'package:quran_memorization_helper/pages/page_constants.dart';
@@ -29,79 +32,53 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:flutter/gestures.dart';
 import 'dart:math';
 
-final _markedWordStyleLight = TextStyle(
+// Word and ayah marks use the design tokens (lib/ui/theme), so they follow
+// the reading palette (paper, sepia, night).
+TextStyle _markedWordStyle(AppColors c) => TextStyle(
   inherit: true,
-  backgroundColor: Colors.red.shade100,
-  color: Colors.red,
+  backgroundColor: c.mistake.withValues(alpha: 0.16),
+  color: c.mistake,
+  decoration: TextDecoration.underline,
+  decorationColor: c.mistake,
+  decorationThickness: 1.5,
 );
-final _markedWordStyleDark = TextStyle(
+
+TextStyle _markedAyahBGStyle(AppColors c) => TextStyle(
   inherit: true,
-  backgroundColor: Colors.red.withAlpha(80),
-  color: Colors.red,
+  backgroundColor: c.mistake.withValues(alpha: 0.08),
 );
 
-TextStyle _markedWordStyle(bool dark) {
-  if (dark) {
-    return _markedWordStyleDark;
-  }
-  return _markedWordStyleLight;
-}
-
-final _markedAyahBGStyleLight = TextStyle(
+TextStyle _markedMutAyahBGStyle(AppColors c) => TextStyle(
   inherit: true,
-  backgroundColor: Colors.red.shade100,
-);
-final _markedAyahBGStyleDark = TextStyle(
-  inherit: true,
-  backgroundColor: Colors.red.withAlpha(80),
+  color: c.mutashabih,
+  backgroundColor: c.mistake.withValues(alpha: 0.08),
 );
 
-TextStyle _markedAyahBGStyle(bool dark) {
-  if (dark) {
-    return _markedAyahBGStyleDark;
-  }
-  return _markedAyahBGStyleLight;
-}
+TextStyle _mutStyle(AppColors c) =>
+    TextStyle(inherit: true, color: c.mutashabih);
 
-final _markedMutAyahBGStyleLight = TextStyle(
-  inherit: true,
-  color: Colors.indigo,
-  backgroundColor: Colors.red.shade100,
-);
-final _markedMutAyahBGStyleDark = _markedMutAyahBGStyleLight.copyWith(
-  color: Colors.indigo.shade200,
-  backgroundColor: Colors.red.withAlpha(80),
-);
-TextStyle _markedMutAyahBGStyle(bool dark) {
-  if (dark) {
-    return _markedMutAyahBGStyleDark;
-  }
-  return _markedMutAyahBGStyleLight;
-}
+TextStyle _highlightStyle(AppColors c) =>
+    TextStyle(inherit: true, backgroundColor: c.accent.withValues(alpha: 0.28));
 
-const TextStyle _mutStyleLight = TextStyle(inherit: true, color: Colors.indigo);
-TextStyle _mutStyle(bool dark) {
-  if (dark) {
-    return _mutStyleLight.copyWith(color: Colors.indigo.shade200);
-  }
-  return _mutStyleLight;
-}
+/// Height given to the reader by its parent. When present it replaces the
+/// upstream estimate (screen height minus a toolbar), so overlay chrome and
+/// the bottom navigation never change the page layout.
+class ReaderViewport extends InheritedWidget {
+  const ReaderViewport({super.key, required this.height, required super.child});
 
-TextStyle _highlightStyle(bool dark) {
-  final TextStyle highlightStyleLight = TextStyle(
-    inherit: true,
-    backgroundColor: Colors.yellow.shade300,
-  );
+  final double height;
 
-  if (dark) {
-    return highlightStyleLight.copyWith(
-      backgroundColor: Colors.yellow.withAlpha(80),
-    );
-  }
-  return highlightStyleLight;
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ReaderViewport>()?.height;
+
+  @override
+  bool updateShouldNotify(ReaderViewport old) => old.height != height;
 }
 
 double _availableHeight(BuildContext context) {
+  final viewport = ReaderViewport.maybeOf(context);
+  if (viewport != null) return max(200, viewport);
+
   // top,bottom padding, will include notch and stuff
   final mqPadding = MediaQuery.paddingOf(context);
   final viewPadding = View.of(context).viewPadding;
@@ -213,7 +190,7 @@ class _TranslationTileState extends State<TranslationTile> {
     }
 
     return ExpansionTile(
-      title: const Text("Translation"),
+      title: Text(context.l10n.translation),
       childrenPadding: EdgeInsets.only(left: 8, right: 8),
       children: children,
     );
@@ -255,12 +232,6 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
     super.dispose();
   }
 
-  String surahAyahText(int ayahIdx) {
-    int surah = surahForAyah(ayahIdx);
-    int ayah = toSurahAyahOffset(surah, ayahIdx);
-    return "${surahNameForIdx(surah)}:${ayah + 1}";
-  }
-
   @override
   Widget build(BuildContext context) {
     return PageView.builder(
@@ -274,7 +245,7 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
         String translation = utf8.decode(
           widget.translation.transUtf8.asUint8List(s, e - s),
         );
-        String metadata = surahAyahText(ayah);
+        String metadata = context.surahAyah(ayah);
 
         // if mutashabiha is null, we always show translation
         bool dontShowMutashabih =
@@ -297,13 +268,13 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
         const animDuration = Duration(milliseconds: 150);
         const curve = Curves.easeIn;
         final nextPageButton = FilledButton(
-          child: const Icon(Icons.arrow_back),
+          child: const Icon(AppIcons.quranNextPage),
           onPressed: () {
             _controller.nextPage(duration: animDuration, curve: curve);
           },
         );
         final prevPageButton = FilledButton(
-          child: const Icon(Icons.arrow_forward),
+          child: const Icon(AppIcons.quranPrevPage),
           onPressed: () {
             _controller.previousPage(duration: animDuration, curve: curve);
           },
@@ -364,6 +335,10 @@ class ReadQuranWidget extends StatefulWidget {
   final Orientation orientation;
   final List<int> ayahsToHighlight;
 
+  /// Plain taps (on words or the page). When set, a tap no longer marks a
+  /// word; marking moves to long press (unless long press shows details).
+  final VoidCallback? onTap;
+
   const ReadQuranWidget(
     this.model, {
     required this.pageController,
@@ -372,6 +347,7 @@ class ReadQuranWidget extends StatefulWidget {
     required this.pageChangedCallback,
     required this.orientation,
     this.ayahsToHighlight = const [],
+    this.onTap,
   });
 
   @override
@@ -446,6 +422,25 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       Mushaf.Indopak15Line => pages15Indopak,
       Mushaf.Indopak13Line => pages13Indopak,
     };
+  }
+
+  // The layout is loaded once and reused across rebuilds; recreating the
+  // future on every build tore down the PageView (and its scroll position)
+  // whenever a parent rebuilt, e.g. when the reader chrome hides on a page
+  // turn.
+  Future<Object>? _layout;
+  Mushaf? _layoutMushaf;
+  bool? _layoutDual;
+
+  Future<Object> _layoutFuture() {
+    final mushaf = Settings.instance.mushaf;
+    final dual = Settings.instance.temporaryState.dualPage;
+    if (_layout == null || _layoutMushaf != mushaf || _layoutDual != dual) {
+      _layoutMushaf = mushaf;
+      _layoutDual = dual;
+      _layout = doload();
+    }
+    return _layout!;
   }
 
   Future<Object> doload() async {
@@ -587,6 +582,19 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
   }
 
   void _onAyahTapped(int ayahIdx, int wordIdx, bool longPress) async {
+    if (widget.onTap != null) {
+      // AI Hifz & Tasmeea: tap toggles the reader chrome; long press marks
+      // the word, or shows translation and similar verses when the
+      // "long press shows details" setting is on.
+      if (!longPress) {
+        widget.onTap!();
+      } else if (Settings.instance.tapToShowTranslation) {
+        _onAyahLongPressed(ayahIdx);
+      } else {
+        _toggleMarkedWord(ayahIdx, wordIdx);
+      }
+      return;
+    }
     bool tapToShowBottomSheet = Settings.instance.tapToShowTranslation;
     if ((longPress && !tapToShowBottomSheet) ||
         (!longPress && tapToShowBottomSheet)) {
@@ -594,6 +602,10 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       return;
     }
 
+    _toggleMarkedWord(ayahIdx, wordIdx);
+  }
+
+  void _toggleMarkedWord(int ayahIdx, int wordIdx) {
     Ayat? ayatInDb = _getAyatInDB(ayahIdx);
     // otherwise we add/remove ayah
     if (ayatInDb != null && ayatInDb.markedWords.contains(wordIdx)) {
@@ -735,11 +747,46 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     );
   }
 
+  /// Optional page-turn effect: the moving page rotates about the edge it
+  /// shares with its neighbour (pages advance to the left).
+  Widget _pageTransition(int index, Widget page) {
+    if (Settings.instance.pageTransition != PageTransition.turn ||
+        AppMotion.reduced(context)) {
+      return page;
+    }
+    return AnimatedBuilder(
+      animation: widget.pageController,
+      child: page,
+      builder: (context, child) {
+        final controller = widget.pageController;
+        double delta = 0;
+        if (controller.hasClients &&
+            controller.position.hasContentDimensions &&
+            controller.page != null) {
+          delta = (controller.page! - index).clamp(-1.0, 1.0);
+        }
+        if (delta == 0) return child!;
+        final angle = delta * pi / 2.6;
+        return Transform(
+          alignment: delta > 0 ? Alignment.centerLeft : Alignment.centerRight,
+          transform:
+              Matrix4.identity()
+                ..setEntry(3, 2, 0.0012)
+                ..rotateY(-angle),
+          child: Opacity(
+            opacity: (1 - delta.abs() * 0.35).clamp(0.0, 1.0),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // set to true when swiping to load next para
     return FutureBuilder(
-      future: doload(),
+      future: _layoutFuture(),
       builder: (context, snapshot) {
         if (_pages.isEmpty ||
             snapshot.connectionState != ConnectionState.done) {
@@ -762,38 +809,45 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
               }
               return false;
             },
-            child: PageView.builder(
-              onPageChanged: (newPage) {
-                // reset vertical scroll only if in reflow mode
-                // because otherwise its annoying as we usually
-                // have vertical scroll of 1 line and the user
-                // keeps scrolling that 1 line again and again
-                if (Settings.instance.reflowMode) {
-                  widget.verticalScrollResetFn();
-                }
-                widget.pageChangedCallback(newPage);
-              },
-              controller: widget.pageController,
-              reverse: true,
-              itemCount: isDualPage ? _dualPages.length : _pages.length,
-              scrollBehavior:
-                  const ScrollBehavior()..copyWith(overscroll: false),
-              itemBuilder: (ctx, index) {
-                if (isDualPage) {
-                  final (first, second) = _dualPages[index];
-                  return SizedBox(
-                    width: MediaQuery.widthOf(context),
-                    child: Row(
-                      children: [
-                        Expanded(child: _getPageWidget(first)),
-                        Expanded(child: _getPageWidget(second)),
-                      ],
-                    ),
-                  );
-                } else {
-                  return ExcludeSemantics(child: _getPageWidget(index));
-                }
-              },
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: widget.onTap,
+              child: PageView.builder(
+                onPageChanged: (newPage) {
+                  // reset vertical scroll only if in reflow mode
+                  // because otherwise its annoying as we usually
+                  // have vertical scroll of 1 line and the user
+                  // keeps scrolling that 1 line again and again
+                  if (Settings.instance.reflowMode) {
+                    widget.verticalScrollResetFn();
+                  }
+                  widget.pageChangedCallback(newPage);
+                },
+                controller: widget.pageController,
+                reverse: true,
+                itemCount: isDualPage ? _dualPages.length : _pages.length,
+                scrollBehavior:
+                    const ScrollBehavior()..copyWith(overscroll: false),
+                itemBuilder: (ctx, index) {
+                  if (isDualPage) {
+                    final (first, second) = _dualPages[index];
+                    return SizedBox(
+                      width: MediaQuery.widthOf(context),
+                      child: Row(
+                        children: [
+                          Expanded(child: _getPageWidget(first)),
+                          Expanded(child: _getPageWidget(second)),
+                        ],
+                      ),
+                    );
+                  } else {
+                    return _pageTransition(
+                      index,
+                      ExcludeSemantics(child: _getPageWidget(index)),
+                    );
+                  }
+                },
+              ),
             ),
           ),
         );
@@ -856,14 +910,22 @@ class _PageWidgetState extends State<PageWidget> {
     _subscription?.cancel();
   }
 
+  /// Surah header and bismillah band: a soft gold tint with a gold hairline,
+  /// like the frames of a printed mushaf.
+  BoxDecoration _headerDecoration(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>() ?? AppColors.paper;
+    return BoxDecoration(
+      color: c.accent.withValues(alpha: 0.10),
+      border: Border.all(color: c.accent.withValues(alpha: 0.55), width: 1),
+      borderRadius: const BorderRadius.all(Radius.circular(4)),
+    );
+  }
+
   Widget _getBism(TextStyle style, double rowHeight) {
     return Container(
       height: rowHeight,
       width: MediaQuery.sizeOf(context).width,
-      decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.4),
-        border: Border.all(color: Theme.of(context).dividerColor, width: 1),
-      ),
+      decoration: _headerDecoration(context),
       child: Text(
         String.fromCharCode(0xFDFD),
         textAlign: TextAlign.center,
@@ -887,10 +949,7 @@ class _PageWidgetState extends State<PageWidget> {
     return Container(
       padding: const EdgeInsets.only(left: 2, right: 2),
       height: rowHeight,
-      decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.4),
-        border: Border.all(color: Theme.of(context).dividerColor, width: 1),
-      ),
+      decoration: _headerDecoration(context),
       child: Row(
         children: [
           FittedBox(
@@ -944,10 +1003,18 @@ class _PageWidgetState extends State<PageWidget> {
       context: context,
       builder: (context) {
         return SimpleDialog(
-          title: const Text("Ruku"),
+          title: Text(context.l10n.ruku),
           children: [
-            ListTile(title: Text("Para Ruku No: ${rukuData.paraRuku + 1}")),
-            ListTile(title: Text("Surah Ruku No: ${rukuData.surahRuku + 1}")),
+            ListTile(
+              title: Text(
+                context.l10n.rukuInPara(context.num(rukuData.paraRuku + 1)),
+              ),
+            ),
+            ListTile(
+              title: Text(
+                context.l10n.rukuInSurah(context.num(rukuData.surahRuku + 1)),
+              ),
+            ),
           ],
         );
       },
@@ -987,7 +1054,7 @@ class _PageWidgetState extends State<PageWidget> {
   }) {
     List<TextSpan> spans = [];
     final isIndoPk = isIndoPak(Settings.instance.mushaf);
-    bool darkMode = themeData.brightness == Brightness.dark;
+    final c = themeData.extension<AppColors>() ?? AppColors.paper;
 
     for (final a in line.lineAyahs) {
       final (
@@ -1047,10 +1114,7 @@ class _PageWidgetState extends State<PageWidget> {
                 TextSpan(
                   text: glyphForPortionKind(kind),
                   style: TextStyle(
-                    backgroundColor:
-                        (darkMode
-                            ? Colors.lightGreen.withAlpha(180)
-                            : Colors.lightGreen),
+                    backgroundColor: c.correct.withValues(alpha: 0.25),
                   ),
                 ),
               );
@@ -1071,11 +1135,7 @@ class _PageWidgetState extends State<PageWidget> {
                 inherit: true,
                 color: themeData.textTheme.bodyMedium?.color,
                 backgroundColor:
-                    hasRukuMarker
-                        ? (darkMode
-                            ? Colors.amber.shade700.withAlpha(125)
-                            : Colors.amber.shade100)
-                        : null,
+                    hasRukuMarker ? c.accent.withValues(alpha: 0.22) : null,
               ),
             ),
           );
@@ -1085,21 +1145,21 @@ class _PageWidgetState extends State<PageWidget> {
 
         if (ayahInDb != null) {
           if (ayahInDb.markedWords.contains(wordIdx)) {
-            style = _markedWordStyle(darkMode);
+            style = _markedWordStyle(c);
           } else if (isMutashabihaAyat) {
-            style = _markedMutAyahBGStyle(darkMode);
+            style = _markedMutAyahBGStyle(c);
           } else {
-            style = _markedAyahBGStyle(darkMode);
+            style = _markedAyahBGStyle(c);
           }
         } else if (isMutashabihaAyat) {
-          style = _mutStyle(darkMode);
+          style = _mutStyle(c);
         }
 
         if (widget.ayahsToHighlight?.contains(a.ayahIndex) ?? false) {
           if (style != null) {
-            style = style.merge(_highlightStyle(darkMode));
+            style = style.merge(_highlightStyle(c));
           } else {
-            style = _highlightStyle(darkMode);
+            style = _highlightStyle(c);
           }
         }
 
@@ -1231,10 +1291,10 @@ class _PageWidgetState extends State<PageWidget> {
           Expanded(
             child:
                 widget.isBookmarked()
-                    ? const Icon(
-                      Icons.bookmark_added,
-                      size: 24,
-                      color: Colors.orange,
+                    ? Icon(
+                      AppIcons.bookmarkFill,
+                      size: 18,
+                      color: Theme.of(context).extension<AppColors>()?.accent,
                     )
                     : Container(),
           ),
@@ -1389,7 +1449,10 @@ class _PageWidgetState extends State<PageWidget> {
     }
 
     List<Widget> widgets = [];
-    const divider = Divider(color: Colors.grey, height: 1);
+    final divider = Divider(
+      color: themeData.extension<AppColors>()?.hairline,
+      height: 1,
+    );
     final bigScreen = isBigScreen();
     final defaultTextStyle = _getQuranTextStyle(_textFontSize());
 
@@ -1470,7 +1533,10 @@ class _PageWidgetState extends State<PageWidget> {
           _pageTopBorder(topBorderHeight),
           // Divider
           if (Settings.instance.reflowMode)
-            const Divider(color: Colors.grey, height: 1),
+            Divider(
+              color: Theme.of(context).extension<AppColors>()?.hairline,
+              height: 1,
+            ),
           // The actual page text
           ..._pageLines(rowHeight, rowWidth - (2 * padding)),
         ],

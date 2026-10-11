@@ -1,3 +1,4 @@
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/models/routing.dart';
@@ -6,7 +7,6 @@ import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
 import 'page_constants.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
 import 'package:quran_memorization_helper/widgets/mutashabiha_ayat_list_item.dart';
-import 'package:quran_memorization_helper/utils/utils.dart';
 
 /// The page where you select the para for which the mutashabihat will be displayed
 class MutashabihatPage extends StatelessWidget {
@@ -16,21 +16,15 @@ class MutashabihatPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isIndoPk = isIndoPak(Settings.instance.mushaf);
     return Scaffold(
-      appBar: AppBar(
-        title:
-            isIndoPk
-                ? const Text("Mutashabihat By Para")
-                : const Text("Mutashabihat By Juz"),
-      ),
+      appBar: AppBar(title: Text(context.l10n.mutTitle)),
       body: ListView.separated(
         separatorBuilder: (context, index) => const Divider(height: 1),
         itemCount: 30,
         itemBuilder: (context, index) {
           return ListTile(
             visualDensity: VisualDensity.compact,
-            title: Text("${paraText()} ${index + 1}"),
+            title: Text(context.juzName(index + 1)),
             onTap: () {
               Navigator.of(context).pushNamed(
                 paraMutashabihatPage,
@@ -61,7 +55,7 @@ class ParaMutashabihat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Mutashabihat for ${paraText()} ${args.para + 1}"),
+        title: Text(context.l10n.mutForJuz(context.juzName(args.para + 1))),
       ),
       body: FutureBuilder(
         future: _importParaMutashabihat(),

@@ -1,3 +1,4 @@
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:quran_memorization_helper/models/routing.dart';
@@ -135,20 +136,7 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
       bottomNavigationBar: BottomAppBar(
         padding: EdgeInsets.zero,
         height: kToolbarHeight,
-        child: AppBar(
-          title: const Text("Search"),
-          actions: [
-            // IconButton(
-            //   icon: const Icon(Icons.refresh),
-            //   onPressed: () {
-            //     print("Resetting");
-            //     setState(() {
-            //       _searchFuture = _loadAndSearch();
-            //     });
-            //   },
-            // ),
-          ],
-        ),
+        child: AppBar(title: Text(context.l10n.searchTitle), actions: []),
       ),
       body: SafeArea(
         child: FutureBuilder<List<_SearchMatch>>(
@@ -159,13 +147,15 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
             }
 
             if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
+              return Center(
+                child: Text(context.l10n.errorWithDetail('${snapshot.error}')),
+              );
             }
 
             final results = snapshot.data ?? [];
 
             if (results.isEmpty) {
-              return const Center(child: Text('No matches found'));
+              return Center(child: Text(context.l10n.searchNoResults));
             }
 
             final wordCount = widget.args.searchTerm.split(' ').length;

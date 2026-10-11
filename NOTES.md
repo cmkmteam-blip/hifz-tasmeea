@@ -105,6 +105,46 @@ Still to improve (later milestones):
 - Toasts use the stock SnackBar entrance; replace with a calmer fade-rise in M2.
 - In-app "Licenses & credits" screen should also list the bundled fonts (register them with `LicenseRegistry`), M2/M12.
 
+## M2: Arabic UI, UX foundations, onboarding
+
+Structure: `lib/app/` (AppState + AppScope, HomeShell, l10n and date helpers), `lib/screens/` (today, onboarding, progress, more/about, settings, review), `lib/review/interim_plan.dart`. The reader (`lib/pages/main_page.dart`, `lib/widgets/read_quran.dart`) is restyled in place.
+
+Localization:
+- `flutter gen-l10n` with `l10n.yaml`; **Arabic is the template** (`lib/l10n/app_ar.arb`), English second; 236 keys. App language is a setting (default `ar`), not the device locale; the layout follows it (RTL in Arabic).
+- Counted nouns use ICU plurals with Arabic agreement (1, 2, 3–10, 11+) and a separate pre-formatted digits placeholder, so numbers are always Arabic-Indic in Arabic (`context.pages(n)`, `context.juz(n)` …).
+- Every upstream string was moved to ARB (bookmarks, marked ayahs, similar verses, quiz, search, index lists, reader dialogs). Dead English-only helpers removed (`paraText`, `surahAyahText`, `showSnackBarMessage`).
+- Hijri date: `hijri` 3.0.1 (BSD-2-Clause, Umm al-Qura tables, offline); month names come from our ARB (the package keeps a global language). Gregorian via `intl` `DateFormat` for `ar`/`en`.
+
+Decisions and deviations:
+- **Default mushaf for new installs: Madinah 15-line Uthmani.** Upstream users (settings file present) keep their mushaf. Upstream users also see onboarding once; their data is untouched.
+- **Reader interaction changed:** a tap now shows/hides the chrome (top bar, page pill, bottom navigation); a page turn hides it. Marking a word moved from tap to **long press** (plan 7 "long-press a word"). The setting "Long press shows translation" swaps long press to the upstream details sheet. The read-only page (`ReadOnlyQuranPage`) keeps upstream behaviour.
+- **Bug fixed (upstream design, exposed by M2):** `ReadQuranWidget` rebuilt its layout future on every build, which tore down the `PageView` whenever a parent rebuilt mid-swipe (pages snapped back). The layout future is now cached per mushaf/dual-page.
+- Reader height comes from `ReaderViewport` (the real layout size) instead of "screen minus a toolbar", so overlay chrome and the bottom navigation never reflow the page.
+- Bottom navigation floats over the content; other tabs get matching bottom padding via `MediaQuery`. The reader is built on first visit, and the screen is kept awake only while the Mushaf tab is shown (it used to be kept awake by `IndexedStack` building the reader in the background).
+- Quran page arrows are fixed-direction (`AppIcons.quranNextPage` points left in every language).
+- Reading palettes: page color setting (same as app / paper / sepia / night). Page transitions: slide (default) or a page-turn effect (off when motion is reduced).
+- **Interim daily plan (until M4 FSRS):** rotates through memorized pages, `floor(dailyMinutes / 2.5)` pages a day, unfinished pages carry over; logs kept in `review_plan.json` for the M3 migration. The review session (M2) shows each page with "page x of n" and marks it done; recall modes and ratings come in M4–M5.
+- Memorized portions are stored as 0-based pages of the current mushaf; changing the layout converts them by whole juz.
+- Settings: theme, language, mushaf layout, page color, page turn, reflow and font size, long-press behaviour, similar-verse colouring, translation file, memorized portions, daily time, target retention (0.85–0.95 with explanation), haptics, reduce motion, backup and restore. Restoring an upstream backup keeps this device's onboarding/language/memorized answers. Reminder time is added with notifications in M7.
+- Urdu translation: kept as upstream's optional feature (off unless long press shows details); the decision to replace it with an Arabic tafsir that allows redistribution is deferred to before release (NOTES audit).
+
+Tests: 190 passing (`flutter test`), analyze clean, design lint now covers `lib/ui`, `lib/app`, `lib/screens`, `lib/review`. New: interim planner unit tests; default-mushaf tests; the upstream UI test now drives the shell (tab, swipe, tap-for-chrome, long-press marking).
+
+Screens (PLAN 4.9): `design/screens/<screen>/<ar|en>_<light|dark>_<6.1in|5in>.png`, 13 screens × 8 = 104 images (`test/screens/screens_golden_test.dart`, clock pinned to 2026-10-11 08:30).
+
+### Design QA self-critique (M2)
+
+Fixed before commit (from reviewing the screenshots):
+1. Reader top bar was 97 % opaque; in dark mode the page header ghosted through it. Now solid.
+2. Settings "Font size" squeezed its hint into the value column ("Turn on 'Reflow tex…"). Settings rows now have a proper subtitle line.
+3. Lines-per-day stepper had + before −. Now − then + (mirrors correctly in Arabic).
+Also: the onboarding welcome left a large empty gap under the text (content now centred); the summary showed the mark as a hard square (now app-icon shaped).
+
+Still to improve:
+- Upstream screens reached from More (bookmarks, marked ayahs, similar verses, quiz, search) are translated and themed but still use stock Material layouts; redesign them as they are rebuilt in M5 (mistakes), M6 (mutashabihat) and M5 (quiz into recall modes).
+- The page header row of the mushaf (surah, page, juz) sits under the top bar while the chrome is shown; consider merging them.
+- Ayah numbers inside the page come from the font; check the small-screen line fit for IndoPak layouts (screenshots cover Madinah only).
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.

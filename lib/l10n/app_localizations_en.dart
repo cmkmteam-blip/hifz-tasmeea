@@ -1,0 +1,834 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class L10nEn extends L10n {
+  L10nEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'AI Hifz & Tasmeea';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get errorGeneric => 'That didn\'t work. Please try again.';
+
+  @override
+  String errorWithDetail(String detail) {
+    return 'That didn\'t work: $detail';
+  }
+
+  @override
+  String get errorTitle => 'Something went wrong';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get navToday => 'Today';
+
+  @override
+  String get navMushaf => 'Mushaf';
+
+  @override
+  String get navProgress => 'Progress';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get hijriMonth1 => 'Muharram';
+
+  @override
+  String get hijriMonth2 => 'Safar';
+
+  @override
+  String get hijriMonth3 => 'Rabi\' al-Awwal';
+
+  @override
+  String get hijriMonth4 => 'Rabi\' al-Akhir';
+
+  @override
+  String get hijriMonth5 => 'Jumada al-Ula';
+
+  @override
+  String get hijriMonth6 => 'Jumada al-Akhirah';
+
+  @override
+  String get hijriMonth7 => 'Rajab';
+
+  @override
+  String get hijriMonth8 => 'Sha\'ban';
+
+  @override
+  String get hijriMonth9 => 'Ramadan';
+
+  @override
+  String get hijriMonth10 => 'Shawwal';
+
+  @override
+  String get hijriMonth11 => 'Dhu al-Qa\'dah';
+
+  @override
+  String get hijriMonth12 => 'Dhu al-Hijjah';
+
+  @override
+  String hijriDate(String day, String month, String year) {
+    return '$day $month $year AH';
+  }
+
+  @override
+  String get greetMorning => 'Good morning';
+
+  @override
+  String get greetAfternoon => 'Good afternoon';
+
+  @override
+  String get greetEvening => 'Good evening';
+
+  @override
+  String pagesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String juzCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n juz',
+      one: '1 juz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surahCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n surahs',
+      one: '1 surah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mistakesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n mistakes',
+      one: '1 mistake',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onbWelcomeTitle => 'Hifz & Tasmeea';
+
+  @override
+  String get onbWelcomeBody =>
+      'A calm daily review that keeps what you have memorized, and listens to your recitation on your phone, offline.';
+
+  @override
+  String get onbMemorizedTitle => 'What have you memorized?';
+
+  @override
+  String get onbMemorizedBody =>
+      'Choose what you know. You can change this later in Settings.';
+
+  @override
+  String get onbByJuz => 'By juz';
+
+  @override
+  String get onbBySurah => 'By surah';
+
+  @override
+  String get onbAll => 'The whole Quran';
+
+  @override
+  String get onbClear => 'Clear';
+
+  @override
+  String onbSelected(String amount) {
+    return 'Selected: $amount';
+  }
+
+  @override
+  String get onbTimeTitle => 'How much time for review each day?';
+
+  @override
+  String get onbTimeBody => 'We fit your review into this time, never more.';
+
+  @override
+  String onbMinutesShort(String n) {
+    return '$n min';
+  }
+
+  @override
+  String get onbNewTitle => 'Are you memorizing something new?';
+
+  @override
+  String get onbNewBody =>
+      'Tell us where you are and how much you learn a day, and we add a short review for it.';
+
+  @override
+  String get onbNewNo => 'No, review only';
+
+  @override
+  String get onbNewYes => 'Yes, I am memorizing';
+
+  @override
+  String get onbNewWhere => 'Where are you now?';
+
+  @override
+  String get onbNewPerDay => 'How much a day?';
+
+  @override
+  String get onbReadyTitle => 'Today\'s review is ready';
+
+  @override
+  String get onbReadyBody => 'Here is your plan. You can change it any time.';
+
+  @override
+  String get onbSummaryMemorized => 'Memorized';
+
+  @override
+  String get onbSummaryTime => 'Review time';
+
+  @override
+  String get onbSummaryNew => 'New memorization';
+
+  @override
+  String get onbSummaryNone => 'None';
+
+  @override
+  String onbPerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String get onbGoToday => 'Open today\'s review';
+
+  @override
+  String get onbNothingSelected =>
+      'Choose at least one juz, or skip this step.';
+
+  @override
+  String todaySession(String pages) {
+    return '$pages to review';
+  }
+
+  @override
+  String todayAbout(String minutes) {
+    return 'About $minutes';
+  }
+
+  @override
+  String get todayStart => 'Start today\'s review';
+
+  @override
+  String get todayContinue => 'Continue review';
+
+  @override
+  String get todayDoneTitle => 'Today\'s review is done';
+
+  @override
+  String get todayDoneBlessing => 'May Allah bless your memorization.';
+
+  @override
+  String get todayExtra => 'Extra review';
+
+  @override
+  String get todayEmptyTitle => 'Start by choosing what you\'ve memorized';
+
+  @override
+  String get todayEmptyBody => 'We build a daily review from what you know.';
+
+  @override
+  String get todayEmptyAction => 'Choose what you know';
+
+  @override
+  String get todayNewTitle => 'New memorization';
+
+  @override
+  String todayNewDetail(String lines, String page) {
+    return '$lines from page $page';
+  }
+
+  @override
+  String get todayOpenNew => 'Open';
+
+  @override
+  String get statStreak => 'day streak';
+
+  @override
+  String get statMemorized => 'pages memorized';
+
+  @override
+  String todayBacklog(String days) {
+    return 'There is a lot to catch up on, so we spread it over $days.';
+  }
+
+  @override
+  String sessionPageOf(String x, String n) {
+    return 'Page $x of $n';
+  }
+
+  @override
+  String get sessionNextPage => 'Next page';
+
+  @override
+  String get sessionFinish => 'Finish';
+
+  @override
+  String get sessionFinishedTitle => 'Well done';
+
+  @override
+  String sessionFinishedBody(String pages) {
+    return 'You reviewed $pages today.';
+  }
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String get progressJuzTitle => 'Juz';
+
+  @override
+  String get progressLegendNone => 'Not memorized';
+
+  @override
+  String get progressLegendWeak => 'Needs review';
+
+  @override
+  String get progressLegendStrong => 'Strong';
+
+  @override
+  String get progressMemorized => 'Memorized';
+
+  @override
+  String get progressReviewedTotal => 'pages reviewed';
+
+  @override
+  String get progressEmpty =>
+      'Your progress appears here after your first review.';
+
+  @override
+  String progressJuzMemorized(String n) {
+    return 'Juz $n, memorized';
+  }
+
+  @override
+  String progressJuzNotMemorized(String n) {
+    return 'Juz $n, not memorized';
+  }
+
+  @override
+  String get moreTitle => 'More';
+
+  @override
+  String get moreSectionStudy => 'Study';
+
+  @override
+  String get moreSectionApp => 'App';
+
+  @override
+  String get moreMutashabihat => 'Similar verses';
+
+  @override
+  String get moreMutashabihatSub => 'Similar verses in each juz';
+
+  @override
+  String get moreMarked => 'Marked ayahs';
+
+  @override
+  String get moreMarkedSub => 'Places you marked for review';
+
+  @override
+  String get moreBookmarks => 'Bookmarks';
+
+  @override
+  String get moreQuiz => 'Quick quiz';
+
+  @override
+  String get moreQuizSub => 'Next ayah and ayah endings';
+
+  @override
+  String get moreSearch => 'Search the Quran';
+
+  @override
+  String get moreSettings => 'Settings';
+
+  @override
+  String get moreAbout => 'About';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get setSectionAppearance => 'Appearance';
+
+  @override
+  String get setSectionMushaf => 'Mushaf';
+
+  @override
+  String get setSectionReview => 'Review';
+
+  @override
+  String get setSectionComfort => 'Comfort';
+
+  @override
+  String get setSectionData => 'Data';
+
+  @override
+  String get setSectionAbout => 'About';
+
+  @override
+  String get setTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get setReadingTheme => 'Mushaf page color';
+
+  @override
+  String get readingAuto => 'Same as app';
+
+  @override
+  String get readingPaper => 'Paper';
+
+  @override
+  String get readingSepia => 'Sepia';
+
+  @override
+  String get readingNight => 'Night';
+
+  @override
+  String get setMushafLayout => 'Mushaf layout';
+
+  @override
+  String get mushafUthmani15 => 'Madinah, 15 lines';
+
+  @override
+  String get mushafIndopak16 => 'IndoPak, 16 lines';
+
+  @override
+  String get mushafIndopak15 => 'IndoPak, 15 lines';
+
+  @override
+  String get mushafIndopak13 => 'IndoPak, 13 lines';
+
+  @override
+  String get setReflow => 'Reflow text';
+
+  @override
+  String get setReflowSub =>
+      'Allows larger text, without the fixed page layout.';
+
+  @override
+  String get setFontSize => 'Font size';
+
+  @override
+  String get setFontSizeSub => 'Turn on \'Reflow text\' to change the size.';
+
+  @override
+  String get setPageTransition => 'Page turn';
+
+  @override
+  String get transitionSlide => 'Slide';
+
+  @override
+  String get transitionTurn => 'Page turn';
+
+  @override
+  String get setDailyTime => 'Daily review time';
+
+  @override
+  String get setRetention => 'Target retention';
+
+  @override
+  String get setRetentionHelp =>
+      'A higher target means more review and less forgetting. 90% suits most people.';
+
+  @override
+  String get setMemorized => 'What I have memorized';
+
+  @override
+  String get setNewMemorization => 'New memorization';
+
+  @override
+  String get setTapTranslation => 'Long press shows translation';
+
+  @override
+  String get setTapTranslationSub =>
+      'When off, a long press marks the word for review.';
+
+  @override
+  String get setColorMutashabihat => 'Color similar verses';
+
+  @override
+  String get setTranslation => 'Translation';
+
+  @override
+  String get setTranslationDefault => 'Muhammad Junagarhi (Urdu)';
+
+  @override
+  String get setHaptics => 'Haptics';
+
+  @override
+  String get setReduceMotion => 'Reduce motion';
+
+  @override
+  String get setLanguage => 'Language';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get setBackup => 'Back up';
+
+  @override
+  String get setBackupSub => 'Save a copy of your data to a file.';
+
+  @override
+  String get setBackupDone => 'Backup saved';
+
+  @override
+  String get setRestore => 'Restore a backup';
+
+  @override
+  String get setRestoreSub => 'Bring back your data from a backup file.';
+
+  @override
+  String setRestoreDone(String file) {
+    return 'Restored from $file';
+  }
+
+  @override
+  String get setRestorePick => 'Choose the backup file';
+
+  @override
+  String get setVersion => 'Version';
+
+  @override
+  String get setLicenses => 'Licenses & credits';
+
+  @override
+  String get setLicensesSub => 'Fonts, data and libraries used';
+
+  @override
+  String get setSourceCode => 'Source code';
+
+  @override
+  String get setPrivacy => 'Privacy';
+
+  @override
+  String get setPrivacyBody =>
+      'The app never goes online. All your data stays on your phone.';
+
+  @override
+  String get trTitle => 'Change translation';
+
+  @override
+  String get trBody =>
+      'You can load a translation file from Tanzil in \'Text\' format with the \'Load\' button below.';
+
+  @override
+  String get trRestoreDefault => 'Restore default';
+
+  @override
+  String get trRestored => 'Default translation restored';
+
+  @override
+  String get trLoad => 'Load…';
+
+  @override
+  String get trPick => 'Choose the translation file';
+
+  @override
+  String get trInvalid => 'Invalid translation file';
+
+  @override
+  String get trLoaded => 'Translation loaded';
+
+  @override
+  String get readerIndex => 'Index';
+
+  @override
+  String get readerNextPage => 'Next page';
+
+  @override
+  String get readerPrevPage => 'Previous page';
+
+  @override
+  String get readerBookmark => 'Bookmark this page';
+
+  @override
+  String get readerFontSmaller => 'Smaller text';
+
+  @override
+  String get readerFontLarger => 'Larger text';
+
+  @override
+  String get readerFontReset => 'Default size';
+
+  @override
+  String readerPage(String n) {
+    return 'Page $n';
+  }
+
+  @override
+  String get tocJuz => 'Juz';
+
+  @override
+  String get tocSurah => 'Surahs';
+
+  @override
+  String get tocAyah => 'Ayah';
+
+  @override
+  String get tocGoToAyah => 'Go to ayah';
+
+  @override
+  String juzN(String n) {
+    return 'Juz $n';
+  }
+
+  @override
+  String paraN(String n) {
+    return 'Para $n';
+  }
+
+  @override
+  String get translation => 'Translation';
+
+  @override
+  String get ruku => 'Ruku';
+
+  @override
+  String rukuInPara(String n) {
+    return 'Ruku in para: $n';
+  }
+
+  @override
+  String rukuInSurah(String n) {
+    return 'Ruku in surah: $n';
+  }
+
+  @override
+  String get bookmarksTitle => 'Bookmarks';
+
+  @override
+  String get bookmarksEmpty => 'No bookmarks yet';
+
+  @override
+  String get bookmarksEmptyHint =>
+      'Add a bookmark from the mushaf bar to come back to a page.';
+
+  @override
+  String surahLabel(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String markedTitle(String juz) {
+    return 'Marked ayahs · $juz';
+  }
+
+  @override
+  String get markedNext => 'Next juz';
+
+  @override
+  String get markedPrev => 'Previous juz';
+
+  @override
+  String get markedEmpty => 'No marked ayahs in this juz';
+
+  @override
+  String get mutTitle => 'Similar verses';
+
+  @override
+  String mutForJuz(String juz) {
+    return 'Similar verses · $juz';
+  }
+
+  @override
+  String get quizSelectTitle => 'Choose juz for the quiz';
+
+  @override
+  String get quizMode => 'Quiz type';
+
+  @override
+  String get quizModeNext => 'Next ayah';
+
+  @override
+  String get quizModeEnd => 'Ayah ending';
+
+  @override
+  String get quizModeMix => 'Mixed';
+
+  @override
+  String get quizStart => 'Start quiz';
+
+  @override
+  String get quizReciteNext => 'Recite the next ayah';
+
+  @override
+  String get quizFinishAyah => 'Finish the ayah';
+
+  @override
+  String get quizShowAnswer => 'Show answer';
+
+  @override
+  String get quizWereYouRight => 'Were you right?';
+
+  @override
+  String quizQuestionOf(String x, String n) {
+    return 'Question $x of $n';
+  }
+
+  @override
+  String get quizResults => 'Results';
+
+  @override
+  String quizScore(String score, String total) {
+    return 'Your score is $score of $total';
+  }
+
+  @override
+  String get quizWrongHelp =>
+      'These are the ayahs you got wrong. Swipe an ayah to add it to its juz for review, or add them all with the button below.';
+
+  @override
+  String get quizAddAll => 'Add all ayahs for review';
+
+  @override
+  String get searchTitle => 'Search the Quran';
+
+  @override
+  String get searchHint => 'Type a word or phrase…';
+
+  @override
+  String get searchWholeWord => 'Match whole word';
+
+  @override
+  String get searchAction => 'Search';
+
+  @override
+  String get searchNoResults => 'No matches';
+
+  @override
+  String get a11yMore => 'More options';
+
+  @override
+  String get a11yIncrease => 'Increase';
+
+  @override
+  String get a11yDecrease => 'Decrease';
+
+  @override
+  String get a11yDeleteSelected => 'Delete selected';
+
+  @override
+  String get a11ySelectAll => 'Select all';
+
+  @override
+  String get a11yGoTo => 'Go to it';
+}

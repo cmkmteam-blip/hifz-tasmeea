@@ -1,3 +1,5 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/ayah_selection_model.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
@@ -6,7 +8,6 @@ import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/page_constants.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
 import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
-import 'package:quran_memorization_helper/utils/utils.dart';
 import 'package:quran_memorization_helper/widgets/ayat_list_item.dart';
 import 'package:quran_memorization_helper/widgets/mutashabiha_ayat_list_item.dart';
 import 'package:quran_memorization_helper/widgets/title_app_bar.dart';
@@ -98,36 +99,40 @@ class _MarkedAyahsPageState extends State<MarkedAyahsPage> {
           _multipleSelectMode
               ? [
                 IconButton(
-                  icon: const Icon(Icons.delete),
+                  tooltip: context.l10n.a11yDeleteSelected,
+                  icon: const Icon(AppIcons.delete),
                   onPressed: _onDeletePress,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.select_all),
+                  tooltip: context.l10n.a11ySelectAll,
+                  icon: const Icon(AppIcons.selectAll),
                   onPressed: () {
                     setState(() => _selectionState.selectAll());
                   },
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close),
+                  tooltip: context.l10n.close,
+                  icon: const Icon(AppIcons.close),
                   onPressed: _onExitMultiSelectMode,
                 ),
               ]
               : [
                 IconButton(
-                  icon: Icon(Icons.select_all),
+                  tooltip: context.l10n.a11ySelectAll,
+                  icon: const Icon(AppIcons.selectAll),
                   onPressed: _enterMultiselectMode,
                 ),
                 IconButton(
-                  tooltip: "Next ${paraText()}",
-                  icon: const Icon(Icons.arrow_back),
+                  tooltip: context.l10n.markedNext,
+                  icon: const Icon(AppIcons.quranNextPage),
                   onPressed: () {
                     _currentPara = _currentPara >= 30 ? 1 : _currentPara + 1;
                     onModelChanged();
                   },
                 ),
                 IconButton(
-                  tooltip: "Previous ${paraText()}",
-                  icon: const Icon(Icons.arrow_forward),
+                  tooltip: context.l10n.markedPrev,
+                  icon: const Icon(AppIcons.quranPrevPage),
                   onPressed: () {
                     _currentPara = _currentPara <= 1 ? 30 : _currentPara - 1;
                     onModelChanged();
@@ -191,7 +196,9 @@ class _MarkedAyahsPageState extends State<MarkedAyahsPage> {
         }
       },
       child: Scaffold(
-        appBar: TitleOnlyAppBar("Marked ayahs for ${paraText()} $_currentPara"),
+        appBar: TitleOnlyAppBar(
+          context.l10n.markedTitle(context.juzName(_currentPara)),
+        ),
         bottomNavigationBar: BottomAppBar(
           padding: EdgeInsets.zero,
           height: kToolbarHeight,

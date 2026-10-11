@@ -20,6 +20,18 @@ bool isIndoPak(Mushaf m) {
 
 const _minFontSize = 24;
 
+/// Default for new installs: Madinah 15-line Uthmani (PLAN 0).
+const Mushaf defaultMushaf = Mushaf.Uthmani15Line;
+
+/// Palette of the mushaf page. [auto] follows the app theme.
+enum ReadingTheme { auto, paper, sepia, night }
+
+/// How mushaf pages change.
+enum PageTransition { slide, turn }
+
+/// Supported app languages. Arabic is the default (PLAN 4.1).
+const List<String> appLanguages = ['ar', 'en'];
+
 class TemporaryState {
   bool dualPage = false;
 }
@@ -30,12 +42,86 @@ class Settings extends ChangeNotifier {
   int _currentReadingPage = 0;
   Timer? timer;
   ThemeMode _themeMode = ThemeMode.system;
-  Mushaf _mushaf = Mushaf.Indopak16Line;
+  Mushaf _mushaf = defaultMushaf;
   String _translationFile = "";
   bool _tapToShowTranslation = false;
   bool _colorMutashabihat = true;
   bool _reflowMode = false;
   TemporaryState temporaryState = TemporaryState();
+
+  // --- AI Hifz & Tasmeea preferences (M2). Persisted in settings.json until
+  // the M3 database takes them over. ---
+  bool _onboardingDone = false;
+  String _language = 'ar';
+  ReadingTheme _readingTheme = ReadingTheme.auto;
+  PageTransition _pageTransition = PageTransition.slide;
+  List<int> _memorizedPages = const [];
+  int _dailyMinutes = 20;
+  bool _learningNew = false;
+  int _newPosition = 0;
+  int _newLinesPerDay = 5;
+  double _desiredRetention = 0.90;
+  bool _haptics = true;
+  bool _reduceMotion = false;
+  String? _reminderTime;
+
+  bool get onboardingDone => _onboardingDone;
+  set onboardingDone(bool v) => _set(() => _onboardingDone = v);
+
+  /// 'ar' or 'en'.
+  String get language => _language;
+  set language(String v) {
+    assert(appLanguages.contains(v));
+    _set(() => _language = v);
+  }
+
+  ReadingTheme get readingTheme => _readingTheme;
+  set readingTheme(ReadingTheme v) => _set(() => _readingTheme = v);
+
+  PageTransition get pageTransition => _pageTransition;
+  set pageTransition(PageTransition v) => _set(() => _pageTransition = v);
+
+  /// 0-based page indexes the user has memorized, in the current mushaf.
+  List<int> get memorizedPages => _memorizedPages;
+  set memorizedPages(List<int> pages) {
+    final sorted = {...pages}.toList()..sort();
+    _set(() => _memorizedPages = List.unmodifiable(sorted));
+  }
+
+  /// Minutes per day for review; also the daily cap.
+  int get dailyMinutes => _dailyMinutes;
+  set dailyMinutes(int v) => _set(() => _dailyMinutes = v.clamp(5, 120));
+
+  bool get learningNew => _learningNew;
+  set learningNew(bool v) => _set(() => _learningNew = v);
+
+  /// 0-based page where new memorization currently is.
+  int get newPosition => _newPosition;
+  set newPosition(int v) => _set(() => _newPosition = v);
+
+  int get newLinesPerDay => _newLinesPerDay;
+  set newLinesPerDay(int v) => _set(() => _newLinesPerDay = v.clamp(1, 60));
+
+  /// FSRS desired retention, 0.85–0.95 (PLAN 6.4).
+  double get desiredRetention => _desiredRetention;
+  set desiredRetention(double v) =>
+      _set(() => _desiredRetention = v.clamp(0.85, 0.95));
+
+  bool get haptics => _haptics;
+  set haptics(bool v) => _set(() => _haptics = v);
+
+  bool get reduceMotion => _reduceMotion;
+  set reduceMotion(bool v) => _set(() => _reduceMotion = v);
+
+  /// "HH:mm" or null when reminders are off (M7).
+  String? get reminderTime => _reminderTime;
+  set reminderTime(String? v) => _set(() => _reminderTime = v);
+
+  void _set(void Function() change) {
+    change();
+    notifyListeners();
+    persist();
+  }
 
   // constants
   static const double wordSpacing = 1.0;
@@ -145,6 +231,20 @@ class Settings extends ChangeNotifier {
       'reflowMode': _reflowMode,
       'fontSize': _fontSize,
       'fixedLayoutFontSize': _fixedLayoutFontSize,
+      'colorMutashabihat': _colorMutashabihat,
+      'onboardingDone': _onboardingDone,
+      'language': _language,
+      'readingTheme': _readingTheme.name,
+      'pageTransition': _pageTransition.name,
+      'memorizedPages': _memorizedPages,
+      'dailyMinutes': _dailyMinutes,
+      'learningNew': _learningNew,
+      'newPosition': _newPosition,
+      'newLinesPerDay': _newLinesPerDay,
+      'desiredRetention': _desiredRetention,
+      'haptics': _haptics,
+      'reduceMotion': _reduceMotion,
+      'reminderTime': _reminderTime,
     };
   }
 
@@ -155,7 +255,34 @@ class Settings extends ChangeNotifier {
     _themeMode = ThemeMode.values[json["themeMode"] ?? ThemeMode.system.index];
     _translationFile = json["translationFile"] ?? "";
     _tapToShowTranslation = json["tapToShowTranslation"] ?? false;
-    _mushaf = Mushaf.values[json["mushaf"] ?? Mushaf.Indopak16Line.index];
+    // Upstream users keep their mushaf; the upstream default was IndoPak 16.
+    _mushaf =
+        Mushaf.values[json["mushaf"] ??
+            (json.isEmpty ? defaultMushaf : Mushaf.Indopak16Line).index];
+    _colorMutashabihat = json["colorMutashabihat"] ?? true;
+    // An upstream user (settings exist, no onboarding flag) still sees
+    // onboarding once; their data is kept.
+    _onboardingDone = json["onboardingDone"] ?? false;
+    _language =
+        appLanguages.contains(json["language"]) ? json["language"] : 'ar';
+    _readingTheme =
+        ReadingTheme.values.asNameMap()[json["readingTheme"]] ??
+        ReadingTheme.auto;
+    _pageTransition =
+        PageTransition.values.asNameMap()[json["pageTransition"]] ??
+        PageTransition.slide;
+    _memorizedPages = List.unmodifiable(
+      ((json["memorizedPages"] as List?) ?? const []).cast<int>(),
+    );
+    _dailyMinutes = (json["dailyMinutes"] as int? ?? 20).clamp(5, 120);
+    _learningNew = json["learningNew"] ?? false;
+    _newPosition = json["newPosition"] ?? 0;
+    _newLinesPerDay = (json["newLinesPerDay"] as int? ?? 5).clamp(1, 60);
+    _desiredRetention = ((json["desiredRetention"] as num?)?.toDouble() ?? 0.90)
+        .clamp(0.85, 0.95);
+    _haptics = json["haptics"] ?? true;
+    _reduceMotion = json["reduceMotion"] ?? false;
+    _reminderTime = json["reminderTime"];
     _reflowMode = json["reflowMode"] ?? false;
     _fontSize = json["fontSize"] ?? _minFontSize;
     if (_fontSize < _minFontSize) {

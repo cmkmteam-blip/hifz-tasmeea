@@ -1,3 +1,5 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
@@ -46,7 +48,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
             : "";
 
     return (
-      "Page ${_toVisiblePage(bookmark)}",
+      context.l10n.readerPage(context.num(_toVisiblePage(bookmark))),
       surahName,
       paraName,
       firstAyahText,
@@ -87,15 +89,17 @@ class _BookmarksPageState extends State<BookmarksPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text("Bookmarks"),
+          title: Text(context.l10n.bookmarksTitle),
           actions: [
             if (_selectionMode)
               IconButton(
-                icon: const Icon(Icons.delete),
+                tooltip: context.l10n.a11yDeleteSelected,
+                icon: const Icon(AppIcons.delete),
                 onPressed: _onDeletePress,
               ),
             IconButton(
-              icon: const Icon(Icons.select_all),
+              tooltip: context.l10n.a11ySelectAll,
+              icon: const Icon(AppIcons.selectAll),
               onPressed:
                   widget.model.bookmarks.isEmpty
                       ? null
@@ -135,7 +139,10 @@ class _BookmarksPageState extends State<BookmarksPage> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(para, style: style),
-                Text("Surah: $surah", style: style.copyWith(fontSize: 18)),
+                Text(
+                  context.l10n.surahLabel(surah),
+                  style: style.copyWith(fontSize: 18),
+                ),
                 Text(
                   firstAyahText,
                   textDirection: TextDirection.rtl,

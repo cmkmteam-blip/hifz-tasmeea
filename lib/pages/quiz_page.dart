@@ -1,3 +1,5 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/routing.dart';
 import 'dart:math';
@@ -22,11 +24,11 @@ class _QuizAyahQuestion {
   int get paraNumber => _paraIndex + 1;
 }
 
-String _questionTextForQuizMode(QuizMode m) {
+String _questionTextForQuizMode(L10n l, QuizMode m) {
   if (m == QuizMode.nextAyah) {
-    return "Recite the next ayah";
+    return l.quizReciteNext;
   } else if (m == QuizMode.endAyah) {
-    return "Finish the ayah";
+    return l.quizFinishAyah;
   }
   throw "Invalid question type";
 }
@@ -186,7 +188,7 @@ class _QuizPageState extends State<QuizPage> {
       builder: (context, bool show, _) {
         if (!show) {
           return ElevatedButton(
-            child: const Text("Show Answer"),
+            child: Text(context.l10n.quizShowAnswer),
             onPressed: () {
               showNextAyah.value = true;
             },
@@ -198,7 +200,7 @@ class _QuizPageState extends State<QuizPage> {
               ayah: _quizAyahs[current].nextAyah,
               showSurahAyahIndex: false,
             ),
-            const Text("Were you right?"),
+            Text(context.l10n.quizWereYouRight),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -210,7 +212,7 @@ class _QuizPageState extends State<QuizPage> {
                     ),
                   ),
                   child: Text(
-                    "No",
+                    context.l10n.no,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onErrorContainer,
                     ),
@@ -218,13 +220,7 @@ class _QuizPageState extends State<QuizPage> {
                   onPressed: () => _gotoNextQuestion(0),
                 ),
                 ElevatedButton(
-                  style: const ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(Colors.green),
-                  ),
-                  child: const Text(
-                    "Yes",
-                    style: TextStyle(color: Colors.white),
-                  ),
+                  child: Text(context.l10n.yes),
                   onPressed: () => _gotoNextQuestion(1),
                 ),
               ],
@@ -268,18 +264,14 @@ class _QuizPageState extends State<QuizPage> {
       }
       return [
         const Divider(),
-        const Padding(
-          padding: EdgeInsets.only(left: 8, right: 8),
-          child: Text(
-            "Below is the list of Ayahs that you got wrong. "
-            "You can slide an ayah to add it to the respective para "
-            "for revising later or you can click the button below to add all the ayahs at once",
-          ),
+        Padding(
+          padding: const EdgeInsets.only(left: 8, right: 8),
+          child: Text(context.l10n.quizWrongHelp),
         ),
         const SizedBox(height: 8),
         ElevatedButton(
           onPressed: _onAddAllToDB,
-          child: const Text("Add All Ayahs to Respective Paras"),
+          child: Text(context.l10n.quizAddAll),
         ),
         ListView.separated(
           separatorBuilder: (context, index) {
@@ -316,9 +308,13 @@ class _QuizPageState extends State<QuizPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Results"),
+        title: Text(context.l10n.quizResults),
         actions: [
-          IconButton(icon: const Icon(Icons.check), onPressed: () => _onDone()),
+          IconButton(
+            tooltip: context.l10n.done,
+            icon: const Icon(AppIcons.check),
+            onPressed: () => _onDone(),
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -326,7 +322,10 @@ class _QuizPageState extends State<QuizPage> {
           children: [
             Center(
               child: Text(
-                "Your score is $_score/$_total",
+                context.l10n.quizScore(
+                  context.num(_score),
+                  context.num(_total),
+                ),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
@@ -347,7 +346,12 @@ class _QuizPageState extends State<QuizPage> {
         title: ValueListenableBuilder(
           valueListenable: _currentQuestion,
           builder: (context, idx, _) {
-            return Text("Question ${idx + 1}/$_total");
+            return Text(
+              context.l10n.quizQuestionOf(
+                context.num(idx + 1),
+                context.num(_total),
+              ),
+            );
           },
         ),
       ),
@@ -362,7 +366,10 @@ class _QuizPageState extends State<QuizPage> {
                 Column(
                   children: [
                     Text(
-                      _questionTextForQuizMode(_quizAyahs[current].mode),
+                      _questionTextForQuizMode(
+                        context.l10n,
+                        _quizAyahs[current].mode,
+                      ),
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     AyatListItem(

@@ -44,10 +44,18 @@ abstract final class AppIcons {
     matchTextDirection: true,
   );
 
+  // Mushaf page direction: fixed, whatever the UI language, because
+  // Quran pages always advance to the left.
+  static const quranNextPage = IconData(0xe058, fontFamily: _r);
+  static const quranPrevPage = IconData(0xe06c, fontFamily: _r);
+
   // Actions
   static const close = IconData(0xe4f6, fontFamily: _r);
   static const check = IconData(0xe182, fontFamily: _r);
   static const add = IconData(0xe3d4, fontFamily: _r);
+  static const remove = IconData(0xe32a, fontFamily: _r);
+  static const delete = IconData(0xe4a6, fontFamily: _r);
+  static const selectAll = IconData(0xe53a, fontFamily: _r);
   static const search = IconData(0xe30c, fontFamily: _r);
   static const settings = IconData(0xe272, fontFamily: _r);
   static const copy = IconData(0xe1ca, fontFamily: _r);

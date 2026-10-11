@@ -1,3 +1,5 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
@@ -62,7 +64,7 @@ class _AyatListItemState extends State<AyatListItem> {
         title: text,
         subtitle:
             widget.showSurahAyahIndex
-                ? Text(widget.ayah.surahAyahText())
+                ? Text(context.surahAyah(widget.ayah.ayahIdx))
                 : null,
       );
     }
@@ -71,11 +73,13 @@ class _AyatListItemState extends State<AyatListItem> {
       title: text,
       subtitle: Row(
         children: [
-          if (widget.showSurahAyahIndex) Text(widget.ayah.surahAyahText()),
+          if (widget.showSurahAyahIndex)
+            Text(context.surahAyah(widget.ayah.ayahIdx)),
           if (widget.onGoto != null)
             IconButton(
               onPressed: widget.onGoto,
-              icon: const Icon(Icons.shortcut),
+              tooltip: context.l10n.a11yGoTo,
+              icon: const Icon(AppIcons.chevronEnd),
             ),
         ],
       ),

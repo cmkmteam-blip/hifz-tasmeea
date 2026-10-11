@@ -99,20 +99,6 @@ Future<Map<String, dynamic>> readJsonFromFilePath(String path) async {
   }
 }
 
-void showSnackBarMessage(
-  BuildContext context,
-  String message, {
-  bool error = false,
-}) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      duration: Duration(seconds: error ? 5 : 2),
-      backgroundColor: error ? Colors.red : Colors.blue,
-    ),
-  );
-}
-
 String toUrduNumber(int num) {
   final Uint16List numMap = Uint16List.fromList(const <int>[
     0x6F0,
@@ -163,15 +149,6 @@ String getQuranFont() {
     Mushaf.Indopak15Line ||
     Mushaf.Indopak13Line => "Al Mushaf",
     Mushaf.Uthmani15Line => "Uthmanic",
-  };
-}
-
-String paraText() {
-  return switch (Settings.instance.mushaf) {
-    Mushaf.Indopak16Line ||
-    Mushaf.Indopak15Line ||
-    Mushaf.Indopak13Line => "Para",
-    Mushaf.Uthmani15Line => "Juz",
   };
 }
 

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/models/routing.dart';
-import 'package:quran_memorization_helper/pages/main_page.dart';
 import 'package:quran_memorization_helper/pages/page_constants.dart';
 import 'package:quran_memorization_helper/pages/search_result_page.dart';
-import 'package:quran_memorization_helper/pages/settings_page.dart';
+import 'package:quran_memorization_helper/screens/settings/settings_screen.dart';
+import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/pages/quiz_para_selection_page.dart';
 import 'package:quran_memorization_helper/pages/quiz_page.dart';
 import 'package:quran_memorization_helper/pages/mutashabihas_page.dart';
@@ -17,8 +17,7 @@ MaterialPageRoute handleRoute(RouteSettings settings) {
   return MaterialPageRoute(
     builder: (ctx) {
       return switch (settings.name ?? "") {
-        // SettingsPage
-        settingsPageRoute => SettingsPage(settings.arguments as ParaAyatModel),
+        settingsPageRoute => const SettingsScreen(),
         // QuizParaSelectionPage
         quizSelectionPage => QuizParaSelectionPage(),
         // QuizPage
@@ -44,8 +43,8 @@ MaterialPageRoute handleRoute(RouteSettings settings) {
         openSearchPage => QuranSearchPage(
           settings.arguments as QuranSearchPageArgs,
         ),
-        // MainPage is the default
-        _ => const MainPage(),
+        // The app shell is the default
+        _ => const HomeShell(),
       };
     },
   );

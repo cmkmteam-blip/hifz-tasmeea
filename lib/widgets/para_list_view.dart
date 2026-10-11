@@ -1,3 +1,4 @@
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
@@ -62,7 +63,7 @@ class _ParaListViewState extends State<ParaListView> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 15),
         visualDensity: VisualDensity.compact,
         title: Text(
-          isIndoPk ? getParaNameForIndex(index) : "Juz ${index + 1}",
+          isIndoPk ? getParaNameForIndex(index) : context.juzName(index + 1),
           style:
               isIndoPk
                   ? TextStyle(

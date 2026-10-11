@@ -1,7 +1,8 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
-import 'package:quran_memorization_helper/quran_data/surahs.dart';
 import 'package:quran_memorization_helper/utils/colors.dart';
 import 'package:quran_memorization_helper/utils/utils.dart';
 
@@ -79,10 +80,11 @@ class MutashabihaAyatListItem extends StatelessWidget {
           subtitle: Row(
             children: [
               Text(
-                "${surahNameForIdx(m.surahIdx)}:${m.surahAyahIndexesString()} - ${paraText()}: ${m.paraNumber()}",
+                '${context.surahName(m.surahIdx)}: ${context.ayahList(m.surahAyahIndexesString())} · ${context.juzName(m.paraNumber())}',
               ),
               IconButton(
-                icon: const Icon(Icons.open_in_new),
+                tooltip: context.l10n.a11yGoTo,
+                icon: const Icon(AppIcons.chevronEnd),
                 onPressed: () {
                   onGotoMutashabiha(m.ayahIdx);
                 },
@@ -106,10 +108,14 @@ class MutashabihaAyatListItem extends StatelessWidget {
       subtitle: Row(
         children: [
           Text(
-            "${surahNameForIdx(mutashabiha.src.surahIdx)}:${mutashabiha.src.surahAyahIndexesString()} - ${paraText()}: ${mutashabiha.src.paraNumber()}",
+            '${context.surahName(mutashabiha.src.surahIdx)}: ${context.ayahList(mutashabiha.src.surahAyahIndexesString())} · ${context.juzName(mutashabiha.src.paraNumber())}',
           ),
           if (onGoto != null)
-            IconButton(onPressed: onGoto, icon: const Icon(Icons.shortcut)),
+            IconButton(
+              onPressed: onGoto,
+              tooltip: context.l10n.a11yGoTo,
+              icon: const Icon(AppIcons.chevronEnd),
+            ),
         ],
       ),
       children: _buildMatches(context),

@@ -1,3 +1,5 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/quran_data/surahs.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
@@ -66,8 +68,8 @@ class _GotoSurahAyahListViewState extends State<GotoSurahAyahListView> {
           child: Padding(
             padding: const EdgeInsets.all(4.0),
             child: ElevatedButton.icon(
-              label: Text("Go to ayah"),
-              icon: const Icon(Icons.open_in_new),
+              label: Text(context.l10n.tocGoToAyah),
+              icon: const Icon(AppIcons.chevronEnd),
               onPressed: () {
                 int ayahIdx = toAbsoluteAyahOffset(
                   currentSelectedSurah.value,
@@ -192,7 +194,10 @@ class AyahScrollWheel extends StatelessWidget {
               return ListTile(
                 selected: isSelected,
                 selectedTileColor: Theme.of(context).hoverColor,
-                title: Text("${index + 1}", textAlign: TextAlign.center),
+                title: Text(
+                  context.num(index + 1),
+                  textAlign: TextAlign.center,
+                ),
               );
             },
           ),

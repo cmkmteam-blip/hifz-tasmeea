@@ -1,37 +1,66 @@
 import 'package:flutter/material.dart';
-import 'package:quran_memorization_helper/pages/main_page.dart';
-import 'package:quran_memorization_helper/utils/routing.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:quran_memorization_helper/app/app_state.dart';
+import 'package:quran_memorization_helper/app/home_shell.dart';
+import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
+import 'package:quran_memorization_helper/screens/onboarding/onboarding_flow.dart';
 import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
+import 'package:quran_memorization_helper/utils/routing.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Settings.instance.readSettings();
-  runApp(const MyApp());
+  runApp(MyApp());
 }
 
-bool get _deviceIsArabic =>
-    WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ar';
+class MyApp extends StatefulWidget {
+  MyApp({super.key, AppState? state}) : state = state ?? AppState();
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  /// Shared app state; tests may pass their own.
+  final AppState state;
 
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Settings.instance,
       builder: (context, _) {
-        return MaterialApp(
-          title: 'AI Hifz & Tasmeea',
-          debugShowCheckedModeBanner: false,
-          // Design system (lib/ui/theme). Arabic line heights follow the
-          // device language until M2 makes Arabic the app default.
-          theme: AppTheme.build(AppPalette.paper, arabic: _deviceIsArabic),
-          darkTheme: AppTheme.build(AppPalette.night, arabic: _deviceIsArabic),
-          themeMode: Settings.instance.themeMode,
-          home: MainPage(),
-          onGenerateRoute: handleRoute,
+        final s = Settings.instance;
+        final arabic = s.language == 'ar';
+        AppHaptics.enabled = s.haptics;
+        return AppScope(
+          state: widget.state,
+          child: MaterialApp(
+            title: 'AI Hifz & Tasmeea',
+            onGenerateTitle: (context) => L10n.of(context).appName,
+            debugShowCheckedModeBanner: false,
+            // Arabic first (PLAN 4.1); the layout follows the language.
+            locale: Locale(s.language),
+            supportedLocales: L10n.supportedLocales,
+            localizationsDelegates: const [
+              L10n.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: AppTheme.build(AppPalette.paper, arabic: arabic),
+            darkTheme: AppTheme.build(AppPalette.night, arabic: arabic),
+            themeMode: s.themeMode,
+            builder:
+                (context, child) =>
+                    ReduceMotion(enabled: s.reduceMotion, child: child!),
+            home:
+                s.onboardingDone
+                    ? const HomeShell()
+                    : OnboardingFlow(onFinished: () {}),
+            onGenerateRoute: handleRoute,
+          ),
         );
       },
     );

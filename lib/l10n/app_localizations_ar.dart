@@ -1,0 +1,853 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class L10nAr extends L10n {
+  L10nAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'الحفظ والتسميع الذكي';
+
+  @override
+  String get ok => 'حسنًا';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get start => 'ابدأ';
+
+  @override
+  String get skip => 'تخطٍّ';
+
+  @override
+  String get change => 'تغيير';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get copied => 'نُسخ';
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get loading => 'جارٍ التحميل';
+
+  @override
+  String get errorGeneric => 'تعذّر إكمال ذلك. حاول مرة أخرى.';
+
+  @override
+  String errorWithDetail(String detail) {
+    return 'تعذّر إكمال ذلك: $detail';
+  }
+
+  @override
+  String get errorTitle => 'حدث خطأ';
+
+  @override
+  String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get navToday => 'اليوم';
+
+  @override
+  String get navMushaf => 'المصحف';
+
+  @override
+  String get navProgress => 'التقدّم';
+
+  @override
+  String get navMore => 'المزيد';
+
+  @override
+  String get hijriMonth1 => 'محرّم';
+
+  @override
+  String get hijriMonth2 => 'صفر';
+
+  @override
+  String get hijriMonth3 => 'ربيع الأول';
+
+  @override
+  String get hijriMonth4 => 'ربيع الآخر';
+
+  @override
+  String get hijriMonth5 => 'جمادى الأولى';
+
+  @override
+  String get hijriMonth6 => 'جمادى الآخرة';
+
+  @override
+  String get hijriMonth7 => 'رجب';
+
+  @override
+  String get hijriMonth8 => 'شعبان';
+
+  @override
+  String get hijriMonth9 => 'رمضان';
+
+  @override
+  String get hijriMonth10 => 'شوّال';
+
+  @override
+  String get hijriMonth11 => 'ذو القعدة';
+
+  @override
+  String get hijriMonth12 => 'ذو الحجة';
+
+  @override
+  String hijriDate(String day, String month, String year) {
+    return '$day $month $year هـ';
+  }
+
+  @override
+  String get greetMorning => 'صباح الخير';
+
+  @override
+  String get greetAfternoon => 'طاب يومك';
+
+  @override
+  String get greetEvening => 'مساء الخير';
+
+  @override
+  String pagesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n صفحة',
+      many: '$n صفحة',
+      few: '$n صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n دقيقة',
+      many: '$n دقيقة',
+      few: '$n دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String juzCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n جزءًا',
+      many: '$n جزءًا',
+      few: '$n أجزاء',
+      two: 'جزآن',
+      one: 'جزء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surahCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n سورة',
+      many: '$n سورة',
+      few: '$n سور',
+      two: 'سورتان',
+      one: 'سورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n سطرًا',
+      many: '$n سطرًا',
+      few: '$n أسطر',
+      two: 'سطران',
+      one: 'سطر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n يومًا',
+      many: '$n يومًا',
+      few: '$n أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mistakesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n خطأً',
+      many: '$n خطأً',
+      few: '$n أخطاء',
+      two: 'خطآن',
+      one: 'خطأ واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onbWelcomeTitle => 'الحفظ والتسميع';
+
+  @override
+  String get onbWelcomeBody =>
+      'خطة مراجعة يومية هادئة تحفظ ما حفظت، وتسمع تلاوتك على هاتفك دون إنترنت.';
+
+  @override
+  String get onbMemorizedTitle => 'ماذا تحفظ من القرآن؟';
+
+  @override
+  String get onbMemorizedBody =>
+      'اختر ما تحفظه، ويمكنك تعديله لاحقًا من الإعدادات.';
+
+  @override
+  String get onbByJuz => 'بالجزء';
+
+  @override
+  String get onbBySurah => 'بالسورة';
+
+  @override
+  String get onbAll => 'القرآن كاملًا';
+
+  @override
+  String get onbClear => 'إلغاء التحديد';
+
+  @override
+  String onbSelected(String amount) {
+    return 'المحدَّد: $amount';
+  }
+
+  @override
+  String get onbTimeTitle => 'كم دقيقة للمراجعة يوميًا؟';
+
+  @override
+  String get onbTimeBody => 'نوزّع المراجعة على هذا الوقت، ولا نطلب أكثر منه.';
+
+  @override
+  String onbMinutesShort(String n) {
+    return '$n د';
+  }
+
+  @override
+  String get onbNewTitle => 'هل تحفظ جديدًا هذه الأيام؟';
+
+  @override
+  String get onbNewBody =>
+      'أخبرنا أين وصلت وكم تحفظ في اليوم، فنضيف له مراجعة قريبة.';
+
+  @override
+  String get onbNewNo => 'لا، أراجع فقط';
+
+  @override
+  String get onbNewYes => 'نعم، أحفظ جديدًا';
+
+  @override
+  String get onbNewWhere => 'أين وصلت؟';
+
+  @override
+  String get onbNewPerDay => 'كم تحفظ في اليوم؟';
+
+  @override
+  String get onbReadyTitle => 'مراجعة اليوم جاهزة';
+
+  @override
+  String get onbReadyBody => 'هذه خطتك، ويمكنك تعديلها في أي وقت.';
+
+  @override
+  String get onbSummaryMemorized => 'المحفوظ';
+
+  @override
+  String get onbSummaryTime => 'وقت المراجعة';
+
+  @override
+  String get onbSummaryNew => 'الحفظ الجديد';
+
+  @override
+  String get onbSummaryNone => 'لا يوجد';
+
+  @override
+  String onbPerDay(String amount) {
+    return '$amount يوميًا';
+  }
+
+  @override
+  String get onbGoToday => 'افتح مراجعة اليوم';
+
+  @override
+  String get onbNothingSelected =>
+      'اختر جزءًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.';
+
+  @override
+  String todaySession(String pages) {
+    return '$pages للمراجعة';
+  }
+
+  @override
+  String todayAbout(String minutes) {
+    return 'نحو $minutes';
+  }
+
+  @override
+  String get todayStart => 'ابدأ مراجعة اليوم';
+
+  @override
+  String get todayContinue => 'تابع المراجعة';
+
+  @override
+  String get todayDoneTitle => 'أتممت مراجعة اليوم';
+
+  @override
+  String get todayDoneBlessing => 'بارك الله في حفظك.';
+
+  @override
+  String get todayExtra => 'مراجعة إضافية';
+
+  @override
+  String get todayEmptyTitle => 'ابدأ بتحديد ما تحفظه';
+
+  @override
+  String get todayEmptyBody => 'نبني لك مراجعة يومية من محفوظك.';
+
+  @override
+  String get todayEmptyAction => 'اختر المحفوظ';
+
+  @override
+  String get todayNewTitle => 'الحفظ الجديد';
+
+  @override
+  String todayNewDetail(String lines, String page) {
+    return '$lines من صفحة $page';
+  }
+
+  @override
+  String get todayOpenNew => 'افتح';
+
+  @override
+  String get statStreak => 'أيام متتالية';
+
+  @override
+  String get statMemorized => 'صفحات محفوظة';
+
+  @override
+  String todayBacklog(String days) {
+    return 'المراجعة المتأخرة كثيرة، فوزّعناها على $days بهدوء.';
+  }
+
+  @override
+  String sessionPageOf(String x, String n) {
+    return 'صفحة $x من $n';
+  }
+
+  @override
+  String get sessionNextPage => 'الصفحة التالية';
+
+  @override
+  String get sessionFinish => 'إنهاء';
+
+  @override
+  String get sessionFinishedTitle => 'أحسنت';
+
+  @override
+  String sessionFinishedBody(String pages) {
+    return 'راجعت $pages اليوم.';
+  }
+
+  @override
+  String get progressTitle => 'التقدّم';
+
+  @override
+  String get progressJuzTitle => 'الأجزاء';
+
+  @override
+  String get progressLegendNone => 'غير محفوظ';
+
+  @override
+  String get progressLegendWeak => 'يحتاج مراجعة';
+
+  @override
+  String get progressLegendStrong => 'ثابت';
+
+  @override
+  String get progressMemorized => 'المحفوظ';
+
+  @override
+  String get progressReviewedTotal => 'صفحات روجعت';
+
+  @override
+  String get progressEmpty => 'سيظهر تقدّمك هنا بعد أول مراجعة.';
+
+  @override
+  String progressJuzMemorized(String n) {
+    return 'الجزء $n، محفوظ';
+  }
+
+  @override
+  String progressJuzNotMemorized(String n) {
+    return 'الجزء $n، غير محفوظ';
+  }
+
+  @override
+  String get moreTitle => 'المزيد';
+
+  @override
+  String get moreSectionStudy => 'المراجعة';
+
+  @override
+  String get moreSectionApp => 'التطبيق';
+
+  @override
+  String get moreMutashabihat => 'المتشابهات';
+
+  @override
+  String get moreMutashabihatSub => 'الآيات المتشابهة في كل جزء';
+
+  @override
+  String get moreMarked => 'الآيات المعلّمة';
+
+  @override
+  String get moreMarkedSub => 'المواضع التي علّمتها للمراجعة';
+
+  @override
+  String get moreBookmarks => 'العلامات';
+
+  @override
+  String get moreQuiz => 'اختبار سريع';
+
+  @override
+  String get moreQuizSub => 'الآية التالية ونهاية الآية';
+
+  @override
+  String get moreSearch => 'البحث في المصحف';
+
+  @override
+  String get moreSettings => 'الإعدادات';
+
+  @override
+  String get moreAbout => 'عن التطبيق';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get setSectionAppearance => 'المظهر';
+
+  @override
+  String get setSectionMushaf => 'المصحف';
+
+  @override
+  String get setSectionReview => 'المراجعة';
+
+  @override
+  String get setSectionComfort => 'الراحة';
+
+  @override
+  String get setSectionData => 'البيانات';
+
+  @override
+  String get setSectionAbout => 'عن التطبيق';
+
+  @override
+  String get setTheme => 'السمة';
+
+  @override
+  String get themeSystem => 'حسب الجهاز';
+
+  @override
+  String get themeLight => 'فاتحة';
+
+  @override
+  String get themeDark => 'داكنة';
+
+  @override
+  String get setReadingTheme => 'لون صفحة المصحف';
+
+  @override
+  String get readingAuto => 'مثل التطبيق';
+
+  @override
+  String get readingPaper => 'ورقي';
+
+  @override
+  String get readingSepia => 'دافئ';
+
+  @override
+  String get readingNight => 'ليلي';
+
+  @override
+  String get setMushafLayout => 'نوع المصحف';
+
+  @override
+  String get mushafUthmani15 => 'مصحف المدينة، ١٥ سطرًا';
+
+  @override
+  String get mushafIndopak16 => 'الخط الهندي، ١٦ سطرًا';
+
+  @override
+  String get mushafIndopak15 => 'الخط الهندي، ١٥ سطرًا';
+
+  @override
+  String get mushafIndopak13 => 'الخط الهندي، ١٣ سطرًا';
+
+  @override
+  String get setReflow => 'نص متدفّق';
+
+  @override
+  String get setReflowSub => 'يتيح تكبير الخط، ولا يلتزم بتخطيط الصفحة.';
+
+  @override
+  String get setFontSize => 'حجم الخط';
+
+  @override
+  String get setFontSizeSub => 'فعّل «نص متدفّق» لتغيير الحجم.';
+
+  @override
+  String get setPageTransition => 'تقليب الصفحات';
+
+  @override
+  String get transitionSlide => 'انزلاق';
+
+  @override
+  String get transitionTurn => 'قلب الصفحة';
+
+  @override
+  String get setDailyTime => 'وقت المراجعة اليومي';
+
+  @override
+  String get setRetention => 'نسبة التذكّر المستهدفة';
+
+  @override
+  String get setRetentionHelp =>
+      'كلما ارتفعت النسبة زادت المراجعة وقلّ النسيان. ٩٠٪ توازن مناسب لمعظم الحفّاظ.';
+
+  @override
+  String get setMemorized => 'المحفوظ';
+
+  @override
+  String get setNewMemorization => 'الحفظ الجديد';
+
+  @override
+  String get setTapTranslation => 'الضغط المطوّل يعرض الترجمة';
+
+  @override
+  String get setTapTranslationSub =>
+      'عند إيقافه، يعلّم الضغط المطوّل الكلمة للمراجعة.';
+
+  @override
+  String get setColorMutashabihat => 'تلوين الآيات المتشابهة';
+
+  @override
+  String get setTranslation => 'الترجمة';
+
+  @override
+  String get setTranslationDefault => 'محمد جوناگڑھی (أردو)';
+
+  @override
+  String get setHaptics => 'الاهتزاز';
+
+  @override
+  String get setReduceMotion => 'تقليل الحركة';
+
+  @override
+  String get setLanguage => 'اللغة';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get setBackup => 'نسخة احتياطية';
+
+  @override
+  String get setBackupSub => 'احفظ نسخة من بياناتك في ملف.';
+
+  @override
+  String get setBackupDone => 'حُفظت النسخة الاحتياطية';
+
+  @override
+  String get setRestore => 'استعادة نسخة';
+
+  @override
+  String get setRestoreSub => 'استرجع بياناتك من ملف نسخة سابقة.';
+
+  @override
+  String setRestoreDone(String file) {
+    return 'استُعيدت البيانات من $file';
+  }
+
+  @override
+  String get setRestorePick => 'اختر ملف النسخة الاحتياطية';
+
+  @override
+  String get setVersion => 'الإصدار';
+
+  @override
+  String get setLicenses => 'التراخيص والشكر';
+
+  @override
+  String get setLicensesSub => 'الخطوط والبيانات والمكتبات المستخدمة';
+
+  @override
+  String get setSourceCode => 'الشيفرة المصدرية';
+
+  @override
+  String get setPrivacy => 'الخصوصية';
+
+  @override
+  String get setPrivacyBody =>
+      'لا يتصل التطبيق بالإنترنت، وتبقى بياناتك كلها على هاتفك.';
+
+  @override
+  String get trTitle => 'تغيير الترجمة';
+
+  @override
+  String get trBody =>
+      'يمكنك تحميل ملف ترجمة من موقع تنزيل بصيغة «نص» (Text) باستخدام زر «تحميل» أدناه.';
+
+  @override
+  String get trRestoreDefault => 'الترجمة الافتراضية';
+
+  @override
+  String get trRestored => 'عادت الترجمة الافتراضية';
+
+  @override
+  String get trLoad => 'تحميل…';
+
+  @override
+  String get trPick => 'اختر ملف الترجمة';
+
+  @override
+  String get trInvalid => 'ملف الترجمة غير صالح';
+
+  @override
+  String get trLoaded => 'حُمّلت الترجمة';
+
+  @override
+  String get readerIndex => 'الفهرس';
+
+  @override
+  String get readerNextPage => 'الصفحة التالية';
+
+  @override
+  String get readerPrevPage => 'الصفحة السابقة';
+
+  @override
+  String get readerBookmark => 'علامة على هذه الصفحة';
+
+  @override
+  String get readerFontSmaller => 'تصغير الخط';
+
+  @override
+  String get readerFontLarger => 'تكبير الخط';
+
+  @override
+  String get readerFontReset => 'الحجم الافتراضي';
+
+  @override
+  String readerPage(String n) {
+    return 'صفحة $n';
+  }
+
+  @override
+  String get tocJuz => 'الأجزاء';
+
+  @override
+  String get tocSurah => 'السور';
+
+  @override
+  String get tocAyah => 'الآية';
+
+  @override
+  String get tocGoToAyah => 'انتقل إلى الآية';
+
+  @override
+  String juzN(String n) {
+    return 'الجزء $n';
+  }
+
+  @override
+  String paraN(String n) {
+    return 'الجزء $n';
+  }
+
+  @override
+  String get translation => 'الترجمة';
+
+  @override
+  String get ruku => 'الركوع';
+
+  @override
+  String rukuInPara(String n) {
+    return 'رقم الركوع في الجزء: $n';
+  }
+
+  @override
+  String rukuInSurah(String n) {
+    return 'رقم الركوع في السورة: $n';
+  }
+
+  @override
+  String get bookmarksTitle => 'العلامات';
+
+  @override
+  String get bookmarksEmpty => 'لا علامات بعد';
+
+  @override
+  String get bookmarksEmptyHint =>
+      'أضف علامة من شريط المصحف لتعود إلى الصفحة لاحقًا.';
+
+  @override
+  String surahLabel(String name) {
+    return 'سورة $name';
+  }
+
+  @override
+  String markedTitle(String juz) {
+    return 'الآيات المعلّمة · $juz';
+  }
+
+  @override
+  String get markedNext => 'الجزء التالي';
+
+  @override
+  String get markedPrev => 'الجزء السابق';
+
+  @override
+  String get markedEmpty => 'لا آيات معلّمة في هذا الجزء';
+
+  @override
+  String get mutTitle => 'المتشابهات';
+
+  @override
+  String mutForJuz(String juz) {
+    return 'متشابهات $juz';
+  }
+
+  @override
+  String get quizSelectTitle => 'اختر الأجزاء للاختبار';
+
+  @override
+  String get quizMode => 'نوع الاختبار';
+
+  @override
+  String get quizModeNext => 'الآية التالية';
+
+  @override
+  String get quizModeEnd => 'نهاية الآية';
+
+  @override
+  String get quizModeMix => 'مزيج';
+
+  @override
+  String get quizStart => 'ابدأ الاختبار';
+
+  @override
+  String get quizReciteNext => 'سمّع الآية التالية';
+
+  @override
+  String get quizFinishAyah => 'أكمل الآية';
+
+  @override
+  String get quizShowAnswer => 'أظهر الإجابة';
+
+  @override
+  String get quizWereYouRight => 'هل أصبت؟';
+
+  @override
+  String quizQuestionOf(String x, String n) {
+    return 'السؤال $x من $n';
+  }
+
+  @override
+  String get quizResults => 'النتيجة';
+
+  @override
+  String quizScore(String score, String total) {
+    return 'نتيجتك $score من $total';
+  }
+
+  @override
+  String get quizWrongHelp =>
+      'هذه الآيات التي أخطأت فيها. اسحب آية لإضافتها إلى جزئها للمراجعة، أو أضفها كلها بالزر أدناه.';
+
+  @override
+  String get quizAddAll => 'أضف كل الآيات للمراجعة';
+
+  @override
+  String get searchTitle => 'البحث في المصحف';
+
+  @override
+  String get searchHint => 'اكتب كلمة أو عبارة…';
+
+  @override
+  String get searchWholeWord => 'الكلمة كاملة';
+
+  @override
+  String get searchAction => 'ابحث';
+
+  @override
+  String get searchNoResults => 'لا نتائج';
+
+  @override
+  String get a11yMore => 'خيارات أخرى';
+
+  @override
+  String get a11yIncrease => 'زيادة';
+
+  @override
+  String get a11yDecrease => 'إنقاص';
+
+  @override
+  String get a11yDeleteSelected => 'حذف المحدَّد';
+
+  @override
+  String get a11ySelectAll => 'تحديد الكل';
+
+  @override
+  String get a11yGoTo => 'انتقل إليها';
+}

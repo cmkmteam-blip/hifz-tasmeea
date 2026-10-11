@@ -1,12 +1,12 @@
+import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_memorization_helper/models/quiz.dart';
 import 'package:quran_memorization_helper/models/routing.dart';
-import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/widgets/title_app_bar.dart';
 
 class QuizParaSelectionPage extends StatelessWidget {
   final ValueNotifier<List<int>> _selectedParas = ValueNotifier([]);
-  final List<String> _quizModes = ["Next Ayah", "Ayah End", "Mix"];
   final ValueNotifier<QuizMode> _quizMode = ValueNotifier(QuizMode.nextAyah);
 
   QuizParaSelectionPage({super.key});
@@ -29,7 +29,8 @@ class QuizParaSelectionPage extends StatelessWidget {
         scrolledUnderElevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.check),
+            tooltip: context.l10n.quizStart,
+            icon: const Icon(AppIcons.check),
             onPressed: () => _onDone(context),
           ),
         ],
@@ -39,11 +40,8 @@ class QuizParaSelectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isIndoPk = isIndoPak(Settings.instance.mushaf);
     return Scaffold(
-      appBar: TitleOnlyAppBar(
-        isIndoPk ? "Select Paras For Quiz" : "Select Juz For Quiz",
-      ),
+      appBar: TitleOnlyAppBar(context.l10n.quizSelectTitle),
       bottomNavigationBar: bottomBar(context),
       body: Column(
         children: [
@@ -54,19 +52,12 @@ class QuizParaSelectionPage extends StatelessWidget {
               builder: (context, List<int> selection, _) {
                 return ListView.separated(
                   separatorBuilder:
-                      (BuildContext context, int index) => const Divider(
-                        indent: 8,
-                        endIndent: 8,
-                        color: Colors.grey,
-                        height: 2,
-                      ),
+                      (BuildContext context, int index) =>
+                          const Divider(indent: 8, endIndent: 8, height: 2),
                   itemCount: 30,
                   itemBuilder: (context, index) {
                     return CheckboxListTile(
-                      title:
-                          isIndoPk
-                              ? Text("Para ${index + 1}")
-                              : Text("Juz ${index + 1}"),
+                      title: Text(context.juzName(index + 1)),
                       value: selection.contains(index),
                       onChanged: (bool? v) {
                         if (v == null) return;
@@ -85,7 +76,7 @@ class QuizParaSelectionPage extends StatelessWidget {
           ),
           const Divider(thickness: 2),
           ListTile(
-            title: const Text("Quiz Mode"),
+            title: Text(context.l10n.quizMode),
             trailing: ValueListenableBuilder(
               valueListenable: _quizMode,
               builder: (context, mode, _) {
@@ -94,7 +85,11 @@ class QuizParaSelectionPage extends StatelessWidget {
                     for (final s in QuizMode.values)
                       DropdownMenuItem(
                         value: s,
-                        child: Text(_quizModes[s.index]),
+                        child: Text(switch (s) {
+                          QuizMode.nextAyah => context.l10n.quizModeNext,
+                          QuizMode.endAyah => context.l10n.quizModeEnd,
+                          _ => context.l10n.quizModeMix,
+                        }),
                       ),
                   ],
                   value: mode,

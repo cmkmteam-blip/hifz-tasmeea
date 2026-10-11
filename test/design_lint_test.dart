@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// Checked folders grow as screens are rebuilt on the design system;
 /// upstream screens are added here when they are redesigned (M2+).
-const checkedDirs = ['lib/ui'];
+const checkedDirs = ['lib/ui', 'lib/app', 'lib/screens', 'lib/review'];
 const allowedDir = 'lib/ui/theme/';
 
 final _forbidden = <RegExp, String>{

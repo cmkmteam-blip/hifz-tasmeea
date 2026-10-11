@@ -1,3 +1,4 @@
+import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
 
 class SearchDialogResult {
@@ -28,20 +29,20 @@ class _SearchDialogState extends State<SearchDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Search'),
+      title: Text(context.l10n.searchTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             autofocus: true,
-            decoration: const InputDecoration(hintText: 'Enter search term...'),
+            decoration: InputDecoration(hintText: context.l10n.searchHint),
             onChanged: (value) => _searchInput = value,
             onSubmitted: _submit,
           ),
           const SizedBox(height: 8),
           ListTileTheme(
             child: CheckboxListTile(
-              title: const Text('Match whole word'),
+              title: Text(context.l10n.searchWholeWord),
               value: _matchWholeWord,
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
@@ -57,11 +58,11 @@ class _SearchDialogState extends State<SearchDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: () => _submit(_searchInput),
-          child: const Text('Search'),
+          child: Text(context.l10n.searchAction),
         ),
       ],
     );

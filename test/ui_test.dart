@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
 import 'package:quran_memorization_helper/main.dart';
+import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -24,18 +25,31 @@ void main() {
     FakePath.deleteFiles();
   });
 
+  defaultMushafTests();
+
   testWidgets('Ui_Unit_Test', (tester) async {
     await tester.runAsync(() async {
       await tester.binding.setSurfaceSize(Size(600, 800));
 
-      await tester.pumpWidget(const MyApp());
+      // An existing (upstream-style) user: IndoPak 16 lines, English UI,
+      // onboarding done. The app opens on Today; go to the Mushaf tab.
+      Settings.instance.initFromJson({
+        'mushaf': Mushaf.Indopak16Line.index,
+        'onboardingDone': true,
+        'language': 'en',
+      });
+      await tester.pumpWidget(MyApp());
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(HomeShell), findsOneWidget);
+      await tester.tap(find.text('Mushaf'));
+      await tester.pump(const Duration(milliseconds: 300));
 
       final mainPageFinder = find.byType(MainPage);
       expect(mainPageFinder, findsOneWidget);
 
-      expect(find.byType(AppBar), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      // Page buttons in the floating pill (labels for TalkBack).
+      expect(find.byTooltip('Next page'), findsOneWidget);
+      expect(find.byTooltip('Previous page'), findsOneWidget);
 
       final state = tester.state<MainPageState>(mainPageFinder);
       print("Start await");
@@ -98,11 +112,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(pageView.controller!.page!.floor(), equals(2));
 
-      // tap once, should have a mistake
+      // Turning pages hides the chrome; a tap on the page shows it again.
+      expect(state.chromeVisible, isFalse);
+      await tester.tapAt(const Offset(300, 400));
+      await tester.pumpAndSettle();
+      expect(state.chromeVisible, isTrue);
+      expect(state.model.ayahs, isEmpty, reason: 'a tap must not mark');
+
+      // Long press marks a word as a mistake (M2 interaction). Inside
+      // runAsync the recognizer's 500 ms deadline is a real timer, so hold
+      // the press in real time.
+      Future<void> longPressAt(Offset at) async {
+        final g = await tester.startGesture(at);
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+        await g.up();
+        await tester.pump();
+      }
+
       Offset offset = Offset(200, 200);
       for (int i = 200; i < 500; i++) {
         offset = Offset(i.toDouble(), i.toDouble());
-        await tester.tapAt(offset);
+        await longPressAt(offset);
         if (state.model.ayahs.isNotEmpty) {
           print("Match at $i");
           break;
@@ -110,14 +140,9 @@ void main() {
       }
       expect(state.model.ayahs, isNotEmpty);
 
-      // tap once more, mistake is removed
-      await tester.tapAt(offset);
+      // Long press again removes the mark.
+      await longPressAt(offset);
       expect(state.model.ayahs, isEmpty);
-
-      expect(find.byType(PopupMenuButton<String>), findsOneWidget);
-      await tester.tap(find.byType(PopupMenuButton<String>));
-      await tester.pumpAndSettle();
-      expect(find.byType(PopupMenuItem<String>), findsAtLeast(7));
 
       pageView.controller!.jumpToPage(0);
       await tester.pumpAndSettle();
@@ -135,6 +160,21 @@ void main() {
 
       print("Ui_Unit_Test Ok");
     });
+  });
+}
+
+/// Fresh installs default to the Madinah 15-line mushaf (PLAN 0); a saved
+/// upstream settings file keeps its own mushaf.
+void defaultMushafTests() {
+  test('fresh install uses the Madinah 15-line mushaf', () {
+    Settings.instance.initFromJson({});
+    expect(Settings.instance.mushaf, Mushaf.Uthmani15Line);
+    expect(Settings.instance.onboardingDone, isFalse);
+    expect(Settings.instance.language, 'ar');
+  });
+  test('upstream settings keep their mushaf', () {
+    Settings.instance.initFromJson({'currentReadingPage': 3});
+    expect(Settings.instance.mushaf, Mushaf.Indopak16Line);
   });
 }
 

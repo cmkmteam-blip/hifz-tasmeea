@@ -1,6 +1,6 @@
 # Arabic copy — AI Hifz & Tasmeea
 
-Source of truth for the app's Arabic text (PLAN 3.8). Copy is written and reviewed here as a whole, then moved into `lib/l10n/app_ar.arb` (M2). English (`app_en.arb`) follows the same meaning, not a word-for-word translation.
+Voice, glossary and first drafts of the app's Arabic text (PLAN 3.8). Since M2 the complete, reviewed copy lives in `lib/l10n/app_ar.arb`; new copy is drafted here first when it is more than a label. English (`app_en.arb`) follows the same meaning, not a word-for-word translation.
 
 ## 1. Voice
 
@@ -130,3 +130,4 @@ Source of truth for the app's Arabic text (PLAN 3.8). Copy is written and review
 ## 9. Review notes
 
 - 2026-10-11 (M1): voice, glossary and first strings drafted. Read as a whole: consistent use of «المراجعة» (never «التكرار» or «المذاكرة»), «التسميع» only for the recitation checker, plurals checked against Arabic number agreement.
+- 2026-10-11 (M2): all screens moved to ARB (236 keys). Re-read as a whole: «المراجعة» for review, «التسميع» only for the recitation check, «الآيات المعلّمة» for marked ayahs, «المتشابهات» for similar verses, «العلامات» for bookmarks. The long-press setting reworded to «الضغط المطوّل يعرض الترجمة» after tap became show/hide controls.
