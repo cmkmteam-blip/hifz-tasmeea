@@ -1373,10 +1373,10 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get reportPages => 'Pages reviewed';
+  String get reportPages => 'pages reviewed';
 
   @override
-  String get reportMistakes => 'Mistakes';
+  String get reportMistakes => 'mistakes';
 
   @override
   String get reportTrend => 'Mistakes over eight weeks';

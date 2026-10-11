@@ -388,6 +388,16 @@ Started without the model (`lib/tasmee/`):
 - **The bundled `assets/quran_simple.txt` (Tanzil simple) matches the Uthmani 15-line text word for word in all 6236 ayahs**, so the Uthmani → plain word mapping is the word index; no separate JSON is needed.
 - Open: plain and Uthmani spellings still differ in 9004 words after normalization (e.g. «الصلوة» / «الصلاة», «يأيها»). The reference side will use the plain text (closer to the recognizer's imlaei output); the measured difference count is printed by `test/tasmee/align_test.dart`. Next: compare against real model output once the demo clips are available.
 
+## M12: Release readiness (documents and store; done ahead of M9/M11)
+
+Done in the cloud session while the model access is pending:
+- `README.md` (English + Arabic: features, privacy, build, credits, the no-profit clause for the recitation model), `PRIVACY.md` (English + Arabic) and `docs/privacy/index.html` (same text, paper/night colors, for GitHub Pages), `CHANGELOG.md`, `RELEASE_CHECKLIST.md` (replaces upstream's `release-check-list`).
+- Store texts in `fastlane/metadata/android/en-US` and new `ar` (title, short and full descriptions; the recitation check is not mentioned until M9 ships), `store/listing.md` (category, Data safety answers: no data collected or shared, content rating notes, target audience).
+- **8 store screenshots** ar/en, 1080×1920, rendered by `tool/store_shots/store_shots_test.dart` (`flutter test tool/store_shots --update-goldens`): Today, reciting in Hide mode, the rating capped by mistakes, the mushaf, spot the difference, Progress, the halaqa, the weekly report. Each is a real app screen (6.1" phone) in a hairline frame on paper with a faint rosette, the caption in Amiri / Plex and a gold strip. Rendered on Linux; re-render on Windows before upload if fonts look different.
+- About → Source code now shows this fork's repository (`https://github.com/cmkmteam-blip/hifz-tasmeea`).
+
+Left for later: the release build and manifest check (needs the Android SDK, Windows), the asset pack (M9), the Play Console steps (human).
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.
@@ -395,3 +405,5 @@ Started without the model (`lib/tasmee/`):
 - PLAN.md edits (M5 modes 7–8, Arabic rating choices, optional M9b "Listen and repeat", manual step 9) never reached the repository from the owner's PC; they were re-applied in the cloud session after M8 (M9b text written from the owner's description). M5 modes 7–8 and the rating choices were then built (M5b).
 - Windows: run `flutter test` once (creates the new M8 goldens; commit them) and `flutter build apk --debug`; check the release manifest for permissions after adding `share_plus`.
 - Windows: after pulling M5b, run `flutter test --update-goldens` once (the rating labels changed every rating sheet), look at `design/screens/`, commit.
+- GitHub: the repository is private. To publish the source (the app is open source) and host the privacy policy on GitHub Pages for free, make it public (Settings → General → Change visibility), then Settings → Pages → Branch `hifz-tasmeea`, folder `/docs`. The privacy URL is then `https://cmkmteam-blip.github.io/hifz-tasmeea/privacy/`.
+

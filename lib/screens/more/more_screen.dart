@@ -25,8 +25,7 @@ import '../settings/settings_screen.dart';
 const String appVersion = '0.1.0';
 
 /// The only outbound reference in the app, shown as copyable text (M0).
-const String sourceCodeUrl =
-    'https://github.com/waqar144/quran_memorization_helper';
+const String sourceCodeUrl = 'https://github.com/cmkmteam-blip/hifz-tasmeea';
 
 /// More (PLAN 4.2): study tools and app entries.
 class MoreScreen extends StatelessWidget {
