@@ -1,12 +1,27 @@
-This is an app for people that are memorizing or have already memorized the holy quran aka huffaz. There are two page formats that this app supports, 16 line and 15 line.
+Memorize the Quran and keep it. A calm, free app for every hafiz and every student of hifz, Hafs 'an 'Asim with the Madinah 15-line mushaf.
 
-You can use this app to:
-- 16 Line Mushaf (IndoPak font)
-- 15 Line Mushaf (Uthmani font)
-- 15 Line Mushaf (IndoPak font)
-- 13 Line Mushaf (IndoPak font)
-- Read quran
-- Mark ayahs that you want to revise more often or that have mistakes
-- Take quiz
-- See list of mutashabihat (similar ayats) for each para/juz while reading
-- Bookmark a page
+TODAY'S REVIEW
+Every morning the app prepares your review: the pages you are about to forget come first, within the minutes you choose (10 to 60). It uses FSRS, a modern spaced-repetition method, so strong pages come back less often and weak ones sooner. A large backlog is spread kindly over several days.
+
+RECITE FROM MEMORY
+Review a page the way you recite it: hide it line by line or ayah by ayah, show only the first letter or the first word, reveal word by word, recite the next ayah, fill the gaps or complete the ayah ending. Or test yourself with random ayahs from a surah you know.
+
+MISTAKES THAT COUNT
+Long-press a word to mark it: forgot, similar verse, hesitation, pronunciation or added word. Your mistakes shape the schedule, and ayahs you keep missing get short drills of their own until they are firm.
+
+SIMILAR VERSES (MUTASHABIHAT)
+Three gentle drills for the verses that look alike: where does it occur, spot the difference, and complete it for the right place.
+
+HALAQA (TEACHER MODE)
+Follow your students on one phone: each has their own pages, schedule and mistakes. Listen to a student recite and tap the words they forget. Send a student's file by WhatsApp, Telegram or Bluetooth, and share a beautiful weekly report card. Two people can also recite to each other.
+
+PROGRESS
+See every juz by how firmly you hold it, pages reviewed each day, your mistakes over the weeks and the ayahs that need care. A quiet reminder comes only on days with something to review.
+
+PRIVATE BY DESIGN
+No account. No ads. No analytics. The app does not even have permission to use the internet: everything stays on your phone, and a file leaves it only when you share it yourself.
+
+FREE FOREVER
+No purchases, no subscriptions, no ads, ever. Open source.
+
+Arabic first (right to left), with English. Paper, sepia and night themes.
