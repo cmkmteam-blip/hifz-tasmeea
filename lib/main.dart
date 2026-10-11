@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
       listenable: Settings.instance,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Quran Revision Companion',
+          title: 'AI Hifz & Tasmeea',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
           darkTheme: ThemeData(

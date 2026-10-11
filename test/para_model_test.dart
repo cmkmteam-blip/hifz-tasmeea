@@ -121,9 +121,13 @@ void main() {
 class FakePath extends Fake
     with MockPlatformInterfaceMixin
     implements PathProviderPlatform {
+  // A private folder per test file, so files that run in parallel do not
+  // overwrite each other's ayatsdb*.json.
+  static final Directory dir = Directory.systemTemp.createTempSync('qmh_test_');
+
   @override
   Future<String> getApplicationDocumentsPath() async {
-    return Directory.current.path;
+    return dir.path;
   }
 }
 

@@ -1,3 +1,5 @@
+// Upstream Quran text data, kept byte-for-byte; it contains a U+202E.
+// ignore_for_file: text_direction_code_point_in_literal
 const List<String> ayahs16Line = [
   "بِسْمِ‌اللّٰهِ‌الرَّحْمٰنِ‌الرَّحِيْمِ‌۝‌",
   "اَلْحَمْدُ‌لِلّٰهِ‌رَبِّ‌الْعٰلَمِيْنَ‌۝١ۙ‌",

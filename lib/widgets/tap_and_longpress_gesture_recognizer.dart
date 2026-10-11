@@ -18,9 +18,12 @@ class TapAndLongPressGestureRecognizer extends TapGestureRecognizer {
   GestureLongPressCallback onLongPress;
 
   @override
+  // ignore: overridden_fields
   GestureTapCallback? onTap;
 
+  // Longer than the inherited kPressTimeout so a long press can win.
   @override
+  // ignore: overridden_fields
   Duration? deadline = const Duration(milliseconds: 500);
 
   PointerDownEvent? _down;

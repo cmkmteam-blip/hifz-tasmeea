@@ -26,7 +26,6 @@ import 'package:quran_memorization_helper/widgets/mutashabiha_ayat_list_item.dar
 import 'package:quran_memorization_helper/widgets/tap_and_longpress_gesture_recognizer.dart';
 import 'package:quran_memorization_helper/pages/page_constants.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
 import 'dart:math';
 
@@ -89,17 +88,17 @@ TextStyle _mutStyle(bool dark) {
 }
 
 TextStyle _highlightStyle(bool dark) {
-  final TextStyle _highlihtStyleLight = TextStyle(
+  final TextStyle highlightStyleLight = TextStyle(
     inherit: true,
     backgroundColor: Colors.yellow.shade300,
   );
 
   if (dark) {
-    return _highlihtStyleLight.copyWith(
+    return highlightStyleLight.copyWith(
       backgroundColor: Colors.yellow.withAlpha(80),
     );
   }
-  return _highlihtStyleLight;
+  return highlightStyleLight;
 }
 
 double _availableHeight(BuildContext context) {
@@ -276,8 +275,6 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
           widget.translation.transUtf8.asUint8List(s, e - s),
         );
         String metadata = surahAyahText(ayah);
-        final int surahIdx = surahForAyah(ayah);
-        final int surahAyahIdx = toSurahAyahOffset(surahIdx, ayah);
 
         // if mutashabiha is null, we always show translation
         bool dontShowMutashabih =
@@ -291,16 +288,10 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
           hasNoMutashabihat: dontShowMutashabih,
         );
 
-        final openOnQuranCom = TextButton.icon(
-          onPressed: () {
-            launchUrl(
-              Uri.parse(
-                "https://quran.com/${surahIdx + 1}:${surahAyahIdx + 1}",
-              ),
-            );
-          },
-          icon: const Icon(Icons.open_in_new),
-          label: Text("$metadata on Quran.com"),
+        // The app has no network access: show the reference, not a link.
+        final ayahReference = Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(metadata),
         );
 
         const animDuration = Duration(milliseconds: 150);
@@ -322,13 +313,13 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
 
         if (widget.tappedAyahIdx == ayah && widget.mutashabihaList != null) {
           listChildren = [
-            openOnQuranCom,
+            ayahReference,
             translationWidget,
             const Divider(),
             widget.mutashabihaList!,
           ];
         } else {
-          listChildren = [openOnQuranCom, translationWidget];
+          listChildren = [ayahReference, translationWidget];
         }
 
         return Column(

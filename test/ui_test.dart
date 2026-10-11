@@ -3,6 +3,7 @@ import "dart:io";
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
 import 'package:quran_memorization_helper/main.dart';
@@ -11,9 +12,12 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() async {
     PathProviderPlatform.instance = FakePath();
     FakePath.deleteFiles();
+    fakeWakelock();
   });
 
   tearDownAll(() {
@@ -132,23 +136,48 @@ void main() {
       print("Ui_Unit_Test Ok");
     });
   });
+}
 
-  FakePath.deleteFiles();
+/// The reader keeps the screen on through wakelock_plus, which has no
+/// platform side in widget tests. Answer its Pigeon channels with "ok".
+void fakeWakelock() {
+  const prefix =
+      'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi';
+  const codec = StandardMessageCodec();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMessageHandler(
+    '$prefix.toggle',
+    (_) async => codec.encodeMessage(<Object?>[null]),
+  );
+  messenger.setMockMessageHandler(
+    '$prefix.isEnabled',
+    (_) async => codec.encodeMessage(<Object?>[false]),
+  );
 }
 
 class FakePath extends Fake
     with MockPlatformInterfaceMixin
     implements PathProviderPlatform {
+  // A private folder per test file, so files that run in parallel do not
+  // overwrite each other's ayatsdb*.json.
+  static final Directory dir = Directory.systemTemp.createTempSync('qmh_test_');
+
   @override
   Future<String> getApplicationDocumentsPath() async {
-    return Directory.current.path;
+    return dir.path;
   }
 
   static void deleteFiles() {
-    final basePath = "${Directory.current.path}${Platform.pathSeparator}";
+    final basePath = "${dir.path}${Platform.pathSeparator}";
     void deleteFile(String path) {
-      if (File(path).existsSync()) {
-        File(path).deleteSync();
+      try {
+        if (File(path).existsSync()) {
+          File(path).deleteSync();
+        }
+      } on FileSystemException {
+        // Windows cannot delete a file the app's delayed save still holds
+        // open. It lives in this test's own temp folder, so leaving it is safe.
       }
     }
 

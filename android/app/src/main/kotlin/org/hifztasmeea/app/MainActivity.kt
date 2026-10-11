@@ -1,4 +1,4 @@
-package com.wqar.quran_mem_helper
+package org.hifztasmeea.app
 
 import android.app.Activity
 import android.content.Intent

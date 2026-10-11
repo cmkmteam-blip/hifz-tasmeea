@@ -2,15 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:quran_memorization_helper/utils/utils.dart';
 
-const String appVersion = "1.8.2";
-const String appTitle = "Quran Revision Companion";
+const String appVersion = "0.1.0";
+const String appTitle = "AI Hifz & Tasmeea";
+const String sourceCodeUrl =
+    "https://github.com/waqar144/quran_memorization_helper";
 
 class _ChangeTranslationDialog extends StatefulWidget {
   @override
@@ -29,14 +30,9 @@ class _ChangeTranslationDialogState extends State<_ChangeTranslationDialog> {
         const Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: "You can download translations from "),
-              TextSpan(
-                text: "https://tanzil.net/trans/",
-                style: TextStyle(decoration: TextDecoration.underline),
-              ),
               TextSpan(
                 text:
-                    " and then load them using the 'Load' button below. Please select ",
+                    "You can load a translation file from Tanzil using the 'Load' button below. It must be in ",
               ),
               TextSpan(
                 text: "Text",
@@ -45,15 +41,7 @@ class _ChangeTranslationDialogState extends State<_ChangeTranslationDialog> {
                   decoration: TextDecoration.underline,
                 ),
               ),
-              TextSpan(text: " as the "),
-              TextSpan(
-                text: "File Format",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-              TextSpan(text: " before downloading."),
+              TextSpan(text: " format."),
             ],
           ),
         ),
@@ -64,13 +52,6 @@ class _ChangeTranslationDialogState extends State<_ChangeTranslationDialog> {
           alignment: WrapAlignment.spaceAround,
           // mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            ElevatedButton.icon(
-              icon: const Icon(Icons.open_in_new),
-              label: const Text("Goto tanzil.net"),
-              onPressed: () {
-                launchUrl(Uri.parse("https://tanzil.net/trans/"));
-              },
-            ),
             ElevatedButton.icon(
               icon: const Icon(Icons.restore),
               label: const Text("Restore Default"),
@@ -376,9 +357,10 @@ class _SettingsPageState extends State<SettingsPage> {
       trailing: SizedBox(
         width: 80,
         child: DropdownButtonFormField(
+          key: ValueKey(Settings.instance.fontSize),
           borderRadius: const BorderRadius.all(Radius.circular(5)),
           decoration: const InputDecoration(contentPadding: EdgeInsets.all(8)),
-          value: Settings.instance.fontSize,
+          initialValue: Settings.instance.fontSize,
           onChanged:
               Settings.instance.reflowMode
                   ? (int? val) {
@@ -450,51 +432,25 @@ class _SettingsPageState extends State<SettingsPage> {
       leading: const Icon(Icons.app_settings_alt),
       title: const Text("App version"),
       subtitle: const Text(appVersion),
-      onTap: () async {
-        await launchUrl(
-          Uri.parse(
-            "https://github.com/Waqar144/quran_memorization_helper/releases",
-          ),
-          mode: LaunchMode.externalApplication,
-        );
-      },
     );
   }
 
-  Widget _reportAnIssue() {
+  /// The only outbound reference in the app, shown as copyable text.
+  Widget _sourceCode() {
     return ListTile(
-      leading: const Icon(Icons.bug_report),
-      title: const Text("Report a bug/issue"),
-      subtitle: const Text(
-        "Faced an issue or have a suggestion? Tap to report",
-      ),
-      onTap: () async {
-        await launchUrl(
-          Uri.parse(
-            "https://github.com/Waqar144/quran_memorization_helper/issues",
-          ),
-          mode: LaunchMode.externalApplication,
-        );
-      },
-    );
-  }
-
-  Widget _email() {
-    return ListTile(
-      leading: const Icon(Icons.email),
-      title: const Text("Email support"),
-      subtitle: const Text("Reach out to us at waqar.17a@gmail.com"),
-      onTap: () async {
-        final email = Uri.parse("mailto:waqar.17a@gmail.com");
-        if (await canLaunchUrl(email)) {
-          await launchUrl(email, mode: LaunchMode.externalApplication);
-        } else {
-          await Clipboard.setData(ClipboardData(text: "waqar.17a@gmail.com"));
+      leading: const Icon(Icons.code),
+      title: const Text("Source code"),
+      subtitle: const SelectableText(sourceCodeUrl),
+      trailing: IconButton(
+        icon: const Icon(Icons.copy),
+        tooltip: "Copy",
+        onPressed: () async {
+          await Clipboard.setData(const ClipboardData(text: sourceCodeUrl));
           if (mounted) {
             showSnackBarMessage(context, "Copied to clipboard");
           }
-        }
-      },
+        },
+      ),
     );
   }
 
@@ -531,12 +487,10 @@ class _SettingsPageState extends State<SettingsPage> {
           _createBackupWidget(),
           _restoreBackupWidget(),
           const Divider(),
-          _reportAnIssue(),
-          _email(),
-          const Divider(),
           _translationInfo(),
           _licenses(),
           _version(),
+          _sourceCode(),
         ],
       ),
     );
