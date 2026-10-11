@@ -44,8 +44,11 @@ class TodaySession {
 /// every rating in `review_logs`. Today's plan is fixed in the morning
 /// (`_today`) so it does not grow while the user works through it.
 class ReviewStore extends ChangeNotifier {
-  ReviewStore._();
-  static final ReviewStore instance = ReviewStore._();
+  ReviewStore._(this._store);
+  static final ReviewStore instance = ReviewStore._(HifzStore.instance);
+
+  /// The review state of another profile (a student, M8).
+  ReviewStore.forStore(HifzStore store) : this._(store);
 
   static const todayKey = '${HifzStore.internalKeyPrefix}today';
   static const completedKey = '${HifzStore.internalKeyPrefix}completedDays';
@@ -61,7 +64,8 @@ class ReviewStore extends ChangeNotifier {
   String? _newDoneDate;
   bool _loaded = false;
 
-  HifzStore get _store => HifzStore.instance;
+  final HifzStore _store;
+  HifzStore get store => _store;
 
   bool get loaded => _loaded;
   List<ReviewLog> get logs => List.unmodifiable(_logs);

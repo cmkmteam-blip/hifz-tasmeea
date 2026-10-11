@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../models/settings.dart';
 import '../pages/main_page.dart';
+import '../screens/halaqa/halaqa_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/progress/progress_screen.dart';
 import '../screens/today/today_screen.dart';
@@ -44,12 +46,33 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    Settings.instance.addListener(_onSettings);
+  }
+
+  @override
+  void dispose() {
+    Settings.instance.removeListener(_onSettings);
+    super.dispose();
+  }
+
+  bool _teacher = Settings.instance.teacherMode;
+
+  void _onSettings() {
+    final teacher = Settings.instance.teacherMode;
+    if (teacher != _teacher && mounted) setState(() => _teacher = teacher);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final c = context.colors;
     final l = context.l10n;
     final mq = MediaQuery.of(context);
     final navVisible = app.tab != AppState.tabMushaf || _readerChrome;
+    // Teacher mode: the halaqa takes the Progress slot (PLAN 4.2).
+    final teacher = Settings.instance.teacherMode;
     _syncWakelock(app.tab);
 
     Widget padded(Widget child) => MediaQuery(
@@ -73,7 +96,9 @@ class _HomeShellState extends State<HomeShell> {
         )
       else
         const SizedBox.shrink(),
-      padded(const ProgressScreen()),
+      padded(
+        teacher ? const HalaqaScreen(asTab: true) : const ProgressScreen(),
+      ),
       padded(const MoreScreen()),
     ];
 
@@ -126,14 +151,24 @@ class _HomeShellState extends State<HomeShell> {
                           ),
                           label: l.navMushaf,
                         ),
-                        NavigationDestination(
-                          icon: const AppIcon(AppIcons.progress),
-                          selectedIcon: AppIcon(
-                            AppIcons.progressFill,
-                            color: c.primary,
+                        if (teacher)
+                          NavigationDestination(
+                            icon: const AppIcon(AppIcons.halaqa),
+                            selectedIcon: AppIcon(
+                              AppIcons.halaqaFill,
+                              color: c.primary,
+                            ),
+                            label: l.navHalaqa,
+                          )
+                        else
+                          NavigationDestination(
+                            icon: const AppIcon(AppIcons.progress),
+                            selectedIcon: AppIcon(
+                              AppIcons.progressFill,
+                              color: c.primary,
+                            ),
+                            label: l.navProgress,
                           ),
-                          label: l.navProgress,
-                        ),
                         NavigationDestination(
                           icon: const AppIcon(AppIcons.more),
                           selectedIcon: AppIcon(

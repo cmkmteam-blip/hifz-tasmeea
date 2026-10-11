@@ -459,4 +459,28 @@ void main() {
       action: PrimaryButton(label: v.t('ابدأ', 'Start'), onPressed: () {}),
     );
   }, size: const Size(400, 720));
+
+  goldenTest('monogram', (v) {
+    return Specimen(
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final (name, seed) in [
+              ('عبد الله', 'a1'),
+              ('مريم', 'b2'),
+              ('يوسف', 'c3'),
+              ('الحسن', 'd4'),
+              ('Sara', 'e5'),
+              ('', 'f6'),
+            ])
+              Monogram(name: name, seed: seed),
+          ],
+        ),
+        Monogram(name: v.t('مريم', 'Maryam'), seed: 'b2', size: 64),
+        Sparkline(values: const [3, 5, 2, 6, 4, 1, 2, 0]),
+      ],
+    );
+  }, size: const Size(400, 260));
 }

@@ -2004,6 +2004,462 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'انتقل إليها'**
   String get a11yGoTo;
+
+  /// No description provided for @navHalaqa.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة'**
+  String get navHalaqa;
+
+  /// No description provided for @studentsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{طالب واحد} =2{طالبان} few{{n} طلاب} many{{n} طالبًا} other{{n} طالب}}'**
+  String studentsCount(int count, String n);
+
+  /// No description provided for @moreHalaqa.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة'**
+  String get moreHalaqa;
+
+  /// No description provided for @moreHalaqaSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمعلّم يتابع طلابه، أو لطالب يرسل سجلّه إلى معلّمه'**
+  String get moreHalaqaSub;
+
+  /// No description provided for @setTeacherMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع المعلّم'**
+  String get setTeacherMode;
+
+  /// No description provided for @setTeacherModeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الحلقة في الشريط السفلي مكان التقدّم'**
+  String get setTeacherModeSub;
+
+  /// No description provided for @halaqaIntroBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابِع طلابك على هذا الهاتف: لكل طالب صفحاته ومراجعته وأخطاؤه. استمع إلى تسميعه وعلّم مواضع الخطأ، فتُجدوَل مراجعته تلقائيًا.'**
+  String get halaqaIntroBody;
+
+  /// No description provided for @halaqaTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل وضع المعلّم'**
+  String get halaqaTurnOn;
+
+  /// No description provided for @halaqaForStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كنت طالبًا'**
+  String get halaqaForStudents;
+
+  /// No description provided for @halaqaSendMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل سجلّي إلى معلّمي'**
+  String get halaqaSendMine;
+
+  /// No description provided for @halaqaSendMineSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف واحد فيه صفحاتك ومراجعاتك وأخطاؤك'**
+  String get halaqaSendMineSub;
+
+  /// No description provided for @halaqaImport.
+  ///
+  /// In ar, this message translates to:
+  /// **'استورد ملف طالب'**
+  String get halaqaImport;
+
+  /// No description provided for @halaqaAddStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف طالبًا'**
+  String get halaqaAddStudent;
+
+  /// No description provided for @halaqaEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا طلاب بعد'**
+  String get halaqaEmptyTitle;
+
+  /// No description provided for @halaqaEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف طالبًا لتتابع حفظه ومراجعته، أو استورد ملفًا أرسله إليك.'**
+  String get halaqaEmptyBody;
+
+  /// No description provided for @halaqaMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّمي'**
+  String get halaqaMe;
+
+  /// No description provided for @halaqaPeer.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع المتبادل'**
+  String get halaqaPeer;
+
+  /// No description provided for @halaqaPeerSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اثنان يسمّع كلٌّ منهما للآخر على هاتف واحد'**
+  String get halaqaPeerSub;
+
+  /// No description provided for @halaqaArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلاب المؤرشفون'**
+  String get halaqaArchived;
+
+  /// No description provided for @halaqaStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلاب'**
+  String get halaqaStudents;
+
+  /// No description provided for @halaqaTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات'**
+  String get halaqaTools;
+
+  /// No description provided for @studentDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} اليوم، نحو {minutes}'**
+  String studentDue(String pages, String minutes);
+
+  /// No description provided for @studentNothingDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مراجعة اليوم'**
+  String get studentNothingDue;
+
+  /// No description provided for @studentDoneToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتمّ مراجعة اليوم'**
+  String get studentDoneToday;
+
+  /// No description provided for @studentNoPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحدَّد محفوظاته بعد'**
+  String get studentNoPages;
+
+  /// No description provided for @studentNameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطالب'**
+  String get studentNameTitle;
+
+  /// No description provided for @studentNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get studentNameHint;
+
+  /// No description provided for @studentUnnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب بلا اسم'**
+  String get studentUnnamed;
+
+  /// No description provided for @studentListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى تسميعه'**
+  String get studentListen;
+
+  /// No description provided for @studentSetPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد صفحاته المحفوظة'**
+  String get studentSetPages;
+
+  /// No description provided for @studentMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات المحفوظة'**
+  String get studentMemorized;
+
+  /// No description provided for @studentNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة المعلّم'**
+  String get studentNote;
+
+  /// No description provided for @studentNoteSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر في التقرير الأسبوعي'**
+  String get studentNoteSub;
+
+  /// No description provided for @studentNoteEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملاحظة'**
+  String get studentNoteEmpty;
+
+  /// No description provided for @studentReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير الأسبوعي'**
+  String get studentReport;
+
+  /// No description provided for @studentShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل ملف الطالب'**
+  String get studentShare;
+
+  /// No description provided for @studentShareSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبر واتساب أو تيليجرام أو البلوتوث'**
+  String get studentShareSub;
+
+  /// No description provided for @studentRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الاسم'**
+  String get studentRename;
+
+  /// No description provided for @studentArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشِف الطالب'**
+  String get studentArchive;
+
+  /// No description provided for @studentArchiveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة {name}؟'**
+  String studentArchiveTitle(String name);
+
+  /// No description provided for @studentArchiveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يختفي من القائمة وتبقى بياناته، ويمكنك إعادته متى شئت.'**
+  String get studentArchiveBody;
+
+  /// No description provided for @studentArchiveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشِف'**
+  String get studentArchiveConfirm;
+
+  /// No description provided for @studentUnarchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعِده إلى الحلقة'**
+  String get studentUnarchive;
+
+  /// No description provided for @studentDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف نهائيًا'**
+  String get studentDelete;
+
+  /// No description provided for @studentDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name} نهائيًا؟'**
+  String studentDeleteTitle(String name);
+
+  /// No description provided for @studentDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف صفحاته ومراجعاته وأخطاؤه من هذا الهاتف، ولا يمكن التراجع.'**
+  String get studentDeleteBody;
+
+  /// No description provided for @studentDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get studentDeleteConfirm;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف طالب'**
+  String get importTitle;
+
+  /// No description provided for @importNewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الملف لـ«{name}»، وليس على هذا الهاتف بعد.'**
+  String importNewBody(String name);
+
+  /// No description provided for @importAsStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضِفه طالبًا'**
+  String get importAsStudent;
+
+  /// No description provided for @importIntoMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادمجه في سجلّي'**
+  String get importIntoMe;
+
+  /// No description provided for @importMergedStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدِّث سجلّ {name}.'**
+  String importMergedStudent(String name);
+
+  /// No description provided for @importMergedMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدِّث سجلّك.'**
+  String get importMergedMe;
+
+  /// No description provided for @importAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف {name} إلى الحلقة.'**
+  String importAdded(String name);
+
+  /// No description provided for @importFullBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا ملف نسخة احتياطية كاملة، استعِده من الإعدادات.'**
+  String get importFullBackup;
+
+  /// No description provided for @listenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع {name}'**
+  String listenTitle(String name);
+
+  /// No description provided for @listenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس الكلمة التي نسيها، والمس مطوّلًا لتختار نوع الخطأ.'**
+  String get listenHint;
+
+  /// No description provided for @peerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اثنين: يسمّع الأول صفحة والثاني يستمع ويعلّم الأخطاء، ثم يتبادلان.'**
+  String get peerBody;
+
+  /// No description provided for @peerFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأول'**
+  String get peerFirst;
+
+  /// No description provided for @peerSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثاني'**
+  String get peerSecond;
+
+  /// No description provided for @peerMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get peerMe;
+
+  /// No description provided for @peerPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات لكلٍّ منهما'**
+  String get peerPages;
+
+  /// No description provided for @peerStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التسميع'**
+  String get peerStart;
+
+  /// No description provided for @peerNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صفحات محفوظة عند {name} بعد.'**
+  String peerNothing(String name);
+
+  /// No description provided for @peerTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'يسمّع الآن: {name}'**
+  String peerTurn(String name);
+
+  /// No description provided for @peerTwoPeople.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر شخصين مختلفين.'**
+  String get peerTwoPeople;
+
+  /// No description provided for @reportWeekRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} إلى {to}'**
+  String reportWeekRange(String from, String to);
+
+  /// No description provided for @reportPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات روجعت'**
+  String get reportPages;
+
+  /// No description provided for @reportMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاء'**
+  String get reportMistakes;
+
+  /// No description provided for @reportTrend.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء في ثمانية أسابيع'**
+  String get reportTrend;
+
+  /// No description provided for @reportWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تحتاج عناية'**
+  String get reportWeak;
+
+  /// No description provided for @reportNoWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آيات متعثّرة هذا الأسبوع'**
+  String get reportNoWeak;
+
+  /// No description provided for @reportShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل التقرير'**
+  String get reportShare;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح نافذة الإرسال.'**
+  String get shareFailed;
+
+  /// No description provided for @halaqaReceive.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم ملفًّا من معلّمي'**
+  String get halaqaReceive;
+
+  /// No description provided for @halaqaReceiveSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُدمج في سجلّك ما سجّله لك المعلّم'**
+  String get halaqaReceiveSub;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -18,6 +18,12 @@ import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
 import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
+import 'package:quran_memorization_helper/halaqa/halaqa.dart';
+import 'package:quran_memorization_helper/review/review_context.dart';
+import 'package:quran_memorization_helper/screens/halaqa/halaqa_screen.dart';
+import 'package:quran_memorization_helper/screens/halaqa/peer_screen.dart';
+import 'package:quran_memorization_helper/screens/halaqa/report_screen.dart';
+import 'package:quran_memorization_helper/screens/halaqa/student_screen.dart';
 import 'package:quran_memorization_helper/mutashabihat/drills.dart';
 import 'package:quran_memorization_helper/mutashabihat/groups.dart';
 import 'package:quran_memorization_helper/mutashabihat/word_diff.dart';
@@ -537,5 +543,118 @@ void main() {
       });
     },
     settle: false,
+  );
+
+  // Halaqa (M8). Three students on the teacher's phone.
+  Future<void> halaqa() async {
+    _seedUser();
+    Settings.instance.teacherMode = true;
+    await HifzStore.instance.openInMemory();
+    final h = Halaqa.instance..reset();
+    final juz30 = MemorizedPages.forJuz([29], Mushaf.Uthmani15Line);
+    final abdullah = await h.add('عبد الله', now: _now);
+    await abdullah.setMemorized(juz30);
+    final maryam = await h.add('مريم', now: _now);
+    await maryam.setMemorized(
+      MemorizedPages.forJuz([28, 29], Mushaf.Uthmani15Line),
+    );
+    await maryam.setNote('أحسنتِ في سورة الملك، راجعي أواخر سورة القلم.');
+    await h.add('يوسف', now: _now);
+    // A week of Maryam's reviews and a few mistakes.
+    var p = 0;
+    for (var d = 6; d >= 0; d--) {
+      final day = _now.subtract(Duration(days: d, hours: 1));
+      for (var i = 0; i < 3 + d % 3; i++) {
+        await maryam.reviews.ratePage(
+          maryam.memorized[p++ % maryam.memorized.length],
+          ReviewRating.good,
+          mistakes: 0,
+          now: day,
+          durationMs: 150000,
+        );
+      }
+    }
+    for (final (d, surah, ayah) in [
+      (1, 68, 51),
+      (2, 68, 51),
+      (3, 67, 13),
+      (12, 78, 2),
+      (20, 78, 2),
+      (30, 68, 3),
+    ]) {
+      await maryam.store.addMistake(
+        absoluteAyahOf(surah, ayah),
+        1,
+        MistakeType.forgot,
+        _now.subtract(Duration(days: d)),
+      );
+    }
+    // Abdullah forgot a word of An-Naba 78:2 earlier today.
+    await abdullah.store.addMistake(
+      absoluteAyahOf(78, 2),
+      1,
+      MistakeType.forgot,
+      _now.subtract(const Duration(minutes: 5)),
+    );
+  }
+
+  Student student(String name) =>
+      Halaqa.instance.students.firstWhere((s) => s.name == name);
+
+  _shot('halaqa_intro', () => const HalaqaScreen(), seed: () => _seedUser());
+  _shot(
+    'halaqa_list',
+    () => const HomeShell(),
+    tab: AppState.tabHalaqa,
+    seed: halaqa,
+  );
+  _shot(
+    'halaqa_empty',
+    () => const HomeShell(),
+    tab: AppState.tabHalaqa,
+    seed: () async {
+      _seedUser();
+      Settings.instance.teacherMode = true;
+      await HifzStore.instance.openInMemory();
+    },
+  );
+  _shot(
+    'halaqa_student',
+    () => Builder(builder: (_) => StudentScreen(student: student('مريم'))),
+    seed: halaqa,
+  );
+  _shot(
+    'halaqa_listen',
+    () => Builder(
+      builder: (context) {
+        final s = student('عبد الله');
+        return ReviewSessionScreen(
+          items: const [PageItem(581, PageReason.due)],
+          reviewer: ReviewContext(
+            store: s.store,
+            reviews: s.reviews,
+            model: s.model,
+            name: s.name,
+            listening: true,
+          ),
+        );
+      },
+    ),
+    seed: halaqa,
+  );
+  _shot(
+    'halaqa_report',
+    () => Builder(builder: (_) => ReportScreen(student: student('مريم'))),
+    seed: halaqa,
+  );
+  _shot(
+    'halaqa_peer',
+    () => const PeerScreen(),
+    seed: halaqa,
+    after: (t) async {
+      await t.tap(find.byType(AppChip).at(0));
+      await t.tap(find.byType(AppChip).at(5));
+      await t.pump();
+    },
   );
 }

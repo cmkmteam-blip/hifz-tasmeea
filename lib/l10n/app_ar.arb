@@ -962,5 +962,232 @@
   "a11ySelectAll": "تحديد الكل",
   "@a11ySelectAll": {},
   "a11yGoTo": "انتقل إليها",
-  "@a11yGoTo": {}
+  "@a11yGoTo": {},
+  "navHalaqa": "الحلقة",
+  "@navHalaqa": {},
+  "studentsCount": "{count, plural, =1{طالب واحد} =2{طالبان} few{{n} طلاب} many{{n} طالبًا} other{{n} طالب}}",
+  "@studentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "moreHalaqa": "الحلقة",
+  "@moreHalaqa": {},
+  "moreHalaqaSub": "لمعلّم يتابع طلابه، أو لطالب يرسل سجلّه إلى معلّمه",
+  "@moreHalaqaSub": {},
+  "setTeacherMode": "وضع المعلّم",
+  "@setTeacherMode": {},
+  "setTeacherModeSub": "تظهر الحلقة في الشريط السفلي مكان التقدّم",
+  "@setTeacherModeSub": {},
+  "halaqaIntroBody": "تابِع طلابك على هذا الهاتف: لكل طالب صفحاته ومراجعته وأخطاؤه. استمع إلى تسميعه وعلّم مواضع الخطأ، فتُجدوَل مراجعته تلقائيًا.",
+  "@halaqaIntroBody": {},
+  "halaqaTurnOn": "فعّل وضع المعلّم",
+  "@halaqaTurnOn": {},
+  "halaqaForStudents": "إن كنت طالبًا",
+  "@halaqaForStudents": {},
+  "halaqaSendMine": "أرسل سجلّي إلى معلّمي",
+  "@halaqaSendMine": {},
+  "halaqaSendMineSub": "ملف واحد فيه صفحاتك ومراجعاتك وأخطاؤك",
+  "@halaqaSendMineSub": {},
+  "halaqaImport": "استورد ملف طالب",
+  "@halaqaImport": {},
+  "halaqaAddStudent": "أضف طالبًا",
+  "@halaqaAddStudent": {},
+  "halaqaEmptyTitle": "لا طلاب بعد",
+  "@halaqaEmptyTitle": {},
+  "halaqaEmptyBody": "أضف طالبًا لتتابع حفظه ومراجعته، أو استورد ملفًا أرسله إليك.",
+  "@halaqaEmptyBody": {},
+  "halaqaMe": "تقدّمي",
+  "@halaqaMe": {},
+  "halaqaPeer": "التسميع المتبادل",
+  "@halaqaPeer": {},
+  "halaqaPeerSub": "اثنان يسمّع كلٌّ منهما للآخر على هاتف واحد",
+  "@halaqaPeerSub": {},
+  "halaqaArchived": "الطلاب المؤرشفون",
+  "@halaqaArchived": {},
+  "halaqaStudents": "الطلاب",
+  "@halaqaStudents": {},
+  "halaqaTools": "أدوات",
+  "@halaqaTools": {},
+  "studentDue": "{pages} اليوم، نحو {minutes}",
+  "@studentDue": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentNothingDue": "لا مراجعة اليوم",
+  "@studentNothingDue": {},
+  "studentDoneToday": "أتمّ مراجعة اليوم",
+  "@studentDoneToday": {},
+  "studentNoPages": "لم تُحدَّد محفوظاته بعد",
+  "@studentNoPages": {},
+  "studentNameTitle": "اسم الطالب",
+  "@studentNameTitle": {},
+  "studentNameHint": "الاسم",
+  "@studentNameHint": {},
+  "studentUnnamed": "طالب بلا اسم",
+  "@studentUnnamed": {},
+  "studentListen": "استمع إلى تسميعه",
+  "@studentListen": {},
+  "studentSetPages": "حدّد صفحاته المحفوظة",
+  "@studentSetPages": {},
+  "studentMemorized": "الصفحات المحفوظة",
+  "@studentMemorized": {},
+  "studentNote": "ملاحظة المعلّم",
+  "@studentNote": {},
+  "studentNoteSub": "تظهر في التقرير الأسبوعي",
+  "@studentNoteSub": {},
+  "studentNoteEmpty": "لا ملاحظة",
+  "@studentNoteEmpty": {},
+  "studentReport": "التقرير الأسبوعي",
+  "@studentReport": {},
+  "studentShare": "أرسل ملف الطالب",
+  "@studentShare": {},
+  "studentShareSub": "عبر واتساب أو تيليجرام أو البلوتوث",
+  "@studentShareSub": {},
+  "studentRename": "غيّر الاسم",
+  "@studentRename": {},
+  "studentArchive": "أرشِف الطالب",
+  "@studentArchive": {},
+  "studentArchiveTitle": "أرشفة {name}؟",
+  "@studentArchiveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentArchiveBody": "يختفي من القائمة وتبقى بياناته، ويمكنك إعادته متى شئت.",
+  "@studentArchiveBody": {},
+  "studentArchiveConfirm": "أرشِف",
+  "@studentArchiveConfirm": {},
+  "studentUnarchive": "أعِده إلى الحلقة",
+  "@studentUnarchive": {},
+  "studentDelete": "احذف نهائيًا",
+  "@studentDelete": {},
+  "studentDeleteTitle": "حذف {name} نهائيًا؟",
+  "@studentDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentDeleteBody": "تُحذف صفحاته ومراجعاته وأخطاؤه من هذا الهاتف، ولا يمكن التراجع.",
+  "@studentDeleteBody": {},
+  "studentDeleteConfirm": "احذف",
+  "@studentDeleteConfirm": {},
+  "importTitle": "ملف طالب",
+  "@importTitle": {},
+  "importNewBody": "هذا الملف لـ«{name}»، وليس على هذا الهاتف بعد.",
+  "@importNewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importAsStudent": "أضِفه طالبًا",
+  "@importAsStudent": {},
+  "importIntoMe": "ادمجه في سجلّي",
+  "@importIntoMe": {},
+  "importMergedStudent": "حُدِّث سجلّ {name}.",
+  "@importMergedStudent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importMergedMe": "حُدِّث سجلّك.",
+  "@importMergedMe": {},
+  "importAdded": "أُضيف {name} إلى الحلقة.",
+  "@importAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importFullBackup": "هذا ملف نسخة احتياطية كاملة، استعِده من الإعدادات.",
+  "@importFullBackup": {},
+  "listenTitle": "تسميع {name}",
+  "@listenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listenHint": "المس الكلمة التي نسيها، والمس مطوّلًا لتختار نوع الخطأ.",
+  "@listenHint": {},
+  "peerBody": "اختر اثنين: يسمّع الأول صفحة والثاني يستمع ويعلّم الأخطاء، ثم يتبادلان.",
+  "@peerBody": {},
+  "peerFirst": "الأول",
+  "@peerFirst": {},
+  "peerSecond": "الثاني",
+  "@peerSecond": {},
+  "peerMe": "أنا",
+  "@peerMe": {},
+  "peerPages": "الصفحات لكلٍّ منهما",
+  "@peerPages": {},
+  "peerStart": "ابدأ التسميع",
+  "@peerStart": {},
+  "peerNothing": "لا صفحات محفوظة عند {name} بعد.",
+  "@peerNothing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peerTurn": "يسمّع الآن: {name}",
+  "@peerTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peerTwoPeople": "اختر شخصين مختلفين.",
+  "@peerTwoPeople": {},
+  "reportWeekRange": "من {from} إلى {to}",
+  "@reportWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPages": "صفحات روجعت",
+  "@reportPages": {},
+  "reportMistakes": "أخطاء",
+  "@reportMistakes": {},
+  "reportTrend": "الأخطاء في ثمانية أسابيع",
+  "@reportTrend": {},
+  "reportWeak": "آيات تحتاج عناية",
+  "@reportWeak": {},
+  "reportNoWeak": "لا آيات متعثّرة هذا الأسبوع",
+  "@reportNoWeak": {},
+  "reportShare": "أرسل التقرير",
+  "@reportShare": {},
+  "shareFailed": "تعذّر فتح نافذة الإرسال.",
+  "@shareFailed": {},
+  "halaqaReceive": "استلم ملفًّا من معلّمي",
+  "halaqaReceiveSub": "يُدمج في سجلّك ما سجّله لك المعلّم",
+  "@halaqaReceive": {},
+  "@halaqaReceiveSub": {}
 }

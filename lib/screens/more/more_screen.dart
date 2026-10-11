@@ -15,6 +15,7 @@ import '../../review/session_builder.dart';
 import '../../ui/brand/brand_mark.dart';
 import '../../ui/components/components.dart';
 import '../../widgets/search_dialog.dart';
+import '../halaqa/halaqa_screen.dart';
 import '../mutashabihat/mutashabihat_screen.dart';
 import '../review/review_session_screen.dart';
 import '../settings/settings_screen.dart';
@@ -140,6 +141,23 @@ class MoreScreen extends StatelessWidget {
         ),
         children: [
           SectionHeader(l.moreSectionStudy),
+          // In teacher mode the halaqa is a tab of its own.
+          ListenableBuilder(
+            listenable: Settings.instance,
+            builder:
+                (context, _) =>
+                    Settings.instance.teacherMode
+                        ? const SizedBox.shrink()
+                        : _MoreRow(
+                          icon: AppIcons.halaqa,
+                          title: l.moreHalaqa,
+                          subtitle: l.moreHalaqaSub,
+                          onTap:
+                              () => Navigator.of(
+                                context,
+                              ).push(HalaqaScreen.route(app)),
+                        ),
+          ),
           _MoreRow(
             icon: AppIcons.similar,
             title: l.moreMutashabihat,

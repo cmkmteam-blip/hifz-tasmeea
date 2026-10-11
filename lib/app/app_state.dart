@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../halaqa/halaqa.dart';
 import '../models/ayat.dart';
 import '../models/settings.dart';
 import '../mutashabihat/groups.dart';
@@ -77,6 +78,11 @@ class AppState extends ChangeNotifier {
       debugPrint('Similar verses not loaded: $e');
     }
     await ReviewStore.instance.load(now: clock());
+    try {
+      await Halaqa.instance.load(now: clock());
+    } catch (e) {
+      debugPrint('Halaqa not loaded: $e');
+    }
     _watchReminders();
   }
 
@@ -87,6 +93,7 @@ class AppState extends ChangeNotifier {
     final (ok, error) = await model.load();
     loadError = ok ? null : '$error';
     await ReviewStore.instance.load(now: clock());
+    await Halaqa.instance.load(now: clock());
     notifyListeners();
   }
 
@@ -95,6 +102,9 @@ class AppState extends ChangeNotifier {
   static const int tabToday = 0;
   static const int tabMushaf = 1;
   static const int tabProgress = 2;
+
+  /// In teacher mode the halaqa takes the Progress slot (PLAN 4.2).
+  static const int tabHalaqa = 2;
   static const int tabMore = 3;
 
   int _tab = tabToday;

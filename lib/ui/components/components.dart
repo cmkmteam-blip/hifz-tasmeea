@@ -9,6 +9,7 @@ export 'buttons.dart';
 export 'cards.dart';
 export 'charts.dart';
 export 'controls.dart';
+export 'monogram.dart';
 export 'mushaf.dart';
 export 'onboarding.dart';
 export 'overlays.dart';

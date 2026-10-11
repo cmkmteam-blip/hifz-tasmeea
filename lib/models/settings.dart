@@ -68,6 +68,7 @@ class Settings extends ChangeNotifier {
   String _hideUnit = 'line';
   double _gapRatio = 0.2;
   bool _showMistakes = true;
+  bool _teacherMode = false;
 
   bool get onboardingDone => _onboardingDone;
   set onboardingDone(bool v) => _set(() => _onboardingDone = v);
@@ -136,6 +137,10 @@ class Settings extends ChangeNotifier {
   /// Whether marked mistakes are highlighted in the mushaf.
   bool get showMistakes => _showMistakes;
   set showMistakes(bool v) => _set(() => _showMistakes = v);
+
+  /// Halaqa as a top-level tab (PLAN 4.2, 10.1).
+  bool get teacherMode => _teacherMode;
+  set teacherMode(bool v) => _set(() => _teacherMode = v);
 
   /// "HH:mm" or null when reminders are off (M7).
   String? get reminderTime => _reminderTime;
@@ -274,6 +279,7 @@ class Settings extends ChangeNotifier {
       'hideUnit': _hideUnit,
       'gapRatio': _gapRatio,
       'showMistakes': _showMistakes,
+      'teacherMode': _teacherMode,
     };
   }
 
@@ -320,6 +326,7 @@ class Settings extends ChangeNotifier {
       0.30,
     );
     _showMistakes = json["showMistakes"] ?? true;
+    _teacherMode = json["teacherMode"] ?? false;
     _reflowMode = json["reflowMode"] ?? false;
     _fontSize = json["fontSize"] ?? _minFontSize;
     if (_fontSize < _minFontSize) {

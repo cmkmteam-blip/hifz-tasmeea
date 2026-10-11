@@ -117,6 +117,21 @@ Voice, glossary and first drafts of the app's Arabic text (PLAN 3.8). Since M2 t
 | reciteTryAgain | حاول مرة أخرى | Try again |
 | reciteLog | سجّل المراجعة | Log review |
 
+## 7b. Halaqa (PLAN 10, M8)
+
+Full strings are in `app_ar.arb` (keys `halaqa*`, `student*`, `import*`, `listen*`, `peer*`, `report*`). The ones that set the tone:
+
+| Key | Arabic | English |
+|---|---|---|
+| halaqaIntroBody | تابِع طلابك على هذا الهاتف: لكل طالب صفحاته ومراجعته وأخطاؤه. استمع إلى تسميعه وعلّم مواضع الخطأ، فتُجدوَل مراجعته تلقائيًا. | Follow your students on this phone… |
+| halaqaEmptyBody | أضف طالبًا لتتابع حفظه ومراجعته، أو استورد ملفًا أرسله إليك. | Add a student to follow… |
+| listenHint | المس الكلمة التي نسيها، والمس مطوّلًا لتختار نوع الخطأ. | Tap a word they forgot; long-press… |
+| studentArchiveBody | يختفي من القائمة وتبقى بياناته، ويمكنك إعادته متى شئت. | They leave the list; their data is kept… |
+| peerBody | اختر اثنين: يسمّع الأول صفحة والثاني يستمع ويعلّم الأخطاء، ثم يتبادلان. | Choose two people… |
+| reportNoWeak | لا آيات متعثّرة هذا الأسبوع | No difficult ayahs this week |
+
+Notes: the student is addressed in the masculine by default; the sample note in screenshots is the teacher's own text and may be feminine. The report shows pages reviewed, mistakes and pages memorized, not the streak: a «٠ أيام متتالية» on a card sent to parents reads as blame.
+
 ## 8. Empty and error states
 
 | Key | Arabic | English |

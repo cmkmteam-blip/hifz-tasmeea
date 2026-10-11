@@ -43,6 +43,13 @@ abstract final class AppDates {
     return AppNumbers.digits(text, arabic: arabic);
   }
 
+  /// e.g. «١١ أكتوبر» / "11 October".
+  static String dayMonth(BuildContext context, DateTime date) {
+    final arabic = AppNumbers.isArabic(context);
+    final text = DateFormat('d MMMM', arabic ? 'ar' : 'en').format(date);
+    return AppNumbers.digits(text, arabic: arabic);
+  }
+
   /// Greeting by time of day.
   static String greeting(BuildContext context, DateTime now) {
     final l = context.l10n;

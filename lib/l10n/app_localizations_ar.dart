@@ -1157,4 +1157,271 @@ class L10nAr extends L10n {
 
   @override
   String get a11yGoTo => 'انتقل إليها';
+
+  @override
+  String get navHalaqa => 'الحلقة';
+
+  @override
+  String studentsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n طالب',
+      many: '$n طالبًا',
+      few: '$n طلاب',
+      two: 'طالبان',
+      one: 'طالب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreHalaqa => 'الحلقة';
+
+  @override
+  String get moreHalaqaSub =>
+      'لمعلّم يتابع طلابه، أو لطالب يرسل سجلّه إلى معلّمه';
+
+  @override
+  String get setTeacherMode => 'وضع المعلّم';
+
+  @override
+  String get setTeacherModeSub => 'تظهر الحلقة في الشريط السفلي مكان التقدّم';
+
+  @override
+  String get halaqaIntroBody =>
+      'تابِع طلابك على هذا الهاتف: لكل طالب صفحاته ومراجعته وأخطاؤه. استمع إلى تسميعه وعلّم مواضع الخطأ، فتُجدوَل مراجعته تلقائيًا.';
+
+  @override
+  String get halaqaTurnOn => 'فعّل وضع المعلّم';
+
+  @override
+  String get halaqaForStudents => 'إن كنت طالبًا';
+
+  @override
+  String get halaqaSendMine => 'أرسل سجلّي إلى معلّمي';
+
+  @override
+  String get halaqaSendMineSub => 'ملف واحد فيه صفحاتك ومراجعاتك وأخطاؤك';
+
+  @override
+  String get halaqaImport => 'استورد ملف طالب';
+
+  @override
+  String get halaqaAddStudent => 'أضف طالبًا';
+
+  @override
+  String get halaqaEmptyTitle => 'لا طلاب بعد';
+
+  @override
+  String get halaqaEmptyBody =>
+      'أضف طالبًا لتتابع حفظه ومراجعته، أو استورد ملفًا أرسله إليك.';
+
+  @override
+  String get halaqaMe => 'تقدّمي';
+
+  @override
+  String get halaqaPeer => 'التسميع المتبادل';
+
+  @override
+  String get halaqaPeerSub => 'اثنان يسمّع كلٌّ منهما للآخر على هاتف واحد';
+
+  @override
+  String get halaqaArchived => 'الطلاب المؤرشفون';
+
+  @override
+  String get halaqaStudents => 'الطلاب';
+
+  @override
+  String get halaqaTools => 'أدوات';
+
+  @override
+  String studentDue(String pages, String minutes) {
+    return '$pages اليوم، نحو $minutes';
+  }
+
+  @override
+  String get studentNothingDue => 'لا مراجعة اليوم';
+
+  @override
+  String get studentDoneToday => 'أتمّ مراجعة اليوم';
+
+  @override
+  String get studentNoPages => 'لم تُحدَّد محفوظاته بعد';
+
+  @override
+  String get studentNameTitle => 'اسم الطالب';
+
+  @override
+  String get studentNameHint => 'الاسم';
+
+  @override
+  String get studentUnnamed => 'طالب بلا اسم';
+
+  @override
+  String get studentListen => 'استمع إلى تسميعه';
+
+  @override
+  String get studentSetPages => 'حدّد صفحاته المحفوظة';
+
+  @override
+  String get studentMemorized => 'الصفحات المحفوظة';
+
+  @override
+  String get studentNote => 'ملاحظة المعلّم';
+
+  @override
+  String get studentNoteSub => 'تظهر في التقرير الأسبوعي';
+
+  @override
+  String get studentNoteEmpty => 'لا ملاحظة';
+
+  @override
+  String get studentReport => 'التقرير الأسبوعي';
+
+  @override
+  String get studentShare => 'أرسل ملف الطالب';
+
+  @override
+  String get studentShareSub => 'عبر واتساب أو تيليجرام أو البلوتوث';
+
+  @override
+  String get studentRename => 'غيّر الاسم';
+
+  @override
+  String get studentArchive => 'أرشِف الطالب';
+
+  @override
+  String studentArchiveTitle(String name) {
+    return 'أرشفة $name؟';
+  }
+
+  @override
+  String get studentArchiveBody =>
+      'يختفي من القائمة وتبقى بياناته، ويمكنك إعادته متى شئت.';
+
+  @override
+  String get studentArchiveConfirm => 'أرشِف';
+
+  @override
+  String get studentUnarchive => 'أعِده إلى الحلقة';
+
+  @override
+  String get studentDelete => 'احذف نهائيًا';
+
+  @override
+  String studentDeleteTitle(String name) {
+    return 'حذف $name نهائيًا؟';
+  }
+
+  @override
+  String get studentDeleteBody =>
+      'تُحذف صفحاته ومراجعاته وأخطاؤه من هذا الهاتف، ولا يمكن التراجع.';
+
+  @override
+  String get studentDeleteConfirm => 'احذف';
+
+  @override
+  String get importTitle => 'ملف طالب';
+
+  @override
+  String importNewBody(String name) {
+    return 'هذا الملف لـ«$name»، وليس على هذا الهاتف بعد.';
+  }
+
+  @override
+  String get importAsStudent => 'أضِفه طالبًا';
+
+  @override
+  String get importIntoMe => 'ادمجه في سجلّي';
+
+  @override
+  String importMergedStudent(String name) {
+    return 'حُدِّث سجلّ $name.';
+  }
+
+  @override
+  String get importMergedMe => 'حُدِّث سجلّك.';
+
+  @override
+  String importAdded(String name) {
+    return 'أُضيف $name إلى الحلقة.';
+  }
+
+  @override
+  String get importFullBackup =>
+      'هذا ملف نسخة احتياطية كاملة، استعِده من الإعدادات.';
+
+  @override
+  String listenTitle(String name) {
+    return 'تسميع $name';
+  }
+
+  @override
+  String get listenHint =>
+      'المس الكلمة التي نسيها، والمس مطوّلًا لتختار نوع الخطأ.';
+
+  @override
+  String get peerBody =>
+      'اختر اثنين: يسمّع الأول صفحة والثاني يستمع ويعلّم الأخطاء، ثم يتبادلان.';
+
+  @override
+  String get peerFirst => 'الأول';
+
+  @override
+  String get peerSecond => 'الثاني';
+
+  @override
+  String get peerMe => 'أنا';
+
+  @override
+  String get peerPages => 'الصفحات لكلٍّ منهما';
+
+  @override
+  String get peerStart => 'ابدأ التسميع';
+
+  @override
+  String peerNothing(String name) {
+    return 'لا صفحات محفوظة عند $name بعد.';
+  }
+
+  @override
+  String peerTurn(String name) {
+    return 'يسمّع الآن: $name';
+  }
+
+  @override
+  String get peerTwoPeople => 'اختر شخصين مختلفين.';
+
+  @override
+  String reportWeekRange(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get reportPages => 'صفحات روجعت';
+
+  @override
+  String get reportMistakes => 'أخطاء';
+
+  @override
+  String get reportTrend => 'الأخطاء في ثمانية أسابيع';
+
+  @override
+  String get reportWeak => 'آيات تحتاج عناية';
+
+  @override
+  String get reportNoWeak => 'لا آيات متعثّرة هذا الأسبوع';
+
+  @override
+  String get reportShare => 'أرسل التقرير';
+
+  @override
+  String get shareFailed => 'تعذّر فتح نافذة الإرسال.';
+
+  @override
+  String get halaqaReceive => 'استلم ملفًّا من معلّمي';
+
+  @override
+  String get halaqaReceiveSub => 'يُدمج في سجلّك ما سجّله لك المعلّم';
 }

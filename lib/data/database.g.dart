@@ -57,8 +57,36 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
   @override
-  List<GeneratedColumn> get $columns => [id, name, isTeacherProfile, createdAt];
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newProfileUid,
+  );
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
+    'archivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    isTeacherProfile,
+    createdAt,
+    uid,
+    archivedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -97,6 +125,18 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -126,6 +166,14 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
             DriftSqlType.dateTime,
             data['${effectivePrefix}created_at'],
           )!,
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
+      ),
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archived_at'],
+      ),
     );
   }
 
@@ -140,11 +188,20 @@ class Profile extends DataClass implements Insertable<Profile> {
   final String name;
   final bool isTeacherProfile;
   final DateTime createdAt;
+
+  /// Stable identity across phones (schema 3): a student exported from the
+  /// teacher's phone and imported again merges into the same profile.
+  final String? uid;
+
+  /// Archived students are hidden from the halaqa list (schema 3).
+  final DateTime? archivedAt;
   const Profile({
     required this.id,
     required this.name,
     required this.isTeacherProfile,
     required this.createdAt,
+    this.uid,
+    this.archivedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -153,6 +210,12 @@ class Profile extends DataClass implements Insertable<Profile> {
     map['name'] = Variable<String>(name);
     map['is_teacher_profile'] = Variable<bool>(isTeacherProfile);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || uid != null) {
+      map['uid'] = Variable<String>(uid);
+    }
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
     return map;
   }
 
@@ -162,6 +225,11 @@ class Profile extends DataClass implements Insertable<Profile> {
       name: Value(name),
       isTeacherProfile: Value(isTeacherProfile),
       createdAt: Value(createdAt),
+      uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
+      archivedAt:
+          archivedAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(archivedAt),
     );
   }
 
@@ -175,6 +243,8 @@ class Profile extends DataClass implements Insertable<Profile> {
       name: serializer.fromJson<String>(json['name']),
       isTeacherProfile: serializer.fromJson<bool>(json['isTeacherProfile']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      uid: serializer.fromJson<String?>(json['uid']),
+      archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
     );
   }
   @override
@@ -185,6 +255,8 @@ class Profile extends DataClass implements Insertable<Profile> {
       'name': serializer.toJson<String>(name),
       'isTeacherProfile': serializer.toJson<bool>(isTeacherProfile),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'uid': serializer.toJson<String?>(uid),
+      'archivedAt': serializer.toJson<DateTime?>(archivedAt),
     };
   }
 
@@ -193,11 +265,15 @@ class Profile extends DataClass implements Insertable<Profile> {
     String? name,
     bool? isTeacherProfile,
     DateTime? createdAt,
+    Value<String?> uid = const Value.absent(),
+    Value<DateTime?> archivedAt = const Value.absent(),
   }) => Profile(
     id: id ?? this.id,
     name: name ?? this.name,
     isTeacherProfile: isTeacherProfile ?? this.isTeacherProfile,
     createdAt: createdAt ?? this.createdAt,
+    uid: uid.present ? uid.value : this.uid,
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
   );
   Profile copyWithCompanion(ProfilesCompanion data) {
     return Profile(
@@ -208,6 +284,9 @@ class Profile extends DataClass implements Insertable<Profile> {
               ? data.isTeacherProfile.value
               : this.isTeacherProfile,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      uid: data.uid.present ? data.uid.value : this.uid,
+      archivedAt:
+          data.archivedAt.present ? data.archivedAt.value : this.archivedAt,
     );
   }
 
@@ -217,13 +296,16 @@ class Profile extends DataClass implements Insertable<Profile> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('isTeacherProfile: $isTeacherProfile, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('uid: $uid, ')
+          ..write('archivedAt: $archivedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, isTeacherProfile, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, isTeacherProfile, createdAt, uid, archivedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -231,7 +313,9 @@ class Profile extends DataClass implements Insertable<Profile> {
           other.id == this.id &&
           other.name == this.name &&
           other.isTeacherProfile == this.isTeacherProfile &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.uid == this.uid &&
+          other.archivedAt == this.archivedAt);
 }
 
 class ProfilesCompanion extends UpdateCompanion<Profile> {
@@ -239,29 +323,39 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   final Value<String> name;
   final Value<bool> isTeacherProfile;
   final Value<DateTime> createdAt;
+  final Value<String?> uid;
+  final Value<DateTime?> archivedAt;
   const ProfilesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.isTeacherProfile = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.uid = const Value.absent(),
+    this.archivedAt = const Value.absent(),
   });
   ProfilesCompanion.insert({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.isTeacherProfile = const Value.absent(),
     required DateTime createdAt,
+    this.uid = const Value.absent(),
+    this.archivedAt = const Value.absent(),
   }) : createdAt = Value(createdAt);
   static Insertable<Profile> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<bool>? isTeacherProfile,
     Expression<DateTime>? createdAt,
+    Expression<String>? uid,
+    Expression<DateTime>? archivedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (isTeacherProfile != null) 'is_teacher_profile': isTeacherProfile,
       if (createdAt != null) 'created_at': createdAt,
+      if (uid != null) 'uid': uid,
+      if (archivedAt != null) 'archived_at': archivedAt,
     });
   }
 
@@ -270,12 +364,16 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     Value<String>? name,
     Value<bool>? isTeacherProfile,
     Value<DateTime>? createdAt,
+    Value<String?>? uid,
+    Value<DateTime?>? archivedAt,
   }) {
     return ProfilesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       isTeacherProfile: isTeacherProfile ?? this.isTeacherProfile,
       createdAt: createdAt ?? this.createdAt,
+      uid: uid ?? this.uid,
+      archivedAt: archivedAt ?? this.archivedAt,
     );
   }
 
@@ -294,6 +392,12 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
+    }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
     return map;
   }
 
@@ -303,7 +407,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('isTeacherProfile: $isTeacherProfile, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('uid: $uid, ')
+          ..write('archivedAt: $archivedAt')
           ..write(')'))
         .toString();
   }
@@ -3074,6 +3180,328 @@ class SettingsTableCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $ProfileValuesTable extends ProfileValues
+    with TableInfo<$ProfileValuesTable, ProfileValue> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfileValuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<int> profileId = GeneratedColumn<int>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES profiles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [profileId, key, value, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_values';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProfileValue> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, key};
+  @override
+  ProfileValue map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileValue(
+      profileId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}profile_id'],
+          )!,
+      key:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}key'],
+          )!,
+      value:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}value'],
+          )!,
+      updatedAt:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.dateTime,
+            data['${effectivePrefix}updated_at'],
+          )!,
+    );
+  }
+
+  @override
+  $ProfileValuesTable createAlias(String alias) {
+    return $ProfileValuesTable(attachedDatabase, alias);
+  }
+}
+
+class ProfileValue extends DataClass implements Insertable<ProfileValue> {
+  final int profileId;
+  final String key;
+
+  /// JSON.
+  final String value;
+
+  /// Newest wins when two copies of a student are merged.
+  final DateTime updatedAt;
+  const ProfileValue({
+    required this.profileId,
+    required this.key,
+    required this.value,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<int>(profileId);
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ProfileValuesCompanion toCompanion(bool nullToAbsent) {
+    return ProfileValuesCompanion(
+      profileId: Value(profileId),
+      key: Value(key),
+      value: Value(value),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ProfileValue.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileValue(
+      profileId: serializer.fromJson<int>(json['profileId']),
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<int>(profileId),
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ProfileValue copyWith({
+    int? profileId,
+    String? key,
+    String? value,
+    DateTime? updatedAt,
+  }) => ProfileValue(
+    profileId: profileId ?? this.profileId,
+    key: key ?? this.key,
+    value: value ?? this.value,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ProfileValue copyWithCompanion(ProfileValuesCompanion data) {
+    return ProfileValue(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileValue(')
+          ..write('profileId: $profileId, ')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, key, value, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileValue &&
+          other.profileId == this.profileId &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProfileValuesCompanion extends UpdateCompanion<ProfileValue> {
+  final Value<int> profileId;
+  final Value<String> key;
+  final Value<String> value;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ProfileValuesCompanion({
+    this.profileId = const Value.absent(),
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfileValuesCompanion.insert({
+    required int profileId,
+    required String key,
+    required String value,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       key = Value(key),
+       value = Value(value),
+       updatedAt = Value(updatedAt);
+  static Insertable<ProfileValue> custom({
+    Expression<int>? profileId,
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfileValuesCompanion copyWith({
+    Value<int>? profileId,
+    Value<String>? key,
+    Value<String>? value,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ProfileValuesCompanion(
+      profileId: profileId ?? this.profileId,
+      key: key ?? this.key,
+      value: value ?? this.value,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<int>(profileId.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileValuesCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3086,6 +3514,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $MutashabihatProgressTable(this);
   late final $BookmarksTable bookmarks = $BookmarksTable(this);
   late final $SettingsTableTable settingsTable = $SettingsTableTable(this);
+  late final $ProfileValuesTable profileValues = $ProfileValuesTable(this);
   late final Index memorizedUnitsDue = Index(
     'memorized_units_due',
     'CREATE INDEX memorized_units_due ON memorized_units (profile_id, due_at)',
@@ -3111,6 +3540,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mutashabihatProgress,
     bookmarks,
     settingsTable,
+    profileValues,
     memorizedUnitsDue,
     reviewLogsTime,
     mistakesAyah,
@@ -3159,6 +3589,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('bookmarks', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'profiles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('profile_values', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -3168,6 +3605,8 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       Value<String> name,
       Value<bool> isTeacherProfile,
       required DateTime createdAt,
+      Value<String?> uid,
+      Value<DateTime?> archivedAt,
     });
 typedef $$ProfilesTableUpdateCompanionBuilder =
     ProfilesCompanion Function({
@@ -3175,6 +3614,8 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<bool> isTeacherProfile,
       Value<DateTime> createdAt,
+      Value<String?> uid,
+      Value<DateTime?> archivedAt,
     });
 
 final class $$ProfilesTableReferences
@@ -3296,6 +3737,24 @@ final class $$ProfilesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ProfileValuesTable, List<ProfileValue>>
+  _profileValuesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.profileValues,
+    aliasName: 'profiles__id__profile_values__profile_id',
+  );
+
+  $$ProfileValuesTableProcessedTableManager get profileValuesRefs {
+    final manager = $$ProfileValuesTableTableManager(
+      $_db,
+      $_db.profileValues,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_profileValuesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProfilesTableFilterComposer
@@ -3324,6 +3783,16 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3476,6 +3945,31 @@ class $$ProfilesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> profileValuesRefs(
+    Expression<bool> Function($$ProfileValuesTableFilterComposer f) f,
+  ) {
+    final $$ProfileValuesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.profileValues,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfileValuesTableFilterComposer(
+            $db: $db,
+            $table: $db.profileValues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableOrderingComposer
@@ -3506,6 +4000,16 @@ class $$ProfilesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProfilesTableAnnotationComposer
@@ -3530,6 +4034,14 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => column,
+  );
 
   Expression<T> memorizedUnitsRefs<T extends Object>(
     Expression<T> Function($$MemorizedUnitsTableAnnotationComposer a) f,
@@ -3681,6 +4193,31 @@ class $$ProfilesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> profileValuesRefs<T extends Object>(
+    Expression<T> Function($$ProfileValuesTableAnnotationComposer a) f,
+  ) {
+    final $$ProfileValuesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.profileValues,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfileValuesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profileValues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableTableManager
@@ -3703,6 +4240,7 @@ class $$ProfilesTableTableManager
             bool weakAyahsRefs,
             bool mutashabihatProgressRefs,
             bool bookmarksRefs,
+            bool profileValuesRefs,
           })
         > {
   $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
@@ -3722,11 +4260,15 @@ class $$ProfilesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<bool> isTeacherProfile = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> uid = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
                 name: name,
                 isTeacherProfile: isTeacherProfile,
                 createdAt: createdAt,
+                uid: uid,
+                archivedAt: archivedAt,
               ),
           createCompanionCallback:
               ({
@@ -3734,11 +4276,15 @@ class $$ProfilesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<bool> isTeacherProfile = const Value.absent(),
                 required DateTime createdAt,
+                Value<String?> uid = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
               }) => ProfilesCompanion.insert(
                 id: id,
                 name: name,
                 isTeacherProfile: isTeacherProfile,
                 createdAt: createdAt,
+                uid: uid,
+                archivedAt: archivedAt,
               ),
           withReferenceMapper:
               (p0) =>
@@ -3757,6 +4303,7 @@ class $$ProfilesTableTableManager
             weakAyahsRefs = false,
             mutashabihatProgressRefs = false,
             bookmarksRefs = false,
+            profileValuesRefs = false,
           }) {
             return PrefetchHooks(
               db: db,
@@ -3767,6 +4314,7 @@ class $$ProfilesTableTableManager
                 if (weakAyahsRefs) db.weakAyahs,
                 if (mutashabihatProgressRefs) db.mutashabihatProgress,
                 if (bookmarksRefs) db.bookmarks,
+                if (profileValuesRefs) db.profileValues,
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -3899,6 +4447,28 @@ class $$ProfilesTableTableManager
                           ),
                       typedResults: items,
                     ),
+                  if (profileValuesRefs)
+                    await $_getPrefetchedData<
+                      Profile,
+                      $ProfilesTable,
+                      ProfileValue
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProfilesTableReferences
+                          ._profileValuesRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).profileValuesRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.profileId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -3926,6 +4496,7 @@ typedef $$ProfilesTableProcessedTableManager =
         bool weakAyahsRefs,
         bool mutashabihatProgressRefs,
         bool bookmarksRefs,
+        bool profileValuesRefs,
       })
     >;
 typedef $$MemorizedUnitsTableCreateCompanionBuilder =
@@ -6152,6 +6723,314 @@ typedef $$SettingsTableTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$ProfileValuesTableCreateCompanionBuilder =
+    ProfileValuesCompanion Function({
+      required int profileId,
+      required String key,
+      required String value,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ProfileValuesTableUpdateCompanionBuilder =
+    ProfileValuesCompanion Function({
+      Value<int> profileId,
+      Value<String> key,
+      Value<String> value,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$ProfileValuesTableReferences
+    extends BaseReferences<_$AppDatabase, $ProfileValuesTable, ProfileValue> {
+  $$ProfileValuesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.profiles.createAlias('profile_values__profile_id__profiles__id');
+
+  $$ProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<int>('profile_id')!;
+
+    final manager = $$ProfilesTableTableManager(
+      $_db,
+      $_db.profiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProfileValuesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfileValuesTable> {
+  $$ProfileValuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProfilesTableFilterComposer get profileId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProfileValuesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfileValuesTable> {
+  $$ProfileValuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProfilesTableOrderingComposer get profileId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProfileValuesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfileValuesTable> {
+  $$ProfileValuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ProfilesTableAnnotationComposer get profileId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProfileValuesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfileValuesTable,
+          ProfileValue,
+          $$ProfileValuesTableFilterComposer,
+          $$ProfileValuesTableOrderingComposer,
+          $$ProfileValuesTableAnnotationComposer,
+          $$ProfileValuesTableCreateCompanionBuilder,
+          $$ProfileValuesTableUpdateCompanionBuilder,
+          (ProfileValue, $$ProfileValuesTableReferences),
+          ProfileValue,
+          PrefetchHooks Function({bool profileId})
+        > {
+  $$ProfileValuesTableTableManager(_$AppDatabase db, $ProfileValuesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$ProfileValuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () =>
+                  $$ProfileValuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer:
+              () => $$ProfileValuesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> profileId = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfileValuesCompanion(
+                profileId: profileId,
+                key: key,
+                value: value,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int profileId,
+                required String key,
+                required String value,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ProfileValuesCompanion.insert(
+                profileId: profileId,
+                key: key,
+                value: value,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable<$ProfileValuesTable, ProfileValue>(table),
+                          $$ProfileValuesTableReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                T extends TableManagerState<
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic
+                >
+              >(state) {
+                if (profileId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.profileId,
+                            referencedTable: $$ProfileValuesTableReferences
+                                ._profileIdTable(db),
+                            referencedColumn:
+                                $$ProfileValuesTableReferences
+                                    ._profileIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProfileValuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfileValuesTable,
+      ProfileValue,
+      $$ProfileValuesTableFilterComposer,
+      $$ProfileValuesTableOrderingComposer,
+      $$ProfileValuesTableAnnotationComposer,
+      $$ProfileValuesTableCreateCompanionBuilder,
+      $$ProfileValuesTableUpdateCompanionBuilder,
+      (ProfileValue, $$ProfileValuesTableReferences),
+      ProfileValue,
+      PrefetchHooks Function({bool profileId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6172,4 +7051,6 @@ class $AppDatabaseManager {
       $$BookmarksTableTableManager(_db, _db.bookmarks);
   $$SettingsTableTableTableManager get settingsTable =>
       $$SettingsTableTableTableManager(_db, _db.settingsTable);
+  $$ProfileValuesTableTableManager get profileValues =>
+      $$ProfileValuesTableTableManager(_db, _db.profileValues);
 }

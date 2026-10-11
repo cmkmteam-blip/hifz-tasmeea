@@ -9,8 +9,9 @@ import '../../models/settings.dart';
 import '../../quran_data/pages.dart';
 import '../../quran_data/quran_text.dart';
 import '../../mutashabihat/groups.dart';
+import '../../models/ayat.dart';
 import '../../review/recall.dart';
-import '../../review/review_store.dart';
+import '../../review/review_context.dart';
 import '../../review/scheduler.dart';
 import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
@@ -28,7 +29,19 @@ class ReviewSessionScreen extends StatefulWidget {
     required this.items,
     this.initialMode,
     this.practice = false,
+    this.reviewer,
+    this.turns,
+    this.peerOrder,
   });
+
+  /// Which of [turns] recites each item; alternates when null.
+  final List<int>? peerOrder;
+
+  /// Whose review this is; the owner's when null.
+  final ReviewContext? reviewer;
+
+  /// Peer mode (PLAN 10.6): item i is recited by `turns[i % turns.length]`.
+  final List<ReviewContext>? turns;
 
   /// What is still to do, in order.
   final List<SessionItem> items;
@@ -66,13 +79,32 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
 
   SessionItem get _item => widget.items[_index];
 
+  late final ReviewContext _owner = ReviewContext.owner(
+    AppScope.read(context).model,
+  );
+
+  /// Who recites the current item.
+  ReviewContext get _ctx {
+    final turns = widget.turns;
+    if (turns != null && turns.isNotEmpty) {
+      final order = widget.peerOrder;
+      return turns[order != null && _index < order.length
+          ? order[_index]
+          : _index % turns.length];
+    }
+    return widget.reviewer ?? _owner;
+  }
+
   @override
   void initState() {
     super.initState();
     final s = Settings.instance;
+    final listening =
+        widget.reviewer?.listening == true || widget.turns != null;
     _recall = RecallController(
       mode:
           widget.initialMode ??
+          (listening ? RecallMode.read : null) ??
           RecallMode.values.asNameMap()[s.recallMode] ??
           RecallMode.hide,
       unit: s.hideUnit == 'ayah' ? HideUnit.ayah : HideUnit.line,
@@ -111,13 +143,20 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     final item = _item;
     if (item is PageItem) {
       final target = mapToDualModePage(item.page);
-      if (_controller == null) {
+      if (widget.turns != null && _controller != null) {
+        // Another reciter: a fresh page view with their marks.
+        final old = _controller!;
+        _controller = PageController(initialPage: target);
+        WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      } else if (_controller == null) {
         _controller = PageController(initialPage: target);
       } else if (_controller!.hasClients) {
         _controller!.jumpToPage(target);
       }
       _recall.startPage(item.page);
     }
+    // The next reciter's marks (peer mode).
+    if (widget.turns != null) setState(() {});
   }
 
   /// Changes mode with a short cross-fade (PLAN 7).
@@ -154,14 +193,14 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     final item = _item as PageItem;
     final l = context.l10n;
     final c = context.colors;
-    final app = AppScope.read(context);
-    final store = ReviewStore.instance;
+    final ctx = _ctx;
+    final store = ctx.reviews;
     final now = AppState.clock();
     _recall.revealAll();
     // Pending marks first, so the page's mistakes are counted and saved.
-    await app.model.save();
+    await ctx.model.save();
     final (first, last) = ayahRangeOfPage(item.page, Settings.instance.mushaf);
-    final counts = await HifzStore.instance.mistakeCountsSince(
+    final counts = await ctx.store.mistakeCountsSince(
       _openedAt,
       firstAyah: first,
       lastAyah: last,
@@ -227,14 +266,14 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
         durationMs: _watch.elapsedMilliseconds,
         mode: widget.practice ? 'practice' : _recall.mode.name,
       );
-      final cleared = await HifzStore.instance.autoResolve(
+      final cleared = await ctx.store.autoResolve(
         item.page,
         firstAyah: first,
         lastAyah: last,
         now: now,
       );
       if (cleared > 0) {
-        await app.model.load();
+        await ctx.model.load();
         if (mounted) {
           AppToast.show(context, l.mistakesCleared(context.mistakes(cleared)));
         }
@@ -256,14 +295,14 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       _RatingSheet(
         prompt: l.rateAyahPrompt,
         mistakes: 0,
-        preview: ReviewStore.instance.previewAyah(item.surah, item.ayah, now),
+        preview: _ctx.reviews.previewAyah(item.surah, item.ayah, now),
         showHint: false,
       ),
     );
     if (rating == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ReviewStore.instance.rateWeakAyah(
+      await _ctx.reviews.rateWeakAyah(
         item.surah,
         item.ayah,
         rating,
@@ -283,7 +322,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
   ) async {
     setState(() => _busy = true);
     try {
-      await ReviewStore.instance.rateMutGroup(
+      await _ctx.reviews.rateMutGroup(
         item.group,
         rating,
         now: AppState.clock(),
@@ -337,11 +376,22 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
             ? MutashabihatIndex.cached?.byId(item.group)
             : null;
 
+    final ctx = _ctx;
+    final itemOf = l.sessionItemOf(context.num(_index + 1), context.num(total));
+    final who = ctx.name;
     return AppScaffold(
       padded: false,
       topBar: TopBar(
-        title: l.sessionItemOf(context.num(_index + 1), context.num(total)),
-        subtitle: '$where · ${_elapsed(context)}',
+        title:
+            who == null
+                ? itemOf
+                : widget.turns != null
+                ? l.peerTurn(who)
+                : l.listenTitle(who),
+        subtitle:
+            who == null
+                ? '$where · ${_elapsed(context)}'
+                : '$itemOf · $where · ${_elapsed(context)}',
         actions: [
           GhostButton(
             label: l.sessionFinish,
@@ -393,6 +443,22 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
               unit: _recall.unit,
               onMode: _setMode,
               onUnit: _toggleUnit,
+              withRead: ctx.listening,
+            ),
+          if (item is PageItem && ctx.listening && _index == 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                0,
+                AppSpace.gutter,
+                AppSpace.s8,
+              ),
+              child: Text(
+                l.listenHint,
+                style: context.text.caption.copyWith(
+                  color: context.colors.inkMuted,
+                ),
+              ),
             ),
           Expanded(
             child: switch (item) {
@@ -405,7 +471,12 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                   duration: AppMotion.of(context, AppMotion.micro),
                   child: RecallScope(
                     controller: _recall,
-                    child: _PageView(controller: _controller!),
+                    child: _PageView(
+                      key: ObjectKey(_controller),
+                      controller: _controller!,
+                      model: _ctx.model,
+                      listening: _ctx.listening,
+                    ),
                   ),
                 ),
               ),
@@ -444,12 +515,16 @@ class _ModeBar extends StatelessWidget {
     required this.unit,
     required this.onMode,
     required this.onUnit,
+    this.withRead = false,
   });
 
   final RecallMode mode;
   final HideUnit unit;
   final ValueChanged<RecallMode> onMode;
   final VoidCallback onUnit;
+
+  /// Offers plain reading first (the listener follows the full text).
+  final bool withRead;
 
   @override
   Widget build(BuildContext context) {
@@ -463,7 +538,10 @@ class _ModeBar extends StatelessWidget {
           vertical: AppSpace.s8,
         ),
         children: [
-          for (final m in RecallMode.recall) ...[
+          for (final m in [
+            if (withRead) RecallMode.read,
+            ...RecallMode.recall,
+          ]) ...[
             AppChip(
               label: recallModeLabel(l, m),
               selected: m == mode,
@@ -497,9 +575,16 @@ String recallModeLabel(L10n l, RecallMode m) => switch (m) {
 
 /// The mushaf page under review, in the reading palette.
 class _PageView extends StatelessWidget {
-  const _PageView({required this.controller});
+  const _PageView({
+    super.key,
+    required this.controller,
+    required this.model,
+    required this.listening,
+  });
 
   final PageController controller;
+  final ParaAyatModel model;
+  final bool listening;
 
   @override
   Widget build(BuildContext context) {
@@ -523,8 +608,9 @@ class _PageView extends StatelessWidget {
                   (context, constraints) => ReaderViewport(
                     height: constraints.maxHeight,
                     child: ReadQuranWidget(
-                      app.model,
+                      model,
                       pageController: controller,
+                      tapMarksForgot: listening,
                       verticalScrollResetFn: () {},
                       pageChangedCallback: (_) {},
                       orientation: Orientation.portrait,

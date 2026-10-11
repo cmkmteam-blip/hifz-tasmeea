@@ -37,7 +37,7 @@ class ParaAyatModel extends ChangeNotifier {
   /// once, and highlighted like any marked word.
   Future<void> markWord(int ayahIdx, int word, MistakeType type) async {
     _types[(ayahIdx, word)] = type;
-    await HifzStore.instance.addMistake(ayahIdx, word, type, DateTime.now());
+    await store.addMistake(ayahIdx, word, type, DateTime.now());
     addAyahs([
       Ayat("", [word], ayahIdx: ayahIdx),
     ]);
@@ -45,7 +45,13 @@ class ParaAyatModel extends ChangeNotifier {
 
   Timer? timer;
 
-  ParaAyatModel();
+  ParaAyatModel({HifzStore? store}) : _store = store;
+
+  final HifzStore? _store;
+
+  /// Where marks and bookmarks are kept: the device owner's profile, or a
+  /// student's (halaqa, M8).
+  HifzStore get store => _store ?? HifzStore.instance;
 
   @override
   void dispose() async {
@@ -302,7 +308,6 @@ class ParaAyatModel extends ChangeNotifier {
   /// Loads marked words and bookmarks from the database.
   Future<(bool, Object?)> load() async {
     try {
-      final store = HifzStore.instance;
       final byAyah = <int, List<int>>{};
       for (final w in await store.markedWords()) {
         (byAyah[w.ayahIdx] ??= []).add(w.word);
@@ -327,7 +332,6 @@ class ParaAyatModel extends ChangeNotifier {
   Future<void> save() async {
     timer?.cancel();
     final now = DateTime.now();
-    final store = HifzStore.instance;
     await store.syncMarkedWords([
       for (final a in _ayats)
         for (final w in a.markedWords) (ayahIdx: a.ayahIdx, word: w),
