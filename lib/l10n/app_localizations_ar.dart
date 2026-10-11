@@ -585,6 +585,76 @@ class L10nAr extends L10n {
   String get mutMarkerLabel => 'آية لها متشابه، اضغط لعرضه';
 
   @override
+  String get reminderTitle => 'مراجعة اليوم';
+
+  @override
+  String reminderBody(String pages, String minutes) {
+    return 'لديك $pages اليوم، نحو $minutes.';
+  }
+
+  @override
+  String reminderBodyShort(String minutes) {
+    return 'مراجعة قصيرة لبعض الآيات، نحو $minutes.';
+  }
+
+  @override
+  String get reminderChannel => 'تذكير المراجعة';
+
+  @override
+  String get reminderChannelDescription =>
+      'تذكير هادئ في الوقت الذي تختاره، فقط حين تكون لديك مراجعة.';
+
+  @override
+  String get setReminder => 'تذكير يومي';
+
+  @override
+  String get setReminderOff => 'متوقف';
+
+  @override
+  String get setReminderBody =>
+      'نذكّرك في هذا الوقت فقط حين تكون لديك مراجعة. لا يخرج شيء من هاتفك.';
+
+  @override
+  String get setReminderOn => 'شغّل التذكير';
+
+  @override
+  String get setReminderStop => 'أوقف التذكير';
+
+  @override
+  String get setReminderTime => 'غيّر الوقت';
+
+  @override
+  String get setReminderDenied =>
+      'لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات الهاتف.';
+
+  @override
+  String get progressDailyTitle => 'آخر ٣٠ يومًا';
+
+  @override
+  String progressDailyCaption(String pages) {
+    return 'نحو $pages في اليوم';
+  }
+
+  @override
+  String get progressMistakesTitle => 'الأخطاء أسبوعًا بأسبوع';
+
+  @override
+  String progressMistakesCaption(String mistakes) {
+    return '$mistakes في آخر ٨ أسابيع';
+  }
+
+  @override
+  String get progressTopTitle => 'أكثر الآيات خطأً';
+
+  @override
+  String get progressTopEmpty => 'لا أخطاء مسجّلة بعد.';
+
+  @override
+  String progressBarLabel(String date, String value) {
+    return '$date: $value';
+  }
+
+  @override
   String get ratePrompt => 'كيف كانت هذه الصفحة؟';
 
   @override

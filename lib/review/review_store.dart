@@ -263,6 +263,29 @@ class ReviewStore extends ChangeNotifier {
     _markDone((i) => i is MutGroupItem && i.group == groupId, now);
   }
 
+  /// What a review on [day] would hold with today's cards: (items,
+  /// pages, minutes). Used to remind only on days with something due.
+  (int, int, int) predict(
+    DateTime day, {
+    required List<int> memorized,
+    required int dailyMinutes,
+  }) {
+    final plan = SessionBuilder.build(
+      now: day,
+      pages: [for (final p in memorized) _pages[p] ?? PageState(p)],
+      weakAyahs: _weak,
+      mutGroups: mutGroups(memorized),
+      dailyMinutes: dailyMinutes,
+      minutesPerPage: minutesPerPage,
+      scheduler: scheduler,
+    );
+    return (
+      plan.items.length,
+      plan.pageCount,
+      SessionBuilder.estimateMinutes(plan.items, minutesPerPage),
+    );
+  }
+
   /// Days until the page would come back for each rating.
   Map<ReviewRating, int> preview(int page, DateTime now) => scheduler.preview(
     _pages[page]?.card ?? ReviewCard.fresh(page + 1, now),

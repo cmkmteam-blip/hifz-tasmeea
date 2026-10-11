@@ -16,6 +16,7 @@ import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
+import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/mutashabihat/drills.dart';
 import 'package:quran_memorization_helper/mutashabihat/groups.dart';
@@ -402,6 +403,93 @@ void main() {
   _shot('mut_hub', () => const MutashabihatScreen());
 
   _shot('progress', () => const HomeShell(), tab: AppState.tabProgress);
+  // A month of use (M7): pages most days, some mistakes.
+  _shot(
+    'progress_active',
+    () => const HomeShell(),
+    tab: AppState.tabProgress,
+    seed: () async {
+      _seedUser();
+      await HifzStore.instance.openInMemory();
+      final s = Settings.instance;
+      final pages = s.memorizedPages;
+      var p = 0;
+      for (var d = 29; d >= 0; d--) {
+        if (d % 7 == 3) continue; // a rest day each week
+        final day = _now.subtract(Duration(days: d));
+        for (var i = 0; i < 4 + (d * 7) % 5; i++) {
+          await ReviewStore.instance.ratePage(
+            pages[p++ % pages.length],
+            ReviewRating.good,
+            mistakes: 0,
+            now: day,
+            durationMs: 150000,
+          );
+        }
+      }
+      for (final (d, ayah) in [
+        (2, 261),
+        (5, 261),
+        (9, 261),
+        (12, 8),
+        (20, 8),
+        (25, 40),
+        (40, 300),
+      ]) {
+        await HifzStore.instance.addMistake(
+          ayah,
+          1,
+          MistakeType.forgot,
+          _now.subtract(Duration(days: d)),
+        );
+      }
+    },
+  );
+  _shot(
+    'progress_active_trends',
+    () => const HomeShell(),
+    tab: AppState.tabProgress,
+    after: (t) async {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -1200));
+      await t.pump();
+    },
+    seed: () async {
+      _seedUser();
+      await HifzStore.instance.openInMemory();
+      final s = Settings.instance;
+      final pages = s.memorizedPages;
+      var p = 0;
+      for (var d = 29; d >= 0; d--) {
+        if (d % 7 == 3) continue; // a rest day each week
+        final day = _now.subtract(Duration(days: d));
+        for (var i = 0; i < 4 + (d * 7) % 5; i++) {
+          await ReviewStore.instance.ratePage(
+            pages[p++ % pages.length],
+            ReviewRating.good,
+            mistakes: 0,
+            now: day,
+            durationMs: 150000,
+          );
+        }
+      }
+      for (final (d, ayah) in [
+        (2, 261),
+        (5, 261),
+        (9, 261),
+        (12, 8),
+        (20, 8),
+        (25, 40),
+        (40, 300),
+      ]) {
+        await HifzStore.instance.addMistake(
+          ayah,
+          1,
+          MistakeType.forgot,
+          _now.subtract(Duration(days: d)),
+        );
+      }
+    },
+  );
   _shot('more', () => const HomeShell(), tab: AppState.tabMore);
   _shot('settings', () => const SettingsScreen());
   _shot('about', () => const AboutScreen());

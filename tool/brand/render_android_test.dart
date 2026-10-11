@@ -96,6 +96,15 @@ void main() {
         ),
       );
 
+      // Notification small icon (M7): the monochrome mark, white on
+      // transparent, filling the 24 dp status-bar square.
+      final stat = (24 * d.value).round();
+      await _png('$_res/drawable-${d.key}/ic_stat_hifz.png', stat, stat, (c) {
+        final s = stat.toDouble();
+        c.translate(-s * 0.16, -s * 0.16);
+        _mark(c, s * 1.32, v, layer: BrandLayer.monochrome, mono: Colors.white);
+      });
+
       // Legacy icons (API 24–25): the full mark cropped to the inner 72 of
       // the 108 grid, as a rounded square and as a circle.
       for (final round in [false, true]) {

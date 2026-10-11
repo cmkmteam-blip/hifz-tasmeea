@@ -493,6 +493,80 @@
   "@mutHubByJuz": {},
   "mutMarkerLabel": "آية لها متشابه، اضغط لعرضه",
   "@mutMarkerLabel": {},
+  "reminderTitle": "مراجعة اليوم",
+  "@reminderTitle": {},
+  "reminderBody": "لديك {pages} اليوم، نحو {minutes}.",
+  "@reminderBody": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBodyShort": "مراجعة قصيرة لبعض الآيات، نحو {minutes}.",
+  "@reminderBodyShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannel": "تذكير المراجعة",
+  "@reminderChannel": {},
+  "reminderChannelDescription": "تذكير هادئ في الوقت الذي تختاره، فقط حين تكون لديك مراجعة.",
+  "@reminderChannelDescription": {},
+  "setReminder": "تذكير يومي",
+  "@setReminder": {},
+  "setReminderOff": "متوقف",
+  "@setReminderOff": {},
+  "setReminderBody": "نذكّرك في هذا الوقت فقط حين تكون لديك مراجعة. لا يخرج شيء من هاتفك.",
+  "@setReminderBody": {},
+  "setReminderOn": "شغّل التذكير",
+  "@setReminderOn": {},
+  "setReminderStop": "أوقف التذكير",
+  "@setReminderStop": {},
+  "setReminderTime": "غيّر الوقت",
+  "@setReminderTime": {},
+  "setReminderDenied": "لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات الهاتف.",
+  "@setReminderDenied": {},
+  "progressDailyTitle": "آخر ٣٠ يومًا",
+  "@progressDailyTitle": {},
+  "progressDailyCaption": "نحو {pages} في اليوم",
+  "@progressDailyCaption": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMistakesTitle": "الأخطاء أسبوعًا بأسبوع",
+  "@progressMistakesTitle": {},
+  "progressMistakesCaption": "{mistakes} في آخر ٨ أسابيع",
+  "@progressMistakesCaption": {
+    "placeholders": {
+      "mistakes": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTopTitle": "أكثر الآيات خطأً",
+  "@progressTopTitle": {},
+  "progressTopEmpty": "لا أخطاء مسجّلة بعد.",
+  "@progressTopEmpty": {},
+  "progressBarLabel": "{date}: {value}",
+  "@progressBarLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "ratePrompt": "كيف كانت هذه الصفحة؟",
   "@ratePrompt": {},
   "rateAyahPrompt": "كيف كانت هذه الآية؟",

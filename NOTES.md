@@ -285,6 +285,35 @@ Still to improve:
 - The hub's two lines repeat the same number on the first day; show "due today" only when it differs.
 - Long groups (6+ members) make a long sheet; consider grouping identical members.
 
+## M7: Statistics and reminders
+
+Statistics (PLAN 9.1), `lib/review/stats.dart` (pure, tested) and the Progress screen:
+- Tiles: pages memorized, pages reviewed, day streak (equal heights when a label wraps).
+- **Juz heatmap** by predicted recall (M4).
+- **Last 30 days:** pages reviewed per day (ayah drills excluded), "about N a day" over active days.
+- **Mistakes, week by week:** the last 8 weeks.
+- **Most-missed ayahs:** top 5 of the last 90 days (resolved ones included: they were missed), each opens the mushaf at its page.
+- Charts are our own `BarChart` component (custom painter, tokens only): no axes or grid, rounded bars, the latest bar in the accent, empty days as dots, time running right-to-left in Arabic, a short grow-in that respects reduce motion. `fl_chart` was not needed.
+
+Reminders (PLAN 9.2), `lib/app/reminders.dart`:
+- `flutter_local_notifications` 22.3 (BSD-3-Clause) + `timezone` (BSD-2-Clause). One **inexact** one-shot notification per day for the next 7 days at the user's time (Settings → Daily reminder, off by default), **only on days with something due**: the planner asks the scheduler what a review would hold on that day, and skips today once today's review is done. Rescheduled 2 s after any change (settings, a rating) and at every launch. Times are absolute instants (UTC `TZDateTime`), so no time-zone plugin is needed.
+- Copy (3.8): «مراجعة اليوم» / «لديك ٨ صفحات اليوم، نحو ٢٠ دقيقة.»; days with only ayah drills say so.
+- **Permissions:** `POST_NOTIFICATIONS` (asked when the user turns the reminder on; a refusal is explained, nothing else happens). The plugin's `VIBRATE` is **removed** (`tools:node="remove"`) and the channel never vibrates. No `SCHEDULE_EXACT_ALARM`, no `RECEIVE_BOOT_COMPLETED`: after a reboot the reminders are gone until the app is next opened (the package-replaced receiver needs no permission). Release manifest verified: only `POST_NOTIFICATIONS` (plus Android's internal dynamic-receiver permission).
+- Core library desugaring enabled in `android/app/build.gradle` (plugin requirement).
+- Notification small icon `ic_stat_hifz` (all densities) rendered from the brand mark by `tool/brand/render_android_test.dart`.
+
+### Design QA self-critique (M7)
+
+Reviewed: `progress`, `progress_active`, `progress_active_trends`, `settings` (ar/en, light/dark, both phones).
+1. Stat tiles had different heights when "pages memorized" wrapped; the row now uses equal heights.
+2. Charts first drawn left-to-right in Arabic would put "today" on the wrong side; time now runs right-to-left in RTL, with today in the accent.
+3. Mistake bars use the hesitation tone, not red: a trend, not an alarm.
+
+Still to improve:
+- Charts have no day labels; a "today" caption under the latest bar or a tap-to-read value would help.
+- The streak counts only days whose whole plan was finished; a user who reviews most of the plan daily may feel unfairly reset. Consider counting days with ≥1 review.
+- Reminder sheet uses the Material time picker (themed); a calmer custom picker could match the app better.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.

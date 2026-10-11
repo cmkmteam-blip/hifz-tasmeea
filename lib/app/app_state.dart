@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/ayat.dart';
@@ -6,6 +8,7 @@ import '../mutashabihat/groups.dart';
 import '../quran_data/quran_text.dart';
 import '../review/review_store.dart';
 import '../ui/theme/app_theme.dart';
+import 'reminders.dart';
 
 /// App-wide state shared by the tabs: the upstream marked-ayah/bookmark
 /// model (loaded once) and navigation requests between tabs.
@@ -22,6 +25,47 @@ class AppState extends ChangeNotifier {
   /// Error text from loading the upstream data, if any.
   String? loadError;
 
+  /// Reschedules reminders shortly after anything that changes them.
+  Timer? _reminderTimer;
+
+  void _watchReminders() {
+    if (!Reminders.supported) return;
+    void later() {
+      _reminderTimer?.cancel();
+      _reminderTimer = Timer(const Duration(seconds: 2), scheduleReminders);
+    }
+
+    Settings.instance.addListener(later);
+    ReviewStore.instance.addListener(later);
+    scheduleReminders();
+  }
+
+  /// Reminders for the next days with something due (PLAN 9.2).
+  Future<void> scheduleReminders() async {
+    final s = Settings.instance;
+    final store = ReviewStore.instance;
+    final now = clock();
+    final planned = ReminderPlanner.plan(
+      now: now,
+      time: s.reminderTime,
+      todayComplete:
+          store
+              .today(
+                now: now,
+                memorized: s.memorizedPages,
+                dailyMinutes: s.dailyMinutes,
+              )
+              .isComplete,
+      predict:
+          (day) => store.predict(
+            day,
+            memorized: s.memorizedPages,
+            dailyMinutes: s.dailyMinutes,
+          ),
+    );
+    await Reminders.instance.schedule(planned, language: s.language);
+  }
+
   Future<void> _load() async {
     // The review session shows pages before the Mushaf tab is ever opened.
     QuranText.instance.loadData(Settings.instance.mushaf);
@@ -33,6 +77,7 @@ class AppState extends ChangeNotifier {
       debugPrint('Similar verses not loaded: $e');
     }
     await ReviewStore.instance.load(now: clock());
+    _watchReminders();
   }
 
   /// Re-reads everything from the database (after a restore).
@@ -71,6 +116,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _reminderTimer?.cancel();
     pageRequest.dispose();
     super.dispose();
   }

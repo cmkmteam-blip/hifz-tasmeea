@@ -560,6 +560,76 @@ class L10nEn extends L10n {
   String get mutMarkerLabel => 'This ayah has similar verses; tap to see them';
 
   @override
+  String get reminderTitle => 'Today\'s review';
+
+  @override
+  String reminderBody(String pages, String minutes) {
+    return '$pages today, about $minutes.';
+  }
+
+  @override
+  String reminderBodyShort(String minutes) {
+    return 'A short review of a few ayahs, about $minutes.';
+  }
+
+  @override
+  String get reminderChannel => 'Review reminder';
+
+  @override
+  String get reminderChannelDescription =>
+      'A quiet reminder at your chosen time, only when you have something to review.';
+
+  @override
+  String get setReminder => 'Daily reminder';
+
+  @override
+  String get setReminderOff => 'Off';
+
+  @override
+  String get setReminderBody =>
+      'We remind you at this time only when you have something to review. Nothing leaves your phone.';
+
+  @override
+  String get setReminderOn => 'Turn on';
+
+  @override
+  String get setReminderStop => 'Turn off';
+
+  @override
+  String get setReminderTime => 'Change the time';
+
+  @override
+  String get setReminderDenied =>
+      'Notifications aren\'t allowed. You can allow them in your phone\'s settings.';
+
+  @override
+  String get progressDailyTitle => 'Last 30 days';
+
+  @override
+  String progressDailyCaption(String pages) {
+    return 'About $pages a day';
+  }
+
+  @override
+  String get progressMistakesTitle => 'Mistakes, week by week';
+
+  @override
+  String progressMistakesCaption(String mistakes) {
+    return '$mistakes in the last 8 weeks';
+  }
+
+  @override
+  String get progressTopTitle => 'Most-missed ayahs';
+
+  @override
+  String get progressTopEmpty => 'No mistakes recorded yet.';
+
+  @override
+  String progressBarLabel(String date, String value) {
+    return '$date: $value';
+  }
+
+  @override
   String get ratePrompt => 'How did this page go?';
 
   @override

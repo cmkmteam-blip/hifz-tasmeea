@@ -7,6 +7,7 @@ export '../theme/app_icons.dart';
 export '../theme/app_theme.dart';
 export 'buttons.dart';
 export 'cards.dart';
+export 'charts.dart';
 export 'controls.dart';
 export 'mushaf.dart';
 export 'onboarding.dart';

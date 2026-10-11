@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
 import '../../app/l10n.dart';
+import '../../app/reminders.dart';
 import '../../data/hifz_file.dart';
 import '../../data/hifz_store.dart';
 import '../../models/settings.dart';
@@ -226,6 +227,22 @@ class SettingsScreen extends StatelessWidget {
                           (r, AppNumbers.percent(context, r)),
                       ],
                       onSelected: (r) => s.desiredRetention = r,
+                    ),
+              ),
+              SettingsRow(
+                icon: AppIcons.bell,
+                title: l.setReminder,
+                value:
+                    s.reminderTime == null
+                        ? l.setReminderOff
+                        : AppNumbers.digits(
+                          s.reminderTime!,
+                          arabic: AppNumbers.isArabic(context),
+                        ),
+                onTap:
+                    () => AppBottomSheet.show<void>(
+                      context,
+                      const _ReminderSheet(),
                     ),
               ),
               SettingsRow(
@@ -502,6 +519,77 @@ class SettingsScreen extends StatelessWidget {
         message: l.errorWithDetail(detail),
         confirmLabel: l.ok,
       ),
+    );
+  }
+}
+
+/// Daily reminder (PLAN 9.2): a time, or off. Turning it on asks for the
+/// Android 13+ notification permission.
+class _ReminderSheet extends StatelessWidget {
+  const _ReminderSheet();
+
+  Future<void> _pick(BuildContext context) async {
+    final s = Settings.instance;
+    final l = context.l10n;
+    final current = ReminderPlanner.parseTime(s.reminderTime) ?? (7, 0);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.$1, minute: current.$2),
+      initialEntryMode: TimePickerEntryMode.dial,
+    );
+    if (picked == null || !context.mounted) return;
+    final granted = await Reminders.instance.requestPermission();
+    if (!context.mounted) return;
+    if (!granted && Reminders.supported) {
+      AppToast.show(context, l.setReminderDenied, icon: AppIcons.bell);
+      return;
+    }
+    String two(int n) => n.toString().padLeft(2, '0');
+    s.reminderTime = '${two(picked.hour)}:${two(picked.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.text;
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) {
+        final time = Settings.instance.reminderTime;
+        return AppBottomSheet(
+          title: l.setReminder,
+          subtitle: l.setReminderBody,
+          actions: [
+            if (time == null)
+              PrimaryButton(
+                label: l.setReminderOn,
+                icon: AppIcons.bell,
+                onPressed: () => _pick(context),
+              )
+            else ...[
+              SecondaryButton(
+                label: l.setReminderTime,
+                onPressed: () => _pick(context),
+              ),
+              GhostButton(
+                label: l.setReminderStop,
+                onPressed: () => Settings.instance.reminderTime = null,
+              ),
+            ],
+          ],
+          child: Center(
+            child: Text(
+              time == null
+                  ? l.setReminderOff
+                  : AppNumbers.digits(
+                    time,
+                    arabic: AppNumbers.isArabic(context),
+                  ),
+              style: t.display,
+            ),
+          ),
+        );
+      },
     );
   }
 }

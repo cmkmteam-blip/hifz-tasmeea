@@ -973,6 +973,120 @@ abstract class L10n {
   /// **'آية لها متشابه، اضغط لعرضه'**
   String get mutMarkerLabel;
 
+  /// No description provided for @reminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اليوم'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك {pages} اليوم، نحو {minutes}.'**
+  String reminderBody(String pages, String minutes);
+
+  /// No description provided for @reminderBodyShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة قصيرة لبعض الآيات، نحو {minutes}.'**
+  String reminderBodyShort(String minutes);
+
+  /// No description provided for @reminderChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير المراجعة'**
+  String get reminderChannel;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير هادئ في الوقت الذي تختاره، فقط حين تكون لديك مراجعة.'**
+  String get reminderChannelDescription;
+
+  /// No description provided for @setReminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير يومي'**
+  String get setReminder;
+
+  /// No description provided for @setReminderOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف'**
+  String get setReminderOff;
+
+  /// No description provided for @setReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نذكّرك في هذا الوقت فقط حين تكون لديك مراجعة. لا يخرج شيء من هاتفك.'**
+  String get setReminderBody;
+
+  /// No description provided for @setReminderOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل التذكير'**
+  String get setReminderOn;
+
+  /// No description provided for @setReminderStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقف التذكير'**
+  String get setReminderStop;
+
+  /// No description provided for @setReminderTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الوقت'**
+  String get setReminderTime;
+
+  /// No description provided for @setReminderDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات الهاتف.'**
+  String get setReminderDenied;
+
+  /// No description provided for @progressDailyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٣٠ يومًا'**
+  String get progressDailyTitle;
+
+  /// No description provided for @progressDailyCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {pages} في اليوم'**
+  String progressDailyCaption(String pages);
+
+  /// No description provided for @progressMistakesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء أسبوعًا بأسبوع'**
+  String get progressMistakesTitle;
+
+  /// No description provided for @progressMistakesCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{mistakes} في آخر ٨ أسابيع'**
+  String progressMistakesCaption(String mistakes);
+
+  /// No description provided for @progressTopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر الآيات خطأً'**
+  String get progressTopTitle;
+
+  /// No description provided for @progressTopEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أخطاء مسجّلة بعد.'**
+  String get progressTopEmpty;
+
+  /// No description provided for @progressBarLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}: {value}'**
+  String progressBarLabel(String date, String value);
+
   /// No description provided for @ratePrompt.
   ///
   /// In ar, this message translates to:

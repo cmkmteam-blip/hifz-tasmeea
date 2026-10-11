@@ -571,6 +571,13 @@ class HifzStore {
     });
   }
 
+  /// Every mistake of the current profile (statistics).
+  Future<List<Mistake>> allMistakes() async {
+    if (!isOpen) return const [];
+    return (db.select(db.mistakes)
+      ..where((m) => m.profileId.equals(profileId))).get();
+  }
+
   // --- Similar-verse groups (M6) ---
 
   /// Scheduler state per group id (null = never drilled).
