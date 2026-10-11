@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/ayat.dart';
 import '../models/settings.dart';
+import '../mutashabihat/groups.dart';
 import '../quran_data/quran_text.dart';
 import '../review/review_store.dart';
 import '../ui/theme/app_theme.dart';
@@ -26,6 +27,11 @@ class AppState extends ChangeNotifier {
     QuranText.instance.loadData(Settings.instance.mushaf);
     final (ok, error) = await model.load();
     if (!ok) loadError = '$error';
+    try {
+      await MutashabihatIndex.load();
+    } catch (e) {
+      debugPrint('Similar verses not loaded: $e');
+    }
     await ReviewStore.instance.load(now: clock());
   }
 

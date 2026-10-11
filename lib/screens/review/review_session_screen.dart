@@ -8,6 +8,7 @@ import '../../data/hifz_store.dart';
 import '../../models/settings.dart';
 import '../../quran_data/pages.dart';
 import '../../quran_data/quran_text.dart';
+import '../../mutashabihat/groups.dart';
 import '../../review/recall.dart';
 import '../../review/review_store.dart';
 import '../../review/scheduler.dart';
@@ -16,6 +17,7 @@ import '../../ui/components/components.dart';
 import '../../utils/utils.dart' show getQuranFont;
 import '../../widgets/mistake_type_sheet.dart';
 import '../../widgets/read_quran.dart';
+import '../mutashabihat/drill_view.dart';
 
 /// Today's review (PLAN 6.5, 7): pages in an active-recall mode and weak
 /// ayahs, one by one. Long-press a word to mark a mistake; finishing a page
@@ -274,6 +276,26 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     _next();
   }
 
+  Future<void> _rateMut(
+    MutGroupItem item,
+    ReviewRating rating,
+    int? wrongAyah,
+  ) async {
+    setState(() => _busy = true);
+    try {
+      await ReviewStore.instance.rateMutGroup(
+        item.group,
+        rating,
+        now: AppState.clock(),
+        wrongAyah: wrongAyah,
+        durationMs: _watch.elapsedMilliseconds,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    _next();
+  }
+
   void _next() {
     if (!mounted) return;
     if (_index + 1 >= widget.items.length) {
@@ -308,7 +330,12 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
       WeakAyahItem(:final surah, :final ayah) => context.surahAyah(
         absoluteAyahOf(surah, ayah),
       ),
+      MutGroupItem() => l.mutEyebrow,
     };
+    final group =
+        item is MutGroupItem
+            ? MutashabihatIndex.cached?.byId(item.group)
+            : null;
 
     return AppScaffold(
       padded: false,
@@ -323,7 +350,11 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
         ],
       ),
       bottomAction:
-          item is WeakAyahItem
+          item is MutGroupItem
+              ? (group == null
+                  ? PrimaryButton(label: l.mutNext, onPressed: _next)
+                  : null)
+              : item is WeakAyahItem
               ? _WeakAyahActions(
                 key: ValueKey(item.key),
                 busy: _busy,
@@ -378,6 +409,15 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
                   ),
                 ),
               ),
+              MutGroupItem() =>
+                group == null
+                    ? const SizedBox.shrink()
+                    : MutDrillView(
+                      key: ValueKey(item.key),
+                      drill: drillForToday(group, AppState.clock()),
+                      busy: _busy,
+                      onDone: (rating, wrong) => _rateMut(item, rating, wrong),
+                    ),
               WeakAyahItem() => _WeakAyahView(
                 key: ValueKey(item.key),
                 item: item,

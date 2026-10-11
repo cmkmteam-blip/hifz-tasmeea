@@ -176,7 +176,8 @@ class _SessionSection extends StatelessWidget {
     }
     final remaining = session.remaining;
     final pages = remaining.whereType<PageItem>().length;
-    final ayahs = remaining.whereType<WeakAyahItem>().length;
+    // Weak ayahs and similar-verse drills are both short ayah work.
+    final ayahs = remaining.length - pages;
     final backlog = session.plan.backlogDays;
     return SessionCard(
       eyebrow: l.navToday,

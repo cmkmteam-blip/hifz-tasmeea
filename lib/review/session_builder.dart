@@ -34,6 +34,14 @@ class WeakAyahState {
   final ReviewCard? card;
 }
 
+/// A group of similar verses the user knows at least two members of.
+@immutable
+class MutGroupState {
+  const MutGroupState(this.id, {this.card});
+  final int id;
+  final ReviewCard? card;
+}
+
 /// Why a page is in today's review.
 enum PageReason {
   /// Memorized in the last [SessionBuilder.recentDays] days.
@@ -58,6 +66,7 @@ sealed class SessionItem {
       return switch (p.first) {
         'p' => PageItem(int.parse(p[1]), PageReason.values.byName(p[2])),
         'a' => WeakAyahItem(int.parse(p[1]), int.parse(p[2])),
+        'm' => MutGroupItem(int.parse(p[1])),
         _ => null,
       };
     } catch (_) {
@@ -103,6 +112,25 @@ class WeakAyahItem extends SessionItem {
 
   @override
   String toString() => 'WeakAyahItem($surah:$ayah)';
+}
+
+/// A similar-verse drill (PLAN 8), in the same slot as weak ayahs.
+class MutGroupItem extends SessionItem {
+  const MutGroupItem(this.group);
+  final int group;
+
+  @override
+  String get key => 'm:$group';
+
+  @override
+  bool operator ==(Object other) =>
+      other is MutGroupItem && other.group == group;
+
+  @override
+  int get hashCode => group.hashCode;
+
+  @override
+  String toString() => 'MutGroupItem($group)';
 }
 
 /// Today's review as built in the morning.
@@ -166,6 +194,7 @@ abstract final class SessionBuilder {
     required DateTime now,
     required List<PageState> pages,
     List<WeakAyahState> weakAyahs = const [],
+    List<MutGroupState> mutGroups = const [],
     required int dailyMinutes,
     required double minutesPerPage,
     required ReviewScheduler scheduler,
@@ -236,13 +265,37 @@ abstract final class SessionBuilder {
       final s = a.surah.compareTo(b.surah);
       return s != 0 ? s : a.ayah.compareTo(b.ayah);
     });
-    final weakCount = math.min(
-      weakDue.length,
-      math.max(1, (pageItems.length / weakEvery).ceil()),
-    );
-    final weak = [
-      for (final w in weakDue.take(weakCount)) WeakAyahItem(w.surah, w.ayah),
+    // Similar-verse groups that are due: never drilled first, then weakest.
+    final mutDue = [
+      for (final m in mutGroups)
+        if (m.card == null ||
+            !m.card!.isRated ||
+            m.card!.due.isBefore(endOfDay))
+          m,
     ];
+    double mr(MutGroupState m) =>
+        m.card == null || !m.card!.isRated
+            ? -1
+            : scheduler.retrievability(m.card!, now);
+    mutDue.sort((a, b) {
+      final c = mr(a).compareTo(mr(b));
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
+
+    // Weak ayahs and similar-verse drills share the slots, alternating.
+    final slots = math.max(1, (pageItems.length / weakEvery).ceil());
+    final weak = <SessionItem>[];
+    var wa = 0, mg = 0;
+    while (weak.length < slots && (wa < weakDue.length || mg < mutDue.length)) {
+      final takeAyah =
+          mg >= mutDue.length || (wa < weakDue.length && weak.length.isEven);
+      if (takeAyah) {
+        final w = weakDue[wa++];
+        weak.add(WeakAyahItem(w.surah, w.ayah));
+      } else {
+        weak.add(MutGroupItem(mutDue[mg++].id));
+      }
+    }
 
     // Interleave: one weak ayah after every [weakEvery] pages.
     final items = <SessionItem>[];

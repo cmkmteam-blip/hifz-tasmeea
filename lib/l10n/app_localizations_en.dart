@@ -493,6 +493,73 @@ class L10nEn extends L10n {
   String get setShowMistakes => 'Show my mistakes in the mushaf';
 
   @override
+  String mutGroupsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n groups',
+      one: '1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mutEyebrow => 'Similar verses';
+
+  @override
+  String get mutWhereTitle => 'Where is this ayah from?';
+
+  @override
+  String get mutCompleteTitle => 'Complete it for this place';
+
+  @override
+  String get mutDifferenceTitle => 'What differs between them?';
+
+  @override
+  String get mutDifferenceBody =>
+      'Recall the differences, then reveal them and rate.';
+
+  @override
+  String get mutRevealDiff => 'Reveal the differences';
+
+  @override
+  String get mutCorrect => 'Right, this is the place.';
+
+  @override
+  String mutWrong(String place) {
+    return 'This ayah is from $place';
+  }
+
+  @override
+  String get mutNext => 'Next';
+
+  @override
+  String get mutPracticeGroup => 'Practice these verses';
+
+  @override
+  String mutHubSub(String groups) {
+    return '$groups in what you know';
+  }
+
+  @override
+  String mutHubDue(String groups) {
+    return '$groups to practice today';
+  }
+
+  @override
+  String get mutHubStart => 'Start practice';
+
+  @override
+  String get mutHubEmpty =>
+      'No similar verses in what you know yet. Add what you have memorized to see them here.';
+
+  @override
+  String get mutHubByJuz => 'By juz';
+
+  @override
+  String get mutMarkerLabel => 'This ayah has similar verses; tap to see them';
+
+  @override
   String get ratePrompt => 'How did this page go?';
 
   @override

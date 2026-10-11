@@ -432,6 +432,67 @@
   "@setGapRatio": {},
   "setShowMistakes": "إظهار أخطائي في المصحف",
   "@setShowMistakes": {},
+  "mutGroupsCount": "{count, plural, =1{مجموعة واحدة} =2{مجموعتان} few{{n} مجموعات} many{{n} مجموعة} other{{n} مجموعة}}",
+  "@mutGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mutEyebrow": "آيات متشابهة",
+  "@mutEyebrow": {},
+  "mutWhereTitle": "من أين هذه الآية؟",
+  "@mutWhereTitle": {},
+  "mutCompleteTitle": "أكمل الآية في موضعها",
+  "@mutCompleteTitle": {},
+  "mutDifferenceTitle": "ما الفرق بينهما؟",
+  "@mutDifferenceTitle": {},
+  "mutDifferenceBody": "تذكّر الفروق، ثم اكشفها وقيّم.",
+  "@mutDifferenceBody": {},
+  "mutRevealDiff": "اكشف الفروق",
+  "@mutRevealDiff": {},
+  "mutCorrect": "أحسنت، هذا هو الموضع.",
+  "@mutCorrect": {},
+  "mutWrong": "هذه الآية من {place}",
+  "@mutWrong": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "mutNext": "التالي",
+  "@mutNext": {},
+  "mutPracticeGroup": "تدرّب على هذه الآيات",
+  "@mutPracticeGroup": {},
+  "mutHubSub": "{groups} فيما تحفظ",
+  "@mutHubSub": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "mutHubDue": "{groups} للتدريب اليوم",
+  "@mutHubDue": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "mutHubStart": "ابدأ التدريب",
+  "@mutHubStart": {},
+  "mutHubEmpty": "لا متشابهات فيما تحفظ بعد. أضف ما تحفظه لتظهر هنا.",
+  "@mutHubEmpty": {},
+  "mutHubByJuz": "حسب الجزء",
+  "@mutHubByJuz": {},
+  "mutMarkerLabel": "آية لها متشابه، اضغط لعرضه",
+  "@mutMarkerLabel": {},
   "ratePrompt": "كيف كانت هذه الصفحة؟",
   "@ratePrompt": {},
   "rateAyahPrompt": "كيف كانت هذه الآية؟",

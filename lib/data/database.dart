@@ -48,6 +48,9 @@ abstract final class ReviewMode {
 
   /// A weak ayah drilled in today's review (logged with its page).
   static const weakAyah = 'weak_ayah';
+
+  /// A similar-verse drill (logged with its first member's page).
+  static const mutashabihat = 'mutashabihat';
 }
 
 @DataClassName('Profile')

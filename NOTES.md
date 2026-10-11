@@ -253,6 +253,38 @@ Still to improve:
 - The mode bar scrolls sideways on small phones; consider a "modes" sheet if users miss the later modes.
 - Accuracy is an estimate from marks and hints; the ASR checker (M9) will measure it properly.
 
+## M6: Similar-verses (mutashabihat) trainer
+
+Structure: `lib/mutashabihat/` (`groups.dart` index, `word_diff.dart`, `drills.dart`, all pure and tested), `lib/screens/mutashabihat/` (verse cards, drill view, group sheet, hub).
+
+Data (PLAN 8.1):
+- Source: the upstream `assets/mutashabiha_data.json` only (per juz: a source span and the spans similar to it, optional `ctx`). Normalized at launch (milliseconds) with union-find into **groups**: every span linked directly or through another. Multi-ayah spans are kept as one member. Group id = first member's ayah × 16 + span length, stable while the data is unchanged (it keys `mutashabihat_progress`).
+- **QUL Mutashabihat not merged.** It is optional (PLAN 16.3) and needs the human to download it after checking its license; the upstream list (MIT) is enough for v1. Can be added later as a second source feeding the same normalizer.
+
+Drills (PLAN 8.2), rotating per group by day:
+- **Where does it occur?** One member's text; choose its place among up to four members.
+- **Spot the difference:** two members stacked; differing words veiled, revealed on demand, then the user rates. Differences are the words outside the longest common subsequence, compared **without vowel and pause marks** (a different sign alone is not a difference).
+- **Complete for the right location:** a place and the start all members share; choose the continuation that belongs there (six words each, duplicates removed).
+- A drill that can't be built for a group (e.g. identical spans, no shared start) falls back to the next kind; a test runs every group in the data through all kinds.
+
+Scheduling and mistakes (PLAN 8.4): each group has an FSRS card. Multiple choice rates itself (right → Good, wrong → Again); "spot the difference" is rated by the user. A wrong answer records a **whole-ayah** mistake of type "similar verse" (`word_index` null): it counts for weak ayahs and history but is never drawn as a word mark (word-mark queries now skip null words). A group is the user's when **two or more members are on memorized pages**. Due groups share Today's slot with weak ayahs (alternating, ~1 per 3 pages); Today counts them with the ayahs.
+
+Mushaf (PLAN 8.3): the ayah-end medallion of an ayah in a group takes the similar-verse color and opens the group sheet (stacked cards, differences from the tapped ayah highlighted, "Practice these verses"). No layout change, so justified lines stay exact. Hidden during recall sessions. The upstream per-juz pages were replaced by the hub (More → Similar verses): counts, what is due today, "Start practice", groups by juz (filed under the first juz the user knows).
+
+Visual (PLAN 8.5): stacked cards, the differing words in the `mutashabih` color with a 45 % underline in the same hue; no red/green diff.
+
+### Design QA self-critique (M6)
+
+Reviewed: `mut_where`, `mut_where_wrong`, `mut_difference`, `mut_complete`, `mut_group_sheet`, `mut_hub` (ar/en, light/dark, both phones).
+1. Ellipses drew as a missing-glyph sign: the mushaf fonts have no "…". They now use the UI font.
+2. The hub filed a group under its first member's juz even when the user doesn't know that juz ("Juz 24" for someone who knows 1, 2 and 30); now the first juz the user knows.
+3. «الصواب هنا: البقرة: ٣» had two colons; now «هذه الآية من البقرة: ٣».
+
+Still to improve:
+- "Complete" sometimes offers only a one-word shared start («ٱلَّذِينَ …»); a minimum of two words, or showing the previous ayah's end as context (`ctx` in the data), would make it fairer.
+- The hub's two lines repeat the same number on the first day; show "due today" only when it differs.
+- Long groups (6+ members) make a long sheet; consider grouping identical members.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.

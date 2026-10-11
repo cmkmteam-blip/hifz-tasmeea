@@ -871,6 +871,108 @@ abstract class L10n {
   /// **'إظهار أخطائي في المصحف'**
   String get setShowMistakes;
 
+  /// No description provided for @mutGroupsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مجموعة واحدة} =2{مجموعتان} few{{n} مجموعات} many{{n} مجموعة} other{{n} مجموعة}}'**
+  String mutGroupsCount(int count, String n);
+
+  /// No description provided for @mutEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات متشابهة'**
+  String get mutEyebrow;
+
+  /// No description provided for @mutWhereTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أين هذه الآية؟'**
+  String get mutWhereTitle;
+
+  /// No description provided for @mutCompleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الآية في موضعها'**
+  String get mutCompleteTitle;
+
+  /// No description provided for @mutDifferenceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الفرق بينهما؟'**
+  String get mutDifferenceTitle;
+
+  /// No description provided for @mutDifferenceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكّر الفروق، ثم اكشفها وقيّم.'**
+  String get mutDifferenceBody;
+
+  /// No description provided for @mutRevealDiff.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكشف الفروق'**
+  String get mutRevealDiff;
+
+  /// No description provided for @mutCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت، هذا هو الموضع.'**
+  String get mutCorrect;
+
+  /// No description provided for @mutWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الآية من {place}'**
+  String mutWrong(String place);
+
+  /// No description provided for @mutNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get mutNext;
+
+  /// No description provided for @mutPracticeGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدرّب على هذه الآيات'**
+  String get mutPracticeGroup;
+
+  /// No description provided for @mutHubSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'{groups} فيما تحفظ'**
+  String mutHubSub(String groups);
+
+  /// No description provided for @mutHubDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{groups} للتدريب اليوم'**
+  String mutHubDue(String groups);
+
+  /// No description provided for @mutHubStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التدريب'**
+  String get mutHubStart;
+
+  /// No description provided for @mutHubEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا متشابهات فيما تحفظ بعد. أضف ما تحفظه لتظهر هنا.'**
+  String get mutHubEmpty;
+
+  /// No description provided for @mutHubByJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الجزء'**
+  String get mutHubByJuz;
+
+  /// No description provided for @mutMarkerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية لها متشابه، اضغط لعرضه'**
+  String get mutMarkerLabel;
+
   /// No description provided for @ratePrompt.
   ///
   /// In ar, this message translates to:

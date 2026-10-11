@@ -15,6 +15,7 @@ import '../../review/session_builder.dart';
 import '../../ui/brand/brand_mark.dart';
 import '../../ui/components/components.dart';
 import '../../widgets/search_dialog.dart';
+import '../mutashabihat/mutashabihat_screen.dart';
 import '../review/review_session_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -144,10 +145,14 @@ class MoreScreen extends StatelessWidget {
             title: l.moreMutashabihat,
             subtitle: l.moreMutashabihatSub,
             onTap:
-                () => Navigator.pushNamed(
-                  context,
-                  mutashabihatPage,
-                  arguments: app.model,
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder:
+                        (_) => AppScope(
+                          state: app,
+                          child: const MutashabihatScreen(),
+                        ),
+                  ),
                 ),
           ),
           _MoreRow(

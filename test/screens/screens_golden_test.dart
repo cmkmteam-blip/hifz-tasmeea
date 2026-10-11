@@ -17,7 +17,14 @@ import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
 import 'package:quran_memorization_helper/data/hifz_store.dart';
+import 'package:quran_memorization_helper/mutashabihat/drills.dart';
+import 'package:quran_memorization_helper/mutashabihat/groups.dart';
+import 'package:quran_memorization_helper/mutashabihat/word_diff.dart';
 import 'package:quran_memorization_helper/review/recall.dart';
+import 'package:quran_memorization_helper/screens/mutashabihat/drill_view.dart';
+import 'package:quran_memorization_helper/screens/mutashabihat/group_sheet.dart';
+import 'package:quran_memorization_helper/screens/mutashabihat/mutashabihat_screen.dart';
+import 'package:quran_memorization_helper/screens/mutashabihat/verse_card.dart';
 import 'package:quran_memorization_helper/review/review_store.dart';
 import 'package:quran_memorization_helper/widgets/mistake_type_sheet.dart';
 import 'package:quran_memorization_helper/review/scheduler.dart';
@@ -343,6 +350,56 @@ void main() {
       body: Align(alignment: Alignment.bottomCenter, child: MistakeTypeSheet()),
     ),
   );
+
+  // Similar verses (M6): the group of 2:3 (absolute ayah 9).
+  MutGroup group9() =>
+      MutashabihatIndex.cached!.byId(
+        MutashabihatIndex.cached!.groupsOfAyah(9).first,
+      )!;
+  Widget drill(int round) => Builder(
+    builder:
+        (context) => AppScaffold(
+          padded: false,
+          body: MutDrillView(
+            drill: DrillFactory(
+              words: wordsOfSpan,
+            ).build(group9(), round: round),
+            onDone: (_, _) {},
+          ),
+        ),
+  );
+  _shot('mut_where', () => drill(0));
+  _shot(
+    'mut_where_wrong',
+    () => drill(0),
+    after: (t) async {
+      final options = find.byType(AnswerOption);
+      final drillState = t.widget<MutDrillView>(find.byType(MutDrillView));
+      final shown = (drillState.drill as WhereDrill).shown;
+      final opts = (drillState.drill as WhereDrill).options;
+      await t.tap(options.at(opts.indexWhere((o) => o != shown)));
+      await t.pumpAndSettle();
+    },
+  );
+  _shot(
+    'mut_difference',
+    () => drill(1),
+    after: (t) async {
+      await t.tap(find.byType(SecondaryButton));
+      await t.pumpAndSettle();
+    },
+  );
+  _shot('mut_complete', () => drill(2));
+  _shot(
+    'mut_group_sheet',
+    () => Scaffold(
+      body: Align(
+        alignment: Alignment.bottomCenter,
+        child: MutGroupSheet(group: group9(), base: group9().members.first),
+      ),
+    ),
+  );
+  _shot('mut_hub', () => const MutashabihatScreen());
 
   _shot('progress', () => const HomeShell(), tab: AppState.tabProgress);
   _shot('more', () => const HomeShell(), tab: AppState.tabMore);

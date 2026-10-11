@@ -516,6 +516,75 @@ class L10nAr extends L10n {
   String get setShowMistakes => 'إظهار أخطائي في المصحف';
 
   @override
+  String mutGroupsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n مجموعة',
+      many: '$n مجموعة',
+      few: '$n مجموعات',
+      two: 'مجموعتان',
+      one: 'مجموعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mutEyebrow => 'آيات متشابهة';
+
+  @override
+  String get mutWhereTitle => 'من أين هذه الآية؟';
+
+  @override
+  String get mutCompleteTitle => 'أكمل الآية في موضعها';
+
+  @override
+  String get mutDifferenceTitle => 'ما الفرق بينهما؟';
+
+  @override
+  String get mutDifferenceBody => 'تذكّر الفروق، ثم اكشفها وقيّم.';
+
+  @override
+  String get mutRevealDiff => 'اكشف الفروق';
+
+  @override
+  String get mutCorrect => 'أحسنت، هذا هو الموضع.';
+
+  @override
+  String mutWrong(String place) {
+    return 'هذه الآية من $place';
+  }
+
+  @override
+  String get mutNext => 'التالي';
+
+  @override
+  String get mutPracticeGroup => 'تدرّب على هذه الآيات';
+
+  @override
+  String mutHubSub(String groups) {
+    return '$groups فيما تحفظ';
+  }
+
+  @override
+  String mutHubDue(String groups) {
+    return '$groups للتدريب اليوم';
+  }
+
+  @override
+  String get mutHubStart => 'ابدأ التدريب';
+
+  @override
+  String get mutHubEmpty =>
+      'لا متشابهات فيما تحفظ بعد. أضف ما تحفظه لتظهر هنا.';
+
+  @override
+  String get mutHubByJuz => 'حسب الجزء';
+
+  @override
+  String get mutMarkerLabel => 'آية لها متشابه، اضغط لعرضه';
+
+  @override
   String get ratePrompt => 'كيف كانت هذه الصفحة؟';
 
   @override

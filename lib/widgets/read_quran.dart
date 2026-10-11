@@ -29,6 +29,8 @@ import 'package:quran_memorization_helper/widgets/mutashabiha_ayat_list_item.dar
 import 'package:quran_memorization_helper/widgets/mistake_type_sheet.dart';
 import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
 import 'package:quran_memorization_helper/review/recall.dart';
+import 'package:quran_memorization_helper/mutashabihat/groups.dart';
+import 'package:quran_memorization_helper/screens/mutashabihat/group_sheet.dart';
 import 'package:quran_memorization_helper/ui/components/mushaf.dart'
     show MistakeMark, MistakeStyle;
 import 'package:quran_memorization_helper/widgets/tap_and_longpress_gesture_recognizer.dart';
@@ -1188,17 +1190,38 @@ class _PageWidgetState extends State<PageWidget> {
 
           final ruku = isIndoPk ? getRukuData(a.ayahIndex) : null;
           final hasRukuMarker = ruku != null;
+          // Similar verses (PLAN 8.3): the ayah number takes the
+          // similar-verse color and opens the group. Not during recall.
+          final ayahForMarker = a.ayahIndex;
+          final hasSimilar =
+              recall == null &&
+              !hasRukuMarker &&
+              (MutashabihatIndex.cached
+                      ?.groupsOfAyah(ayahForMarker)
+                      .isNotEmpty ??
+                  false);
           spans.add(
             TextSpan(
               text: hasRukuMarker ? " $w" : w,
+              semanticsLabel: hasSimilar ? context.l10n.mutMarkerLabel : null,
               recognizer:
                   hasRukuMarker
                       ? (TapGestureRecognizer()
                         ..onTap = () => _onRukuTapped(a.ayahIndex))
+                      : hasSimilar
+                      ? (TapGestureRecognizer()
+                        ..onTap =
+                            () => MutGroupSheet.showForAyah(
+                              context,
+                              ayahForMarker,
+                            ))
                       : null,
               style: TextStyle(
                 inherit: true,
-                color: themeData.textTheme.bodyMedium?.color,
+                color:
+                    hasSimilar
+                        ? c.mutashabih
+                        : themeData.textTheme.bodyMedium?.color,
                 backgroundColor:
                     hasRukuMarker ? c.accent.withValues(alpha: 0.22) : null,
               ),

@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/database.dart' show ReviewLog, ReviewMode;
+import '../data/database.dart' show MistakeType, ReviewLog, ReviewMode;
 import '../data/hifz_store.dart';
 import '../data/legacy_import.dart' show interimPlanKey;
 import '../models/settings.dart';
+import '../mutashabihat/groups.dart';
 import '../quran_data/pages.dart';
 import '../quran_data/para_bounds.dart' show getPageForAyah;
 import 'scheduler.dart';
@@ -52,6 +53,7 @@ class ReviewStore extends ChangeNotifier {
 
   final Map<int, PageState> _pages = {};
   final List<WeakAyahState> _weak = [];
+  final Map<int, ReviewCard?> _mut = {};
   final List<ReviewLog> _logs = [];
   final Set<String> _completed = {};
   SessionPlan? _plan;
@@ -102,6 +104,12 @@ class ReviewStore extends ChangeNotifier {
               card: ReviewCard.fromJson(w.fsrsState),
             ),
         ]);
+      _mut
+        ..clear()
+        ..addAll({
+          for (final e in (await _store.mutCards()).entries)
+            e.key: ReviewCard.fromJson(e.value),
+        });
       _logs
         ..clear()
         ..addAll(await _store.reviewLogs());
@@ -142,7 +150,10 @@ class ReviewStore extends ChangeNotifier {
 
   double get minutesPerPage => SessionBuilder.minutesPerPage([
     for (final l in _logs)
-      if (l.mode != ReviewMode.weakAyah && l.durationMs != null) l.durationMs!,
+      if (l.mode != ReviewMode.weakAyah &&
+          l.mode != ReviewMode.mutashabihat &&
+          l.durationMs != null)
+        l.durationMs!,
   ]);
 
   /// Today's review, built once per day and rebuilt if the memorized set
@@ -175,6 +186,7 @@ class ReviewStore extends ChangeNotifier {
       now: now,
       pages: [for (final p in memorized) _pages[p] ?? PageState(p)],
       weakAyahs: _weak,
+      mutGroups: mutGroups(memorized),
       dailyMinutes: dailyMinutes,
       minutesPerPage: mpp,
       scheduler: scheduler,
@@ -192,6 +204,63 @@ class ReviewStore extends ChangeNotifier {
     _done.removeWhere((k) => !keys.contains(k));
     _saveToday();
     return TodaySession(plan: _plan!, done: {..._done}, minutesPerPage: mpp);
+  }
+
+  /// Similar-verse groups with at least two members on memorized pages
+  /// (needs [MutashabihatIndex.load] first; empty before).
+  List<MutGroupState> mutGroups(List<int> memorized) {
+    final index = MutashabihatIndex.cached;
+    if (index == null) return const [];
+    final mushaf = Settings.instance.mushaf;
+    final known = memorized.toSet();
+    return [
+      for (final g in index.groups)
+        if (g.members
+                .where((m) => known.contains(getPageForAyah(m.first, mushaf)))
+                .length >=
+            2)
+          MutGroupState(g.id, card: _mut[g.id]),
+    ];
+  }
+
+  ReviewCard? mutCard(int groupId) => _mut[groupId];
+
+  /// Rates a similar-verse drill. A wrong answer records a mistake of type
+  /// "similar verse" on [wrongAyah] (PLAN 8.4).
+  Future<void> rateMutGroup(
+    int groupId,
+    ReviewRating rating, {
+    required DateTime now,
+    int? wrongAyah,
+    int? durationMs,
+  }) async {
+    final group = MutashabihatIndex.cached?.byId(groupId);
+    final next = scheduler.rate(
+      _mut[groupId] ?? ReviewCard.fresh(1000000 + groupId, now),
+      rating,
+      now,
+      durationMs: durationMs,
+    );
+    _mut[groupId] = next;
+    await _store.saveMutCard(groupId, state: next.toJson(), due: next.due);
+    if (wrongAyah != null) {
+      await _store.addMistake(wrongAyah, null, MistakeType.mutashabih, now);
+    }
+    if (group != null) {
+      await _store.addReviewLog(
+        page: getPageForAyah(
+          group.members.first.first,
+          Settings.instance.mushaf,
+        ),
+        at: now,
+        mode: ReviewMode.mutashabihat,
+        rating: rating.value,
+        durationMs: durationMs,
+        mistakesCount: wrongAyah == null ? 0 : 1,
+      );
+    }
+    await _reloadLogs();
+    _markDone((i) => i is MutGroupItem && i.group == groupId, now);
   }
 
   /// Days until the page would come back for each rating.
@@ -414,6 +483,7 @@ class ReviewStore extends ChangeNotifier {
   void reset() {
     _pages.clear();
     _weak.clear();
+    _mut.clear();
     _logs.clear();
     _completed.clear();
     _plan = null;

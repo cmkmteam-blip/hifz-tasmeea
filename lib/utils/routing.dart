@@ -7,7 +7,6 @@ import 'package:quran_memorization_helper/pages/search_result_page.dart';
 import 'package:quran_memorization_helper/screens/settings/settings_screen.dart';
 import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/pages/quiz_para_selection_page.dart';
-import 'package:quran_memorization_helper/pages/mutashabihas_page.dart';
 import 'package:quran_memorization_helper/pages/marked_ayahs_page.dart';
 import 'package:quran_memorization_helper/pages/bookmarks_page.dart';
 import 'package:quran_memorization_helper/pages/read_only_quran_page.dart';
@@ -19,14 +18,6 @@ MaterialPageRoute handleRoute(RouteSettings settings) {
         settingsPageRoute => const SettingsScreen(),
         // QuizParaSelectionPage
         quizSelectionPage => QuizParaSelectionPage(),
-        // MutashabihatPage
-        mutashabihatPage => MutashabihatPage(
-          settings.arguments as ParaAyatModel,
-        ),
-        // ParaMutashabihat
-        paraMutashabihatPage => ParaMutashabihat(
-          settings.arguments as ParaMutashabihatArgs,
-        ),
         markedAyahsPage => MarkedAyahsPage(
           settings.arguments as Map<String, dynamic>,
         ),

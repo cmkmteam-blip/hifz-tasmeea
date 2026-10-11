@@ -1,8 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_memorization_helper/data/database.dart';
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/data/legacy_import.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
+import 'package:quran_memorization_helper/mutashabihat/groups.dart';
+import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
 import 'package:quran_memorization_helper/review/review_store.dart';
 import 'package:quran_memorization_helper/review/scheduler.dart';
 import 'package:quran_memorization_helper/review/session_builder.dart';
@@ -164,4 +169,53 @@ void main() {
     await store.load(now: _day1);
     expect(store.streak(_day1), 2);
   });
+
+  test(
+    'similar verses: drills join the day, wrong answers are mistakes',
+    () async {
+      MutashabihatIndex.cachedForTest = MutashabihatIndex.fromJson(
+        jsonDecode(File('assets/mutashabiha_data.json').readAsStringSync())
+            as Map<String, dynamic>,
+      );
+      addTearDown(() => MutashabihatIndex.cachedForTest = null);
+      final m = settings.mushaf;
+      final g =
+          MutashabihatIndex.cached!.byId(
+            MutashabihatIndex.cached!.groupsOfAyah(9).single,
+          )!;
+      // Know the pages of two members: the group becomes yours.
+      settings.memorizedPages = [
+        for (final s in g.members.take(2)) getPageForAyah(s.first, m),
+      ];
+      expect(
+        store.mutGroups(settings.memorizedPages).map((x) => x.id),
+        contains(g.id),
+      );
+      final day = today(_day1);
+      expect(
+        day.items.whereType<MutGroupItem>().map((x) => x.group),
+        contains(g.id),
+      );
+
+      await store.rateMutGroup(
+        g.id,
+        ReviewRating.again,
+        now: _day1,
+        wrongAyah: 1162,
+      );
+      expect(today(_day1).isComplete, isFalse);
+      expect(store.mutCard(g.id)!.isRated, isTrue);
+      final mistakes = await db.db.select(db.db.mistakes).get();
+      expect(mistakes.single.type, MistakeType.mutashabih);
+      expect(mistakes.single.wordIndex, isNull);
+      // Whole-ayah mistakes are not word marks.
+      expect(await db.markedWords(), isEmpty);
+      await db.syncMarkedWords(const [], _day1);
+      expect(
+        (await db.db.select(db.db.mistakes).get()).single.resolvedAt,
+        isNull,
+      );
+      expect((await db.reviewLogs()).single.mode, ReviewMode.mutashabihat);
+    },
+  );
 }

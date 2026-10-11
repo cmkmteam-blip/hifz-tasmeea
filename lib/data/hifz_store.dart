@@ -222,6 +222,7 @@ class HifzStore {
                 (m) =>
                     m.profileId.equals(profileId) &
                     m.source.equalsValue(MistakeSource.self) &
+                    m.wordIndex.isNotNull() &
                     m.resolvedAt.isNull(),
               )
               ..orderBy([
@@ -251,6 +252,7 @@ class HifzStore {
             (m) =>
                 m.profileId.equals(profileId) &
                 m.source.equalsValue(MistakeSource.self) &
+                m.wordIndex.isNotNull() &
                 m.resolvedAt.isNull(),
           )).get();
       final have = <MarkedWord>{};
@@ -298,6 +300,7 @@ class HifzStore {
                 (m) =>
                     m.profileId.equals(profileId) &
                     m.source.equalsValue(MistakeSource.self) &
+                    m.wordIndex.isNotNull() &
                     m.resolvedAt.isNull(),
               )
               ..orderBy([(m) => OrderingTerm.asc(m.createdAt)]))
@@ -309,9 +312,12 @@ class HifzStore {
   }
 
   /// Records one typed mistake (PLAN 7).
+  ///
+  /// A null [word] means the whole ayah (e.g. a similar-verse drill
+  /// answered wrong); such rows are never shown as word marks.
   Future<void> addMistake(
     int ayahIdx,
-    int word,
+    int? word,
     MistakeType type,
     DateTime now, {
     MistakeSource source = MistakeSource.self,
@@ -563,6 +569,35 @@ class HifzStore {
         ]);
       });
     });
+  }
+
+  // --- Similar-verse groups (M6) ---
+
+  /// Scheduler state per group id (null = never drilled).
+  Future<Map<int, String?>> mutCards() async {
+    if (!isOpen) return const {};
+    final rows =
+        await (db.select(db.mutashabihatProgress)
+          ..where((m) => m.profileId.equals(profileId))).get();
+    return {for (final r in rows) r.groupId: r.fsrsState};
+  }
+
+  Future<void> saveMutCard(
+    int groupId, {
+    required String state,
+    required DateTime due,
+  }) async {
+    if (!isOpen) return;
+    await db
+        .into(db.mutashabihatProgress)
+        .insertOnConflictUpdate(
+          MutashabihatProgressCompanion.insert(
+            profileId: profileId,
+            groupId: groupId,
+            fsrsState: Value(state),
+            dueAt: Value(due),
+          ),
+        );
   }
 
   // --- Review logs ---
