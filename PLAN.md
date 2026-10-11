@@ -36,7 +36,7 @@ It is a fork of `waqar144/quran_memorization_helper` (Flutter/Dart, MIT) — htt
 
 ### Non-goals for v1
 
-- Reciter audio playback (full-Quran audio is hundreds of MB per reciter). Do not implement.
+- Reciter audio playback in the core milestones. It is covered ONLY by the optional Milestone 9b (section 11b), which runs only after the human confirms the audio license. Do not implement audio anywhere else.
 - Qira'at other than Hafs.
 - iOS release (keep code cross-platform where free; only test and ship Android).
 - Cloud backup or multi-device sync.
@@ -201,7 +201,7 @@ TalkBack labels, 48 dp touch targets, text contrast ≥ 4.5:1, dynamic text up t
 
 1. FSRS implementation, evaluated in order (record choice): `fsrs` (pub.dev, MIT) → `dart_srs` (pub.dev, FSRS-6, MIT, if its SDK constraint fits) → own implementation from the public open-spaced-repetition reference with tests reproducing reference examples.
 2. Review unit: **one mushaf page**. Ayah-level cards when an ayah has ≥2 unresolved mistakes within 30 days.
-3. Rating after a page: user buttons Again / Hard / Good / Easy. Mistakes cap the rating: ≥3 → Again, 1–2 → Hard. User may lower, never raise.
+3. Rating after a page: user buttons Again / Hard / Good / Easy. Mistakes cap the rating: ≥3 → Again, 1–2 → Hard. User may lower, never raise. In the Arabic UI show three simple choices: mastered (→ Good), needed a hint (→ Hard), made a mistake (→ Again); "Easy" is offered only on pages already reviewed successfully several times.
 4. Desired retention default 0.90 (setting 0.85–0.95 with explanation).
 5. Daily session builder ("Today's review"): overdue/due pages by lowest retrievability; weak ayahs and mutashabihat drills interleaved (~1 per 3 pages); optional new-memorization block (today's new lines + last 7 days); respect the time cap using rolling minutes-per-page; spread large backlogs over several days and say so kindly.
 
@@ -214,6 +214,8 @@ Reusable page widget with modes (default = Hide):
 4. **Next ayah** — show ayah, recite the next, reveal.
 5. **Fill the gap** — blank 15–30% of words (configurable).
 6. **Ayah ending** — show the start, hide the ending.
+7. **First word only** — show only the first word of each ayah; tapping reveals the rest and logs a hint.
+8. **Random surah test** — the user picks one of their memorized surahs; the app tests random ayahs from it (any mode above), then summarizes the result and schedules weak ayahs.
 
 Mistake marking: long-press a word → type sheet: forgot, swapped/similar verse, hesitation, vowel/pronunciation, added word. Highlights persist (toggle). Auto-resolve after 3 correct sessions. Port the upstream quiz into this framework.
 
@@ -281,6 +283,17 @@ UX polish: smooth cross-fade between modes; session bar shows page X of N, elaps
 ### 11.7 Performance budget
 Per-ayah result < 3 s on a mid-range phone (4 GB RAM, 2021 chipset). Log measurements. If per-page is too slow, ship per-ayah only. Hide the feature on < 3 GB RAM or unsupported ABIs.
 
+## 11b. Milestone 9b — Listen and repeat (optional; only after the human confirms the audio license)
+
+Start only when the human has placed one reciter's audio in `tools/audio_source/` and confirmed in `NOTES.md` that its license allows redistribution in a free app (section 16.9). Otherwise skip and log it.
+
+1. Audio: one reciter, per-ayah files, bundled through a Google Play asset pack (on-demand, like 11.3) or sideloaded via file picker; never streamed or downloaded by the app. Record size, format and license in `NOTES.md` and `THIRD_PARTY_NOTICES.md`.
+2. Player: a permissively licensed offline audio package that plays local files only and adds no permission (no INTERNET).
+3. Flow: choose a range of ayahs (from–to, or the current page); repeat each ayah N times (1/3/5/7/10) and the whole range M times; optional gap after each ayah (pause = ayah length × 1–2, or fixed seconds) so the user recites it from memory before the next one.
+4. The mushaf page follows playback (current ayah highlighted); the screen stays on; playback continues with the screen off via a media notification only if it needs no extra permission, else foreground only.
+5. Counts as listening practice in statistics; it never rates pages by itself.
+6. Design: calm player bar (`RecordButton`-style control, repetition counters), tokens only; golden tests ar/en × light/dark.
+
 ## 12. Milestone 10 — Tajweed feedback (stretch; do last)
 
 Port the text-analysis part of the model's `tajweed/` engine to Dart with tests; surface only reliable signals; experimental and off by default. If infeasible, skip and document.
@@ -305,7 +318,7 @@ Port the text-analysis part of the model's `tajweed/` engine to Dart with tests;
 
 ## 15. Definition of done
 
-- M0–M9, M11, M12 complete (M10 optional); analyze clean; all unit, widget and golden tests green.
+- M0–M9, M11, M12 complete (M9b and M10 optional); analyze clean; all unit, widget and golden tests green.
 - Fresh install → onboarding → daily session → recall modes → mistakes → schedule updates correctly across simulated days (debug-only "advance clock", excluded from release).
 - Upstream data migration verified.
 - Recitation checker passes demo-clip tests and works in airplane mode.
@@ -323,3 +336,4 @@ Port the text-analysis part of the model's `tajweed/` engine to Dart with tests;
 6. Test on a real Android phone (USB debugging), especially the recitation checker.
 7. Google Play Console (US$25 one-time), identity verification, closed test with ≥12 testers for 14 continuous days, then apply for production.
 8. Enable GitHub Pages for the privacy policy URL.
+9. (Optional, Milestone 9b) Choose one reciter, confirm that its license allows redistribution in a free app, and place its per-ayah audio files in `tools/audio_source/`.

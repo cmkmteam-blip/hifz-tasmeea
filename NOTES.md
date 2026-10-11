@@ -366,6 +366,6 @@ Still to improve:
 
 - App icon: chosen (B), 2026-10-11.
 - Developer Mode: done 2026-10-11.
-- PLAN.md edits made on the owner's PC (M5 first-word mode, surah quiz, Arabic rating labels, M9b "listen and repeat") were **not pushed** when M8 was built in the cloud; push them so the next session sees them.
+- PLAN.md edits (M5 modes 7–8, Arabic rating choices, optional M9b "Listen and repeat", manual step 9) never reached the repository from the owner's PC; they were re-applied in the cloud session after M8 (M9b text written from the owner's description). M5 modes 7–8 and the rating choices are **not built yet**: do them as a follow-up to M5 before M9.
 - Windows: run `flutter test` once (creates the new M8 goldens; commit them) and `flutter build apk --debug`; check the release manifest for permissions after adding `share_plus`.
 
