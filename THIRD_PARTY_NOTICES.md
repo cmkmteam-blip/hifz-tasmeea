@@ -7,6 +7,7 @@ AI Hifz & Tasmeea is a fork of **Quran Revision Companion** (quran_memorization_
 | Font | Files | License | Copyright |
 |---|---|---|---|
 | IBM Plex Sans Arabic | `fonts/ui/IBMPlexSansArabic-*.ttf` | SIL Open Font License 1.1 (`fonts/ui/OFL-IBMPlexSansArabic.txt`) | © 2017–2019 IBM Corp., Reserved Font Name "Plex" |
+| Noto Sans (Latin Extended subset) | `fonts/fallback/NotoSans-LatinExt-*.ttf` | SIL Open Font License 1.1 (`fonts/fallback/OFL-NotoSans.txt`) | © 2022 The Noto Project Authors; converted from the Fontsource WOFF2 files, used only for letters IBM Plex Sans Arabic lacks (Turkish, Hausa) |
 | Amiri | `fonts/display/Amiri-*.ttf` | SIL Open Font License 1.1 (`fonts/display/OFL-Amiri.txt`) | © 2010–2022 The Amiri Project Authors |
 | Phosphor Icons 2.1 (regular, fill) | `fonts/icons/Phosphor-*.ttf` | MIT (`fonts/icons/LICENSE-Phosphor.txt`) | © 2020–2021 Phosphor Icons |
 | DigitalKhatt New Madina (Uthmani mushaf) | `fonts/Digital Khatt V2 Font.otf` | SIL Open Font License 1.1 | © 2020–2024 Amine Anane, © 2024 Tarteel Inc. |

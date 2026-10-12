@@ -7,6 +7,10 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_ha.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_ur.dart';
 
 // ignore_for_file: type=lint
 
@@ -95,6 +99,10 @@ abstract class L10n {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('en'),
+    Locale('ha'),
+    Locale('id'),
+    Locale('tr'),
+    Locale('ur'),
   ];
 
   /// No description provided for @appName.
@@ -2597,8 +2605,14 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'en',
+    'ha',
+    'id',
+    'tr',
+    'ur',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;
@@ -2611,6 +2625,14 @@ L10n lookupL10n(Locale locale) {
       return L10nAr();
     case 'en':
       return L10nEn();
+    case 'ha':
+      return L10nHa();
+    case 'id':
+      return L10nId();
+    case 'tr':
+      return L10nTr();
+    case 'ur':
+      return L10nUr();
   }
 
   throw FlutterError(

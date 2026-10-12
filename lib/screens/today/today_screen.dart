@@ -320,7 +320,7 @@ class _NewMemorizationCard extends StatelessWidget {
     final mushaf = Settings.instance.mushaf;
     final surah = surahForPage(page, mushaf);
     final surahName =
-        AppNumbers.isArabic(context)
+        AppNumbers.isArabicScript(context)
             ? surahDataForIdx(surah, arabic: true).name
             : surahNameForIdx(surah);
     final header = Row(

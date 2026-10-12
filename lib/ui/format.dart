@@ -1,12 +1,20 @@
 import 'package:flutter/widgets.dart';
 
 /// Number display for the current locale (PLAN 3.3): Arabic-Indic digits
-/// (٠١٢٣٤٥٦٧٨٩) in Arabic, Western digits otherwise.
+/// (٠١٢٣٤٥٦٧٨٩) in Arabic, Western digits otherwise (Urdu included).
 abstract final class AppNumbers {
   static const _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
 
+  /// The interface is in Arabic: Arabic-Indic digits and «٪».
   static bool isArabic(BuildContext context) =>
       Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+
+  /// The interface is in an Arabic-script language (Arabic, Urdu): Arabic
+  /// surah names, Arabic-script typography.
+  static bool isArabicScript(BuildContext context) {
+    final code = Localizations.maybeLocaleOf(context)?.languageCode;
+    return code == 'ar' || code == 'ur';
+  }
 
   /// Replaces ASCII digits in [text] when [arabic] is true.
   static String digits(String text, {required bool arabic}) {

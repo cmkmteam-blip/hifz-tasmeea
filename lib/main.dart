@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/app/home_shell.dart';
+import 'package:quran_memorization_helper/app/languages.dart';
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
@@ -34,7 +34,7 @@ class _MyAppState extends State<MyApp> {
       listenable: Settings.instance,
       builder: (context, _) {
         final s = Settings.instance;
-        final arabic = s.language == 'ar';
+        final arabic = appLanguage(s.language).arabicScript;
         AppHaptics.enabled = s.haptics;
         return AppScope(
           state: widget.state,
@@ -45,12 +45,7 @@ class _MyAppState extends State<MyApp> {
             // Arabic first (PLAN 4.1); the layout follows the language.
             locale: Locale(s.language),
             supportedLocales: L10n.supportedLocales,
-            localizationsDelegates: const [
-              L10n.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
+            localizationsDelegates: appLocalizationsDelegates,
             theme: AppTheme.build(AppPalette.paper, arabic: arabic),
             darkTheme: AppTheme.build(AppPalette.night, arabic: arabic),
             themeMode: s.themeMode,

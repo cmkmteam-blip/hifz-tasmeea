@@ -294,6 +294,16 @@ Start only when the human has placed one reciter's audio in `tools/audio_source/
 5. Counts as listening practice in statistics; it never rates pages by itself.
 6. Design: calm player bar (`RecordButton`-style control, repetition counters), tokens only; golden tests ar/en × light/dark.
 
+## 11c. Milestone 13 — More interface languages
+
+Requested by the owner (2026-10-12): besides Arabic and English, **Indonesian (`id`), Urdu (`ur`), Turkish (`tr`) and Hausa (`ha`)** for the whole app and its store listing.
+1. One language table (`lib/app/languages.dart`): direction (Urdu right to left), Arabic-script typography (Arabic, Urdu), digits (Arabic-Indic only in Arabic), date locale (Hausa falls back to English), default mushaf (IndoPak for Urdu).
+2. All strings in ARB for each language; Flutter's own widgets fall back to English where Flutter has no translation (Hausa).
+3. Bundled fallback font for Latin letters the UI font lacks (Turkish ğ ş İ, Hausa ɓ ɗ ƙ): Noto Sans (OFL).
+4. Language choice on the welcome step and in Settings; a fresh install starts in the device language when supported.
+5. Tests: every language builds every main screen without errors; screenshots in `design/screens/l10n/`.
+6. A native speaker reviews each translation (`copy/review/<lang>.csv`) before release (section 16.10).
+
 ## 12. Milestone 10 — Tajweed feedback (stretch; do last)
 
 Port the text-analysis part of the model's `tajweed/` engine to Dart with tests; surface only reliable signals; experimental and off by default. If infeasible, skip and document.
@@ -337,3 +347,4 @@ Port the text-analysis part of the model's `tajweed/` engine to Dart with tests;
 7. Google Play Console (US$25 one-time), identity verification, closed test with ≥12 testers for 14 continuous days, then apply for production.
 8. Enable GitHub Pages for the privacy policy URL.
 9. (Optional, Milestone 9b) Choose one reciter, confirm that its license allows redistribution in a free app, and place its per-ayah audio files in `tools/audio_source/`.
+10. Find a native speaker for each added language (Indonesian, Urdu, Turkish, Hausa) to review `copy/review/<lang>.csv`.

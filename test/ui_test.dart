@@ -183,10 +183,27 @@ void main() {
 /// upstream settings file keeps its own mushaf.
 void defaultMushafTests() {
   test('fresh install uses the Madinah 15-line mushaf', () {
+    final d = TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+    addTearDown(d.clearLocalesTestValue);
+    // A phone in a language the app doesn't have starts in Arabic.
+    d.localesTestValue = const [Locale('fr')];
     Settings.instance.initFromJson({});
     expect(Settings.instance.mushaf, Mushaf.Uthmani15Line);
     expect(Settings.instance.onboardingDone, isFalse);
     expect(Settings.instance.language, 'ar');
+  });
+  test('fresh install follows the phone language (M13)', () {
+    final d = TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+    addTearDown(d.clearLocalesTestValue);
+    d.localesTestValue = const [Locale('tr', 'TR')];
+    Settings.instance.initFromJson({});
+    expect(Settings.instance.language, 'tr');
+    expect(Settings.instance.mushaf, Mushaf.Uthmani15Line);
+    // Urdu readers learn on an IndoPak mushaf.
+    d.localesTestValue = const [Locale('ur', 'PK')];
+    Settings.instance.initFromJson({});
+    expect(Settings.instance.language, 'ur');
+    expect(Settings.instance.mushaf, Mushaf.Indopak15Line);
   });
   test('upstream settings keep their mushaf', () {
     Settings.instance.initFromJson({'currentReadingPage': 3});

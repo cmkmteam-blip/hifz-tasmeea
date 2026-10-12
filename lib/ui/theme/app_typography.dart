@@ -12,6 +12,10 @@ abstract final class AppFonts {
   /// (design/font_choice/display_fonts.png).
   static const String display = 'Amiri';
 
+  /// Latin letters IBM Plex Sans Arabic lacks (Turkish ğ ş İ, Hausa ɓ ɗ ƙ):
+  /// Noto Sans Latin Extended, used only for those glyphs.
+  static const List<String> fallback = ['NotoSansLatinExt'];
+
   /// Upstream mushaf fonts stay untouched.
   static const String mushafUthmani = 'Uthmanic';
 }
@@ -62,6 +66,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
 
     TextStyle ui(double size, double lh, FontWeight weight) => TextStyle(
       fontFamily: AppFonts.ui,
+      fontFamilyFallback: AppFonts.fallback,
       fontSize: size,
       height: h(size, lh),
       fontWeight: weight,
@@ -73,6 +78,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     // UI family keeps the Latin consistent.
     TextStyle display(double size, double lh) => TextStyle(
       fontFamily: arabic ? AppFonts.display : AppFonts.ui,
+      fontFamilyFallback: AppFonts.fallback,
       fontSize: size,
       height: h(size, lh),
       fontWeight: arabic ? FontWeight.w700 : FontWeight.w600,

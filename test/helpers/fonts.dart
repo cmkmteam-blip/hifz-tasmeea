@@ -11,6 +11,12 @@ Future<void> loadAppFonts() async {
       'fonts/ui/IBMPlexSansArabic-SemiBold.ttf',
       'fonts/ui/IBMPlexSansArabic-Bold.ttf',
     ],
+    'NotoSansLatinExt': [
+      'fonts/fallback/NotoSans-LatinExt-Regular.ttf',
+      'fonts/fallback/NotoSans-LatinExt-Medium.ttf',
+      'fonts/fallback/NotoSans-LatinExt-SemiBold.ttf',
+      'fonts/fallback/NotoSans-LatinExt-Bold.ttf',
+    ],
     'Amiri': [
       'fonts/display/Amiri-Regular.ttf',
       'fonts/display/Amiri-Bold.ttf',

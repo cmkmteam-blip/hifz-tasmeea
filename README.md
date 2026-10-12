@@ -16,7 +16,7 @@ A free, open-source, fully offline Android app that helps Arabic-speaking Muslim
 - **Recitation check (Tasmee')**: listens to you on the phone and shows which words you forgot or changed. *(In development.)*
 - **Halaqa (teacher mode)**: students on one phone, live listening, student files shared by WhatsApp/Telegram/Bluetooth, weekly report card, reciting to each other.
 - **Progress** and gentle daily reminders, only on days with something due.
-- Arabic first (right to left), English second. Paper, sepia and night themes.
+- Arabic first (right to left), then English, Indonesian, Urdu, Turkish and Hausa. Paper, sepia and night themes.
 
 ### Privacy
 No account, no ads, no analytics, no internet permission. Everything stays on the phone. Recordings are processed on the device and discarded. A file leaves the phone only when you share it yourself. See [PRIVACY.md](PRIVACY.md).
@@ -49,7 +49,7 @@ Release: put the upload key in `android/key.properties` (never committed), then 
 - **التسميع**: يستمع إليك على الهاتف ويبيّن الكلمات التي نسيتها أو بدّلتها. *(قيد التطوير.)*
 - **الحلقة (وضع المعلّم)**: طلاب على هاتف واحد، واستماع مباشر، وملف لكل طالب يُرسل عبر واتساب أو تيليجرام أو البلوتوث، وتقرير أسبوعي، وتسميع متبادل.
 - **التقدّم** وتذكير يومي هادئ في الأيام التي فيها مراجعة فقط.
-- العربية أولًا (من اليمين إلى اليسار)، والإنجليزية ثانيًا. مظهر الورق والسيبيا والليل.
+- العربية أولًا (من اليمين إلى اليسار)، ثم الإنجليزية والإندونيسية والأردية والتركية والهوسا. مظهر الورق والسيبيا والليل.
 
 ### الخصوصية
 لا حساب ولا إعلانات ولا تحليلات ولا إذن بالإنترنت. كل شيء يبقى على هاتفك، والتسجيل يُعالَج على الجهاز ثم يُحذف، ولا يخرج ملف إلا إذا أرسلته أنت. التفاصيل في [PRIVACY.md](PRIVACY.md).

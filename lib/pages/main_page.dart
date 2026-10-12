@@ -268,7 +268,7 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
     final appBrightness = Theme.of(context).brightness;
     final readingTheme = AppTheme.build(
       readingPalette(appBrightness),
-      arabic: AppNumbers.isArabic(context),
+      arabic: AppNumbers.isArabicScript(context),
     );
     return Theme(
       data: readingTheme,
@@ -373,7 +373,7 @@ class _ReaderTopBar extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final l = context.l10n;
-    final arabic = AppNumbers.isArabic(context);
+    final arabic = AppNumbers.isArabicScript(context);
     final mushaf = Settings.instance.mushaf;
     return Positioned(
       top: 0,
