@@ -57,3 +57,4 @@ tools/asr_source/
 tools/eval_audio/
 tools/asr_eval/.venv/
 tools/asr_eval/speed_probe.json
+tools/asr_eval/hyps_*.jsonl

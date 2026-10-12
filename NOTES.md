@@ -514,3 +514,53 @@ Not evaluated: Synthesium's `muaalem/` (MIT phrase judge, 2.4 GB fp32; a judge, 
 - **Caveat:** all three are correct recitations, so the result says nothing about detecting real mistakes. The only error test is synthetic (on 2:3): deleting word 4 flags word 4 only; replacing word 6 flags word 6 only; the true phonemes flag nothing.
 - Conclusion: word-level output is reliable only for ayahs where the chunk count matches. Across the Quran that is about one ayah in three, so Saboorhsn's output cannot yet serve as a general word-by-word transcript.
 - Still no decision; PLAN.md unchanged.
+
+## M9 wide model search (2026-10-12)
+
+Searched Hugging Face (all models with quran/quranic/tarteel/tajweed/recitation/qari/hafs, plus the authors Quran-Lab, Muno459, obadx, IqraEval, quranic-orgz, tarteel-ai, mohammed), GitHub (apps and engines), the sherpa-onnx `asr-models` release (498 assets), NVIDIA NeMo, arXiv, and Kaggle via web search. Model cards and LICENSE files are kept in `tools/asr_candidates/_cards/` (git-ignored).
+
+### Independent-ish evidence: Quran-Lab held-out leaderboard
+`Quran-Lab/quranic-asr-leaderboard` (public space, Apache-2.0) scores models on the same 600 held-out clips (200 clean studio, 200 unseen reciter, 200 real phone recordings `tlog`). It is run by the authors of two of the entries (Quran-Lab / Muno459), so treat their own rows with care. Open-vocabulary text models (WER %, all / phone):
+
+| Model | All | Phone (tlog) |
+|---|---|---|
+| Muno459 fastconformer-quran, offline (NPL-1.1, gated) | 5.41 | 8.88 |
+| mohammed fastconformer-quran-ar (CC-BY-4.0) | 6.95 | 15.12 |
+| deepdml whisper-base-quran (Apache-2.0) | 6.89 | 22.75 |
+| NVIDIA stt_ar_fastconformer_hybrid_large_pcd_v1.0 (CC-BY-4.0) | 7.44 | 16.77 |
+| tarteel-ai whisper-base-ar-quran (Apache-2.0) | 7.97 | 23.27 |
+| Tilawa v0.2.0 full-mixed ONNX = NVIDIA base, 88 MB | 8.60 | 17.62 |
+| Tarteel official app (closed) | 9.56 | 16.17 |
+| tarteel-ai whisper-tiny-ar-quran (Apache-2.0) | 13.02 | 36.03 |
+| General ASR (Whisper-large-v3, Chirp 3, ElevenLabs, Deepgram, MMS, Seamless, Qwen3-ASR and others) | 10–46 | 15–44 |
+
+Phoneme models with nearest-ayah retrieval score lower WER (Quran-Lab zipformer v3: 3.46 / 7.56), but retrieval snaps to a correct ayah and hides mistakes, so they are not comparable for a checker.
+
+### Candidates
+
+| Candidate | Output | Size | Licence (what was read) | Evidence | Runtime fit | Verdict |
+|---|---|---|---|---|---|---|
+| **Tilawa v0.2.0 `fastconformer_full_mixed.onnx`** (NVIDIA base, CTC branch, preprocessor inside the graph, int4/int8; exported by Cyberistic/offline-quran-validation) | Diacritized Arabic text | 88.3 MB (SHA-256 matches the release) | Weights: NVIDIA CC-BY-4.0 (model card; NVIDIA ships no LICENSE file; the card says commercial and non-commercial use). Tilawa repo: MIT (LICENSE read); its NOTICE says FastConformer assets are MIT / NVIDIA CC-BY-4.0. **Flag:** the exporting repo (Cyberistic) has no licence; re-exporting from NVIDIA's `.nemo` ourselves would remove that doubt | Leaderboard row for this exact file: 8.6 / 17.6. NVIDIA paper (arXiv 2507.13977, Table V): EveryAyah WER 5.73 % after removing train/test overlap. Ships offline in the Iqra Android app (MIT, via Tilawa) and QuranRecognitionKit (iOS, MIT). **Our 5 clips:** CER 0.038 / WER 0.147 raw; with 0.25 s lead and 0.5 s tail silence CER 0.006 / WER 0.029 (only miss: ذلك vs the project's ذالك, spelling) | onnxruntime only: raw 16 kHz float in, `log_probs` out, greedy CTC over `vocab.json`. No Dart log-mel front end needed. PC: 0.3–1.1 s for 4.5–18 s clips (4 threads) | **Recommended** |
+| Muno459/fastconformer-quran (and -streaming) | Text | 132 MB q8 | NPL-1.1 (manual gate) | Best text model on phone audio (8.88) | sherpa / onnxruntime | Best accuracy, but **no access** (401). Upgrade path if granted |
+| mohammed/fastconformer-quran-ar (+ `-onnx-int8`) | Text | 143 MB int8 | CC-BY-4.0 in the card only; **no LICENSE file** (flag) | Leaderboard 6.95 / 15.12. The card's 0.14 % WER is on the EveryAyah validation split, which shares reciters with training (inflated) | **Export broken:** the "joiner" file is a copy of NeMo's decoder+joint graph (it takes `targets`), so sherpa-onnx fails. Needs a re-export from the 459 MB `.nemo` (NeMo toolkit) | Drop-in upgrade of the recommended model if re-exported; modest gain (phone 15.1 vs 16.8) |
+| Tilawa zipformer `a0w-ep1-a0.5` (Quran-Lab v3 blended with a fine-tune on about 1,165 h including TLOG phone audio) | Tajweed phonemes | 69 MB int8 | NPL-1.2 (file read; share-alike, no charge) | PER 3.59 % on the 600 held-out clips (Quran-Lab v3: 4.45 %). Tilawa ships an MIT word tracker and a "correction mode" (skipped ayah, similar-verse substitution, omission) with a per-word phoneme lexicon (`prompter_quran.json`) | sherpa-onnx online zipformer2 CTC works (tested on v3). The tracker is TypeScript: needs a Dart port | Strong alternative; more work, NPL |
+| Quran-Lab zipformer v3/v3.1 (= Saboorhsn) | Phonemes | 73 MB | NPL-1.2, gated at source | See the earlier sections | as above | Superseded by Tilawa a0w |
+| Synthesium transducer (NVIDIA base, RNNT branch) | Text | 190 MB | CC-BY-4.0 | Near-empty output here, while the same base model's CTC branch works | Export or sherpa issue | Drop this artefact |
+| tarteel-ai whisper-tiny / base | Text | 39M / 74M params (about 40 / 75 MB int8) | Apache-2.0 in the card; no LICENSE file | Phone WER 36.0 / 23.3 | sherpa-onnx Whisper | Too weak on phone audio |
+| deepdml whisper-base-ar-quran-mix(-norm) | Text | 74M params | Apache-2.0 card | 6.89 all but 22.75 phone | Whisper | Too weak on phone audio |
+| obadx muaalem-model-v3_2 (arXiv 2509.00094, ICML 2026) | Phonemes + tajweed attributes | 606M params, 2.4 GB fp32 / 1.2 GB fp16 | MIT (card; GitHub repo MIT; LICENSE copy in Synthesium) | Paper: PER 0.16–0.21 % on its test set, 1.94 % on qdat_bench, tajweed F1 75.8 % (expert male reciters only) | Far over the size budget. Small variants (v3-mini, w2v2-384, whisper-encoder-small, streaming-rnn-v0) are published **without weights**; `muaalem-edge-bench` is a TODO list; the Rust SDK is in progress | Not deployable yet; revisit for tajweed hints |
+| TBOGamer22/wav2vec2-quran-phonetics | Phonemes | 95M params (378 MB fp32) | Apache-2.0 card | Single-word clips, random 90/10 split, no held-out number | ORT | Weak evidence |
+| quranic-orgz omni-ctc-ipa | IPA | 1.26 GB | **CC-BY-NC-4.0** | — | — | Rejected (NC) |
+| rabah2026 v2 / v_final, and mostafanewir70's q4 ONNX of it | Text | 1.26 GB / 241 MB | Unclear (no LICENSE file) | Card only | ORT | Rejected (licence) |
+| IqraEval baselines (wav2vec2 / HuBERT / WavLM base) | MSA phonemes | about 600 MB checkpoint | Apache-2.0 card | Built for MSA reading of Quranic text (QuranMB); baseline F1 about 0.44 | — | Not Hafs recitation |
+| sherpa-onnx pretrained models | — | — | Apache-2.0 | No Quran model; only general Arabic (Moonshine-base-ar, Dolphin), which degrade on recitation | — | None |
+| arXiv 2606.19747 (wav2vec2 / HuBERT / XLS-R, 870 h) | — | — | — | WER 0.08 / 0.11 | No weights released | Not available |
+
+### Mistake controls on real audio (Tilawa FastConformer, clip 2_4, `tools/asr_eval/splice_controls.py`)
+- Original: no flags.
+- Word 9 (قبلك) replaced by the audio of word 5: flagged **wrong** on word 9 only (output "قبيك").
+- Word 5 (إليك) cut out: flagged **missing**, but words 3–4 were also lost from the output, so 3 words were flagged instead of 1. The cut is an abrupt splice (harsher than a real skip), but over-flagging near a skip is a real risk.
+- Implication for M9: free decoding alone will over-flag on phone audio (phone WER about 17 %). The checker should also score the expected words against the CTC output (forced alignment or per-word CTC score, as Tilawa and Cyberistic do with CTC re-ranking) and flag a word only when both disagree. The 0.25 s / 0.5 s padding was chosen on these five clips (three settings tried).
+
+### Recommendation (not a decision; PLAN.md unchanged)
+Use **Tilawa v0.2.0 `fastconformer_full_mixed.onnx`** (NVIDIA FastConformer, CC-BY-4.0, 88 MB) through onnxruntime, with greedy CTC plus expected-text scoring. Credit NVIDIA (CC-BY-4.0, and state the int4/int8 export) and Tilawa (MIT). Upgrade paths with the same architecture and runtime: a clean re-export of mohammed's Quran fine-tune, or Muno459's model if access is granted.
