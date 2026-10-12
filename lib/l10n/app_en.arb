@@ -417,7 +417,7 @@
   "surahTestAllGood": "Nothing to repeat, may Allah bless you.",
   "tasmeeTitle": "Recitation check",
   "@tasmeeTitle": {},
-  "tasmeeIntro": "The checker listens to your recitation, compares it with the ayah you choose, and shows the words that were right, missing or wrong. Your audio stays on this phone: it is not saved or sent anywhere.",
+  "tasmeeIntro": "Choose the surah and range, then recite from memory. The checker finds correct, missing and wrong words and shows an evaluation per ayah. Your audio stays on this phone and is not saved or sent.",
   "@tasmeeIntro": {},
   "tasmeeNotInstalledTitle": "The recitation model is needed first",
   "@tasmeeNotInstalledTitle": {},
@@ -478,5 +478,34 @@
   "tasmeeCountAdded": "added",
   "@tasmeeCountAdded": {},
   "tasmeeDisclaimer": "The checker is an aid and does not replace a teacher. Hafs only.",
-  "@tasmeeDisclaimer": {}
+  "@tasmeeDisclaimer": {},
+  "tasmeeFrom": "From ayah",
+  "@tasmeeFrom": {},
+  "tasmeeTo": "To ayah",
+  "@tasmeeTo": {},
+  "tasmeeHiddenNote": "Recite from memory. The text stays hidden while you recite; the evaluation appears when you finish.",
+  "@tasmeeHiddenNote": {},
+  "tasmeeLiveAlert": "Alert: mistake in ayah {ayah}, word “{word}”",
+  "@tasmeeLiveAlert": {
+    "placeholders": {
+      "ayah": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "tasmeeEvaluationTitle": "Evaluation",
+  "@tasmeeEvaluationTitle": {},
+  "tasmeeAyahHeader": "Ayah {n}",
+  "@tasmeeAyahHeader": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tasmeeRestart": "New recitation",
+  "@tasmeeRestart": {}
 }

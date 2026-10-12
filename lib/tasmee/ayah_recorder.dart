@@ -35,6 +35,9 @@ class AyahRecorder {
     });
   }
 
+  /// Everything recorded so far, without stopping (for live checks).
+  Float32List snapshot() => pcm16ToFloat32(_pcm.toBytes());
+
   /// Stops and returns everything recorded since [start].
   Future<Float32List> stop() async {
     await _recorder.stop();

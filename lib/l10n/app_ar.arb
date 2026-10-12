@@ -1243,7 +1243,7 @@
   "@surahTestAllGood": {},
   "tasmeeTitle": "التسميع",
   "@tasmeeTitle": {},
-  "tasmeeIntro": "يستمع المدقق إلى تلاوتك ويقارنها بالآية التي تختارها، ثم يُظهر الكلمات الصحيحة والناقصة والمبدّلة. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.",
+  "tasmeeIntro": "اختر السورة والمدى، ثم سمّع من حفظك. يكتشف المدقق الكلمات الصحيحة والناقصة والمبدّلة، ويعرض التقييم لكل آية. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.",
   "@tasmeeIntro": {},
   "tasmeeNotInstalledTitle": "يلزم ملف النموذج أولًا",
   "@tasmeeNotInstalledTitle": {},
@@ -1304,5 +1304,34 @@
   "tasmeeCountAdded": "زائدة",
   "@tasmeeCountAdded": {},
   "tasmeeDisclaimer": "المدقق مساعد ولا يغني عن المعلم. يعمل مع رواية حفص فقط.",
-  "@tasmeeDisclaimer": {}
+  "@tasmeeDisclaimer": {},
+  "tasmeeFrom": "من الآية",
+  "@tasmeeFrom": {},
+  "tasmeeTo": "إلى الآية",
+  "@tasmeeTo": {},
+  "tasmeeHiddenNote": "سمّع من حفظك. النص مخفي أثناء التسميع، والتقييم يظهر بعد أن تنهي.",
+  "@tasmeeHiddenNote": {},
+  "tasmeeLiveAlert": "تنبيه: خطأ في الآية {ayah}، الكلمة «{word}»",
+  "@tasmeeLiveAlert": {
+    "placeholders": {
+      "ayah": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "tasmeeEvaluationTitle": "التقييم",
+  "@tasmeeEvaluationTitle": {},
+  "tasmeeAyahHeader": "الآية {n}",
+  "@tasmeeAyahHeader": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tasmeeRestart": "تسميع جديد",
+  "@tasmeeRestart": {}
 }

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show HapticFeedback, rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 import '../../app/l10n.dart';
@@ -15,12 +15,17 @@ import '../../tasmee/recognizer.dart';
 import '../../tasmee/word_align.dart';
 import '../../ui/components/components.dart';
 
-/// Recitation check (PLAN 11): pick an ayah, recite it, see the words that
-/// were right, missing or wrong. Everything runs on this phone.
 /// Offer the manual "choose the model file" sideload in the screen. Off for
 /// this build: the bundled model is the default and installs on first use.
 const bool _sideloadOption = false;
 
+/// How often the live check re-reads the recording (PLAN 11.6, live alerts).
+const _liveInterval = Duration(seconds: 8);
+
+/// Recitation check (PLAN 11): choose a surah and a range, recite it from
+/// memory with the text hidden, then see every mistake per ayah. A mistake
+/// can be announced while the student recites, once the next words are
+/// recited correctly. Everything runs on this phone.
 class TasmeeScreen extends StatefulWidget {
   const TasmeeScreen({super.key, this.modelRoot});
 
@@ -40,6 +45,9 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   // the screen.
   AyahRecorder? _recorder;
   StreamSubscription<double>? _levelSub;
+  Timer? _liveTimer;
+  bool _liveBusy = false;
+  final Set<int> _announced = {};
 
   AsrModelStore? _store;
   AsrWorker? _worker;
@@ -52,9 +60,14 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   bool _permissionExplained = false;
   RecordState _state = RecordState.idle;
   double _level = 0;
+
+  // Selection: surah index (0-based) and the ayah range (1-based, inclusive).
   int _surah = 0;
-  int _ayah = 1;
-  AyahCheck? _check;
+  int _from = 1;
+  int _to = 1;
+
+  LiveMistake? _alert;
+  RangeCheck? _result;
   String? _error;
 
   @override
@@ -99,16 +112,24 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
 
   @override
   void dispose() {
+    _liveTimer?.cancel();
     _levelSub?.cancel();
     _worker?.dispose();
     _recorder?.dispose();
     super.dispose();
   }
 
-  String get _ayahText {
-    final index = toAbsoluteAyahOffset(_surah, _ayah - 1);
-    return _mushaf![index];
-  }
+  /// The ayahs of the chosen range, in order, with their numbers.
+  List<({int ayah, String text})> get _rangeAyahs => [
+    for (var a = _from; a <= _to; a++)
+      (ayah: a, text: _mushaf![toAbsoluteAyahOffset(_surah, a - 1)]),
+  ];
+
+  Future<AsrWorker> _ensureWorker() async =>
+      _worker ??= await AsrWorker.start(
+        modelPath: _store!.model.path,
+        tokensPath: _store!.tokens.path,
+      );
 
   /// Sideload option: used only when [_sideloadOption] is on.
   Future<void> _import(L10n l) async {
@@ -137,7 +158,11 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   }
 
   Future<void> _startRecording(L10n l) async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _result = null;
+      _alert = null;
+    });
     if (!_permissionExplained) {
       final agreed = await showDialog<bool>(
         context: context,
@@ -165,19 +190,50 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       if (mounted) setState(() => _error = l.tasmeePermissionDenied);
       return;
     }
+    try {
+      await _ensureWorker();
+    } catch (_) {
+      if (mounted) setState(() => _error = l.tasmeeFailed);
+      return;
+    }
     await recorder.start();
+    _announced.clear();
     _levelSub = recorder.levels.listen((v) {
       if (mounted) setState(() => _level = v);
     });
-    if (mounted) {
-      setState(() {
-        _state = RecordState.listening;
-        _check = null;
-      });
+    _liveTimer = Timer.periodic(_liveInterval, (_) => _liveCheck());
+    if (mounted) setState(() => _state = RecordState.listening);
+  }
+
+  /// Re-reads what was recorded so far and announces a mistake once it is
+  /// confirmed by the words after it. Skipped while a check is running.
+  Future<void> _liveCheck() async {
+    final recorder = _recorder;
+    if (_liveBusy || recorder == null || _state != RecordState.listening) {
+      return;
+    }
+    _liveBusy = true;
+    try {
+      final worker = await _ensureWorker();
+      final text = await worker.transcribe(recorder.snapshot());
+      if (!mounted || _state != RecordState.listening) return;
+      final check = checkRange(ayahs: _rangeAyahs, transcript: text);
+      final mistake = nextLiveMistake(check, announced: _announced);
+      if (mistake != null) {
+        _announced.add(mistake.index);
+        HapticFeedback.heavyImpact();
+        setState(() => _alert = mistake);
+      }
+    } catch (_) {
+      // A failed live check is skipped; the final evaluation still runs.
+    } finally {
+      _liveBusy = false;
     }
   }
 
   Future<void> _finishRecording(L10n l) async {
+    _liveTimer?.cancel();
+    _liveTimer = null;
     await _levelSub?.cancel();
     _levelSub = null;
     setState(() {
@@ -186,18 +242,14 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
     });
     final samples = await _recorder!.stop();
     try {
-      _worker ??= await AsrWorker.start(
-        modelPath: _store!.model.path,
-        tokensPath: _store!.tokens.path,
-      );
-      final text = await _worker!.transcribe(samples);
+      final worker = await _ensureWorker();
+      final text = await worker.transcribe(samples);
       if (!mounted) return;
       setState(() {
         _state = RecordState.idle;
-        _check =
-            text.isEmpty
-                ? null
-                : checkAyah(ayahText: _ayahText, transcript: text);
+        _alert = null;
+        _result =
+            text.isEmpty ? null : checkRange(ayahs: _rangeAyahs, transcript: text);
         if (text.isEmpty) _error = l.tasmeeEmptyTranscript;
       });
     } catch (_) {
@@ -292,50 +344,64 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   }
 
   List<Widget> _checker(L10n l) {
-    final check = _check;
+    final idle = _state == RecordState.idle;
+    final ayahCount = surahDataForIdx(_surah).ayahCount;
     return [
+      DropdownButtonFormField<int>(
+        initialValue: _surah,
+        decoration: InputDecoration(labelText: l.tasmeeSurah),
+        items: [
+          for (var i = 0; i < 114; i++)
+            DropdownMenuItem(
+              value: i,
+              child: Text(surahDataForIdx(i, arabic: true).name),
+            ),
+        ],
+        onChanged:
+            idle
+                ? (v) => setState(() {
+                  _surah = v ?? 0;
+                  _from = 1;
+                  _to = 1;
+                  _result = null;
+                })
+                : null,
+      ),
+      const Gap(AppSpace.s12),
       Row(
         children: [
           Expanded(
             child: DropdownButtonFormField<int>(
-              initialValue: _surah,
-              decoration: InputDecoration(labelText: l.tasmeeSurah),
+              initialValue: _from,
+              decoration: InputDecoration(labelText: l.tasmeeFrom),
               items: [
-                for (var i = 0; i < 114; i++)
-                  DropdownMenuItem(
-                    value: i,
-                    child: Text(surahDataForIdx(i, arabic: true).name),
-                  ),
+                for (var a = 1; a <= ayahCount; a++)
+                  DropdownMenuItem(value: a, child: Text('$a')),
               ],
               onChanged:
-                  _state == RecordState.idle
+                  idle
                       ? (v) => setState(() {
-                        _surah = v ?? 0;
-                        _ayah = 1;
-                        _check = null;
+                        _from = v ?? 1;
+                        if (_to < _from) _to = _from;
+                        _result = null;
                       })
                       : null,
             ),
           ),
           const Gap(AppSpace.s12),
-          SizedBox(
-            width: 110,
+          Expanded(
             child: DropdownButtonFormField<int>(
-              initialValue: _ayah,
-              decoration: InputDecoration(labelText: l.tasmeeAyah),
+              initialValue: _to,
+              decoration: InputDecoration(labelText: l.tasmeeTo),
               items: [
-                for (
-                  var a = 1;
-                  a <= surahDataForIdx(_surah).ayahCount;
-                  a++
-                )
+                for (var a = _from; a <= ayahCount; a++)
                   DropdownMenuItem(value: a, child: Text('$a')),
               ],
               onChanged:
-                  _state == RecordState.idle
+                  idle
                       ? (v) => setState(() {
-                        _ayah = v ?? 1;
-                        _check = null;
+                        _to = v ?? _from;
+                        _result = null;
                       })
                       : null,
             ),
@@ -343,13 +409,7 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
         ],
       ),
       const Gap(AppSpace.s16),
-      AppCard(
-        child: Text(
-          _ayahText,
-          textDirection: TextDirection.rtl,
-          style: context.text.body,
-        ),
-      ),
+      AppCard(child: Text(l.tasmeeHiddenNote, style: context.text.body)),
       const Gap(AppSpace.s24),
       Center(
         child: RecordButton(
@@ -377,9 +437,20 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
           style: context.text.label,
         ),
       ),
-      if (check != null) ...[
+      if (_alert != null) ...[
+        const Gap(AppSpace.s16),
+        AppCard(
+          child: Text(
+            l.tasmeeLiveAlert('${_alert!.ayah}', _alert!.word),
+            style: context.text.bodyStrong.copyWith(
+              color: context.colors.mistake,
+            ),
+          ),
+        ),
+      ],
+      if (_result != null) ...[
         const Gap(AppSpace.s24),
-        _result(l, check),
+        _evaluation(l, _result!),
       ],
       const Gap(AppSpace.s24),
       Center(
@@ -391,61 +462,59 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
     ];
   }
 
-  Widget _result(L10n l, AyahCheck check) {
-    final tokens = <Widget>[];
-    for (final op in check.ops) {
-      switch (op.result) {
-        case WordResult.correct:
-          tokens.add(
-            WordToken(
-              word: check.reference[op.ref],
-              state: WordState.asrCorrect,
-            ),
-          );
-        case WordResult.missing:
-          tokens.add(
-            WordToken(
-              word: check.reference[op.ref],
-              state: WordState.asrMissing,
-            ),
-          );
-        case WordResult.substituted:
-          tokens.add(
-            WordToken(
-              word: op.heard!,
-              state: WordState.asrSubstituted,
-              semanticLabel: check.reference[op.ref],
-            ),
-          );
-        case WordResult.inserted:
-          tokens.add(
-            WordToken(
-              word: op.heard!,
-              state: WordState.mistake,
-              mistakeType: MistakeMark.added,
-            ),
-          );
-      }
-    }
+  /// The evaluation after the recitation: each ayah with its words, marked
+  /// correct, missing or wrong. The text of an ayah appears only here.
+  Widget _evaluation(L10n l, RangeCheck r) {
+    final statuses = r.statuses;
+    final per = r.perAyah();
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.tasmeeResultTitle, style: context.text.heading),
+          Text(l.tasmeeEvaluationTitle, style: context.text.heading),
           const Gap(AppSpace.s8),
           Text(
-            l.tasmeeAccuracy('${(check.accuracy * 100).round()}'),
+            l.tasmeeAccuracy('${(r.accuracy * 100).round()}'),
             style: context.text.numeric,
           ),
-          const Gap(AppSpace.s12),
-          Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: tokens),
-          const Gap(AppSpace.s12),
-          Text(
-            '${l.tasmeeCountCorrect}: ${check.count(WordResult.correct)}  ·  '
-            '${l.tasmeeCountMissing}: ${check.count(WordResult.missing)}  ·  '
-            '${l.tasmeeCountSubstituted}: ${check.count(WordResult.substituted)}  ·  '
-            '${l.tasmeeCountAdded}: ${check.count(WordResult.inserted)}',
-            style: context.text.caption,
+          for (final ayah in r.ayahs) ...[
+            const Gap(AppSpace.s16),
+            Text(l.tasmeeAyahHeader('$ayah'), style: context.text.bodyStrong),
+            const Gap(AppSpace.s8),
+            Wrap(
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
+              children: [
+                for (var i = 0; i < r.words.length; i++)
+                  if (r.words[i].ayah == ayah)
+                    WordToken(
+                      word: r.words[i].word,
+                      state: switch (statuses[i]) {
+                        WordResult.correct => WordState.asrCorrect,
+                        WordResult.substituted => WordState.asrSubstituted,
+                        _ => WordState.asrMissing,
+                      },
+                    ),
+              ],
+            ),
+            const Gap(AppSpace.s4),
+            Text(
+              '${l.tasmeeCountCorrect}: ${per[ayah]![WordResult.correct]}  ·  '
+              '${l.tasmeeCountMissing}: ${per[ayah]![WordResult.missing]}  ·  '
+              '${l.tasmeeCountSubstituted}: ${per[ayah]![WordResult.substituted]}  ·  '
+              '${l.tasmeeCountAdded}: ${per[ayah]![WordResult.inserted]}',
+              style: context.text.caption,
+            ),
+          ],
+          const Gap(AppSpace.s16),
+          SecondaryButton(
+            label: l.tasmeeRestart,
+            onPressed:
+                () => setState(() {
+                  _result = null;
+                  _alert = null;
+                }),
+            expand: true,
           ),
         ],
       ),

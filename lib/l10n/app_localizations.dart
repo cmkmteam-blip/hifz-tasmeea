@@ -2604,7 +2604,7 @@ abstract class L10n {
   /// No description provided for @tasmeeIntro.
   ///
   /// In ar, this message translates to:
-  /// **'يستمع المدقق إلى تلاوتك ويقارنها بالآية التي تختارها، ثم يُظهر الكلمات الصحيحة والناقصة والمبدّلة. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.'**
+  /// **'اختر السورة والمدى، ثم سمّع من حفظك. يكتشف المدقق الكلمات الصحيحة والناقصة والمبدّلة، ويعرض التقييم لكل آية. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.'**
   String get tasmeeIntro;
 
   /// No description provided for @tasmeeNotInstalledTitle.
@@ -2768,6 +2768,48 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'المدقق مساعد ولا يغني عن المعلم. يعمل مع رواية حفص فقط.'**
   String get tasmeeDisclaimer;
+
+  /// No description provided for @tasmeeFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية'**
+  String get tasmeeFrom;
+
+  /// No description provided for @tasmeeTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الآية'**
+  String get tasmeeTo;
+
+  /// No description provided for @tasmeeHiddenNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع من حفظك. النص مخفي أثناء التسميع، والتقييم يظهر بعد أن تنهي.'**
+  String get tasmeeHiddenNote;
+
+  /// No description provided for @tasmeeLiveAlert.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: خطأ في الآية {ayah}، الكلمة «{word}»'**
+  String tasmeeLiveAlert(String ayah, String word);
+
+  /// No description provided for @tasmeeEvaluationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم'**
+  String get tasmeeEvaluationTitle;
+
+  /// No description provided for @tasmeeAyahHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {n}'**
+  String tasmeeAyahHeader(String n);
+
+  /// No description provided for @tasmeeRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع جديد'**
+  String get tasmeeRestart;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

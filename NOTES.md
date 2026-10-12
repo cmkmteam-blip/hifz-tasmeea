@@ -665,3 +665,23 @@ The recitation model now ships **inside the app** as a Flutter asset, so the stu
 **Not done.**
 - The recitation check itself has not been run on the phone (needs a tap through More → التسميع → choose ayah → record).
 - PLAN.md is unchanged (Play asset pack decision left to the owner).
+
+## M9: memorization mode (2026-10-12, owner's test on the phone)
+
+Owner's feedback after the first on-device test: the recognition works, but the screen must test memorization, not reading:
+- He chooses a surah and a range (example: Yusuf 5–16) and recites from memory. **The text stays hidden while he recites.**
+- **Evaluation at the end, per ayah**: each word correct, missing or wrong, grouped by ayah, with counts.
+- **Live alert** (optional, on by default): a mistake is announced while he recites (haptic + a line naming the ayah and the word). A mistake is announced only after the next 3 words were recited correctly, so the recognizer has heard them.
+- The earlier display showed ayah text with the words run together (the project text separates words with a zero-width non-joiner). The text is now shown only in the evaluation, one word per token.
+
+Implementation:
+- `lib/tasmee/ayah_check.dart`: `checkRange` aligns the words of a whole range as one stream (each word tagged with its ayah); `RangeCheck.perAyah()`; `nextLiveMistake` (announcement rule above).
+- `lib/tasmee/ayah_recorder.dart`: `snapshot()` reads the recording so far without stopping.
+- `lib/screens/tasmee/tasmee_screen.dart`: range selection, hidden-text recording, a live check every 8 s (skipped while a check runs), final evaluation per ayah, "new recitation".
+- Strings: `tasmeeFrom`, `tasmeeTo`, `tasmeeHiddenNote`, `tasmeeLiveAlert`, `tasmeeEvaluationTitle`, `tasmeeAyahHeader`, `tasmeeRestart`; intro text updated (Arabic and English; other locales fall back to Arabic until reviewed).
+
+Tests: `test/tasmee/range_check_test.dart` (7 tests: range as one stream, per-ayah counts, early stop, live rule, newest words never announced). Screen test: an installed model opens to the checker, Arabic and English (with a taller test surface, since the English page is longer).
+
+Notes for the next round:
+- A long range (for example 12 ayahs, about 60–90 s of audio) is decoded in one pass on the phone. The live check re-decodes the whole recording every 8 s, which gets slower as the recording grows. The phone timing is not measured yet.
+- Live alerts depend on the recognizer hearing the words; a word still in progress is not announced.

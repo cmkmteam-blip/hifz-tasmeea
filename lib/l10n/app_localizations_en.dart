@@ -1472,7 +1472,7 @@ class L10nEn extends L10n {
 
   @override
   String get tasmeeIntro =>
-      'The checker listens to your recitation, compares it with the ayah you choose, and shows the words that were right, missing or wrong. Your audio stays on this phone: it is not saved or sent anywhere.';
+      'Choose the surah and range, then recite from memory. The checker finds correct, missing and wrong words and shows an evaluation per ayah. Your audio stays on this phone and is not saved or sent.';
 
   @override
   String get tasmeeNotInstalledTitle => 'The recitation model is needed first';
@@ -1561,4 +1561,30 @@ class L10nEn extends L10n {
   @override
   String get tasmeeDisclaimer =>
       'The checker is an aid and does not replace a teacher. Hafs only.';
+
+  @override
+  String get tasmeeFrom => 'From ayah';
+
+  @override
+  String get tasmeeTo => 'To ayah';
+
+  @override
+  String get tasmeeHiddenNote =>
+      'Recite from memory. The text stays hidden while you recite; the evaluation appears when you finish.';
+
+  @override
+  String tasmeeLiveAlert(String ayah, String word) {
+    return 'Alert: mistake in ayah $ayah, word “$word”';
+  }
+
+  @override
+  String get tasmeeEvaluationTitle => 'Evaluation';
+
+  @override
+  String tasmeeAyahHeader(String n) {
+    return 'Ayah $n';
+  }
+
+  @override
+  String get tasmeeRestart => 'New recitation';
 }

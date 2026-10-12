@@ -1480,7 +1480,7 @@ class L10nHa extends L10n {
 
   @override
   String get tasmeeIntro =>
-      'يستمع المدقق إلى تلاوتك ويقارنها بالآية التي تختارها، ثم يُظهر الكلمات الصحيحة والناقصة والمبدّلة. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.';
+      'اختر السورة والمدى، ثم سمّع من حفظك. يكتشف المدقق الكلمات الصحيحة والناقصة والمبدّلة، ويعرض التقييم لكل آية. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.';
 
   @override
   String get tasmeeNotInstalledTitle => 'يلزم ملف النموذج أولًا';
@@ -1568,4 +1568,30 @@ class L10nHa extends L10n {
   @override
   String get tasmeeDisclaimer =>
       'المدقق مساعد ولا يغني عن المعلم. يعمل مع رواية حفص فقط.';
+
+  @override
+  String get tasmeeFrom => 'من الآية';
+
+  @override
+  String get tasmeeTo => 'إلى الآية';
+
+  @override
+  String get tasmeeHiddenNote =>
+      'سمّع من حفظك. النص مخفي أثناء التسميع، والتقييم يظهر بعد أن تنهي.';
+
+  @override
+  String tasmeeLiveAlert(String ayah, String word) {
+    return 'تنبيه: خطأ في الآية $ayah، الكلمة «$word»';
+  }
+
+  @override
+  String get tasmeeEvaluationTitle => 'التقييم';
+
+  @override
+  String tasmeeAyahHeader(String n) {
+    return 'الآية $n';
+  }
+
+  @override
+  String get tasmeeRestart => 'تسميع جديد';
 }

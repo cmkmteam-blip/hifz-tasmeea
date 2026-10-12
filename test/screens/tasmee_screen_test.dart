@@ -44,13 +44,15 @@ void main() {
   testWidgets('an installed model opens straight to the checker, in Arabic and English', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(400, 800));
+    await tester.binding.setSurfaceSize(const Size(400, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     for (final name in ['model.q8.sherpa.onnx', 'tokens.txt', 'LICENSE-NPL-1.1.txt']) {
       File('${root.path}/$name').writeAsStringSync('x');
     }
     for (final locale in const [Locale('ar'), Locale('en')]) {
-      await tester.pumpWidget(_app(TasmeeScreen(modelRoot: root), locale));
+      await tester.pumpWidget(
+        _app(TasmeeScreen(key: ValueKey(locale), modelRoot: root), locale),
+      );
       final l = await tester.runAsync(() async => L10n.delegate.load(locale));
       await _until(tester, find.text(l!.tasmeeRecord));
       expect(find.text(l.tasmeeRecord), findsOneWidget, reason: locale.languageCode);
