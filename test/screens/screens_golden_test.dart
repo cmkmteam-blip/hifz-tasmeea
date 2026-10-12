@@ -3,6 +3,7 @@
 //
 //   flutter test test/screens --update-goldens
 import 'dart:async';
+import 'dart:math';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
-import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
+import 'package:quran_memorization_helper/data/database.dart' show MistakeType, uidRandomForTest;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/halaqa/halaqa.dart';
 import 'package:quran_memorization_helper/review/review_context.dart';
@@ -572,6 +573,8 @@ void main() {
   Future<void> halaqa() async {
     _seedUser();
     Settings.instance.teacherMode = true;
+    // Same uids, so the same avatar colours, on every run.
+    uidRandomForTest = Random(7);
     await HifzStore.instance.openInMemory();
     final h = Halaqa.instance..reset();
     final juz30 = MemorizedPages.forJuz([29], Mushaf.Uthmani15Line);

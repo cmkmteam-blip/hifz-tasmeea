@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 part 'database.g.dart';
 
@@ -71,9 +72,14 @@ class Profiles extends Table {
   DateTimeColumn get archivedAt => dateTime().nullable()();
 }
 
+/// Source of profile uids; screenshot tests set a seeded one so the
+/// avatars (coloured from the uid) are the same on every run.
+@visibleForTesting
+Random? uidRandomForTest;
+
 /// 128 random bits as hex.
 String newProfileUid() {
-  final r = Random.secure();
+  final r = uidRandomForTest ?? Random.secure();
   return [
     for (var i = 0; i < 16; i++)
       r.nextInt(256).toRadixString(16).padLeft(2, '0'),
