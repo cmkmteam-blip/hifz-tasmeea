@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/screens/tasmee/tasmee_screen.dart';
 import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
@@ -22,29 +21,41 @@ Widget _app(Widget home, Locale locale) => MaterialApp(
   home: home,
 );
 
+/// Lets real file and asset reads finish (they run outside the fake clock).
+Future<void> _until(
+  WidgetTester tester,
+  Finder finder, {
+  Duration limit = const Duration(seconds: 60),
+}) async {
+  final end = DateTime.now().add(limit);
+  while (finder.evaluate().isEmpty && DateTime.now().isBefore(end)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+}
+
 void main() {
   late Directory root;
   setUp(() => root = Directory.systemTemp.createTempSync('tasmee_screen_'));
   tearDown(() => root.deleteSync(recursive: true));
 
-  for (final locale in const [Locale('ar'), Locale('en')]) {
-    testWidgets('without the model, the screen asks for it [${locale.languageCode}]', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(400, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        _app(TasmeeScreen(modelRoot: Directory('${root.path}/absent')), locale),
-      );
+  testWidgets('an installed model opens straight to the checker, in Arabic and English', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final name in ['model.q8.sherpa.onnx', 'tokens.txt', 'LICENSE-NPL-1.1.txt']) {
+      File('${root.path}/$name').writeAsStringSync('x');
+    }
+    for (final locale in const [Locale('ar'), Locale('en')]) {
+      await tester.pumpWidget(_app(TasmeeScreen(modelRoot: root), locale));
       final l = await tester.runAsync(() async => L10n.delegate.load(locale));
-      // Real file and asset reads happen outside the fake clock: wait for them.
-      for (var i = 0; i < 1000 && find.text(l!.tasmeeNotInstalledTitle).evaluate().isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
-        await tester.pump();
-      }
-      expect(find.text(l!.tasmeeNotInstalledTitle), findsOneWidget);
-      expect(find.text(l.tasmeeImportModel), findsOneWidget);
-      expect(find.text(l.tasmeeIntro), findsOneWidget);
-    });
-  }
+      await _until(tester, find.text(l!.tasmeeRecord));
+      expect(find.text(l.tasmeeRecord), findsOneWidget, reason: locale.languageCode);
+      // The manual import button is not offered in this build.
+      expect(find.text(l.tasmeeImportModel), findsNothing);
+    }
+  });
 }

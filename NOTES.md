@@ -643,3 +643,25 @@ Owner approval (2026-10-12): use Muno459/fastconformer-quran q8 under NPL-1.1 fo
 2. Test the recitation check on a real phone (USB debugging). The emulator is still blocked by the hypervisor driver; this has not been run on any device yet.
 3. Native review of the 29 Tasmee strings in Indonesian, Hausa, Turkish and Urdu (they fall back to Arabic until reviewed).
 4. (Optional, for the deliberate-error smoke test) record two clips with deliberate mistakes into `tools/eval_audio/`.
+
+## M9 build: bundled model (2026-10-12)
+
+The recitation model now ships **inside the app** as a Flutter asset, so the student needs no import. The manual "choose the model file" button is hidden for this build (`_sideloadOption = false` in `lib/screens/tasmee/tasmee_screen.dart`); the sideload code path (`AsrModelStore.installFrom`) is kept.
+
+**Build step (required before every build).** The model is never committed (NPL-1.1 file, 132 MB, git-ignored).
+1. Keep the model at `tools/asr_candidates/muno459/sherpa/model.q8.sherpa.onnx` (git-ignored).
+2. Run `bash tools/prepare_asr_asset.sh` from the repository root (Git Bash). It copies the model to `assets/asr/model.q8.onnx` (git-ignored) and checks the SHA-256 (`87d25ba5…f3288`). It fails if the hash differs.
+3. Then `flutter build apk`. Without step 2 the build fails, because `pubspec.yaml` lists the asset.
+
+**First use.** The screen copies the bundled model into the app's support folder, checks the SHA-256 on the phone, and only then makes it active. A file that fails the check is deleted. The tokens and licence are written alongside.
+
+**Build results.**
+- Debug APK: 335,740,227 bytes (about 336 MB). This debug build includes all ABIs and the debug runtime; the release size is not measured yet.
+- Release manifest: POST_NOTIFICATIONS, RECORD_AUDIO and the plugin's internal permission only. **No INTERNET.**
+- Installed on Samsung SM_A346E (Galaxy A34, Android); the app starts with no crash in the log.
+
+**Tests.** Store test: bundled install and SHA-256 check (passes; needs the copied asset). Screen test: an installed model opens straight to the checker, in Arabic and English (passes). A widget test for the empty-folder first run was removed: in the widget harness the 132 MB asset copy did not finish within the limit. The store test covers the copy and check; the first run on the phone is the real test of that path, and its timing is **not measured yet**.
+
+**Not done.**
+- The recitation check itself has not been run on the phone (needs a tap through More → التسميع → choose ayah → record).
+- PLAN.md is unchanged (Play asset pack decision left to the owner).

@@ -16,6 +16,9 @@ const asrLicenseFileName = 'LICENSE-NPL-1.1.txt';
 const asrModelSha256 =
     '87d25ba57f35192c55aaf5e7c15362afefc5f72dd74f0bf5088810e4190f3288';
 
+/// The bundled model (default path). Copied into the app by the build step
+/// (tools/prepare_asr_asset.sh); git ignores the file itself (PLAN 11.3).
+const asrModelAsset = 'assets/asr/model.q8.onnx';
 const asrTokensAsset = 'assets/asr/tokens.txt';
 const asrLicenseAsset = 'assets/asr/LICENSE-NPL-1.1.txt';
 
@@ -43,8 +46,30 @@ class AsrModelStore {
   Future<bool> isInstalled() async =>
       await model.exists() && await tokens.exists() && await license.exists();
 
-  /// Checks [source] against [asrModelSha256], then copies it in with the
-  /// bundled tokens and licence. Throws [AsrModelException] on a wrong file.
+  /// The default path: copies the bundled model into [root], checks its
+  /// SHA-256 on the phone before it is used, then writes the tokens and
+  /// licence. A file that fails the check is deleted and never used.
+  Future<void> installBundled() async {
+    await root.create(recursive: true);
+    final data = await rootBundle.load(asrModelAsset);
+    final part = File('${model.path}.part');
+    await part.writeAsBytes(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      flush: true,
+    );
+    final digest = await sha256.bind(part.openRead()).first;
+    if (digest.toString() != asrModelSha256) {
+      await part.delete();
+      throw const AsrModelException(AsrModelError.hashMismatch);
+    }
+    await part.rename(model.path);
+    await tokens.writeAsString(await rootBundle.loadString(asrTokensAsset));
+    await license.writeAsString(await rootBundle.loadString(asrLicenseAsset));
+  }
+
+  /// Sideload option (kept in code; hidden in this build): checks [source]
+  /// against [asrModelSha256], then copies it in with the bundled tokens and
+  /// licence. Throws [AsrModelException] on a wrong file.
   Future<void> installFrom(File source) async {
     if (!source.path.toLowerCase().endsWith('.onnx')) {
       throw const AsrModelException(AsrModelError.wrongFile);

@@ -17,6 +17,10 @@ import '../../ui/components/components.dart';
 
 /// Recitation check (PLAN 11): pick an ayah, recite it, see the words that
 /// were right, missing or wrong. Everything runs on this phone.
+/// Offer the manual "choose the model file" sideload in the screen. Off for
+/// this build: the bundled model is the default and installs on first use.
+const bool _sideloadOption = false;
+
 class TasmeeScreen extends StatefulWidget {
   const TasmeeScreen({super.key, this.modelRoot});
 
@@ -43,6 +47,8 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
 
   bool _loading = true;
   bool _installed = false;
+  bool _installing = false;
+  bool _installFailed = false;
   bool _permissionExplained = false;
   RecordState _state = RecordState.idle;
   double _level = 0;
@@ -65,9 +71,24 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
         );
     _store = AsrModelStore(root);
     _installed = await _store!.isInstalled();
+    if (!_installed) await _installBundled();
     if (_installed) await _loadText();
     if (!mounted) return;
     setState(() => _loading = false);
+  }
+
+  /// The default path: the bundled model is copied in and checked (SHA-256)
+  /// the first time the screen opens. No file has to be chosen.
+  Future<void> _installBundled() async {
+    _installing = true;
+    try {
+      await _store!.installBundled();
+      _installed = true;
+      _installFailed = false;
+    } catch (_) {
+      _installFailed = true;
+    }
+    _installing = false;
   }
 
   /// The mushaf text, read only when the checker is shown.
@@ -89,6 +110,7 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
     return _mushaf![index];
   }
 
+  /// Sideload option: used only when [_sideloadOption] is on.
   Future<void> _import(L10n l) async {
     setState(() => _error = null);
     final result = await FilePicker.platform.pickFiles(
@@ -243,15 +265,27 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.tasmeeNotInstalledTitle, style: context.text.heading),
+          Text(
+            _installing ? l.tasmeeProcessing : l.tasmeeNotInstalledTitle,
+            style: context.text.heading,
+          ),
           const Gap(AppSpace.s8),
           Text(l.tasmeeNotInstalledBody, style: context.text.body),
-          const Gap(AppSpace.s16),
-          PrimaryButton(
-            label: l.tasmeeImportModel,
-            onPressed: () => _import(l),
-            expand: true,
-          ),
+          if (_installFailed) ...[
+            const Gap(AppSpace.s8),
+            Text(
+              l.tasmeeFailed,
+              style: context.text.body.copyWith(color: context.colors.mistake),
+            ),
+          ],
+          if (_sideloadOption) ...[
+            const Gap(AppSpace.s16),
+            PrimaryButton(
+              label: l.tasmeeImportModel,
+              onPressed: () => _import(l),
+              expand: true,
+            ),
+          ],
         ],
       ),
     );

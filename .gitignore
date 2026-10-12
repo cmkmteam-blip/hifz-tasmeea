@@ -60,3 +60,4 @@ tools/asr_eval/speed_probe.json
 tools/asr_eval/hyps_*.jsonl
 tools/asr_eval/bench/
 tools/asr_eval/raw/
+assets/asr/model.q8.onnx
