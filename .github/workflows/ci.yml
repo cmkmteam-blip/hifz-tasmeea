@@ -13,6 +13,12 @@ jobs:
       - name: Checkout the code
         uses: actions/checkout@v3
 
+      # The recitation model is git-ignored (NPL-1.1) and never in the repository.
+      # The asset is declared in pubspec.yaml, so CI needs an empty placeholder for
+      # the bundle to build; the model tests skip unless the real 132 MB file exists.
+      - name: Placeholder for the git-ignored model asset
+        run: mkdir -p assets/asr && : > assets/asr/model.q8.onnx
+
       # Setup Java in the VM
       - name: Setup Java to compile the Android project
         uses: actions/setup-java@v2

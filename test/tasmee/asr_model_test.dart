@@ -50,7 +50,10 @@ void main() {
 
 void bundledTests() {
   // Needs assets/asr/model.q8.onnx (made by tools/prepare_asr_asset.sh).
-  final assetReady = File('assets/asr/model.q8.onnx').existsSync();
+  // The real file is 131,801,910 bytes; CI puts an empty placeholder here.
+  final assetFile = File('assets/asr/model.q8.onnx');
+  final assetReady =
+      assetFile.existsSync() && assetFile.lengthSync() == 131801910;
   test(
     'the bundled model is copied in and passes the SHA-256 check',
     () async {
