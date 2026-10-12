@@ -507,3 +507,10 @@ Not evaluated: Synthesium's `muaalem/` (MIT phrase judge, 2.4 GB fp32; a judge, 
 - **Caveat:** this measures ayah identification, not transcription. The output is a known ayah, so the CER is near zero whenever the right ayah is found. It only shows the model's phonemes identify the ayah in these five clips. It does not show the app can read a student's mistakes word by word, which is what the checker needs. A real phoneme-to-text conversion (word-level, keeping mistakes) is still missing and is the next step if we keep this model.
 - The earlier character heuristic (CER about 0.23) is superseded.
 - Still no decision; PLAN.md unchanged.
+### Saboorhsn word by word (2026-10-12)
+- Method: `tools/asr_eval/word_align.py`. The raw output is cut into one piece per expected word, cuts chosen to minimise phoneme edit distance to each word's phonemes (`aya_phonemes_list`). A word is ok (piece within 30% of its phoneme length), wrong, or missing (empty piece). Uses the known ayah, as the app would.
+- **Limit found:** the model's phoneme chunks match the Arabic words one-to-one in only 2,121 of 6,236 ayahs (34%). Clips 2_2 (7 words, 6 chunks) and 2_4 (12 words, 11 chunks) cannot be scored word by word. An earlier version of the script silently dropped the last word in such cases; it now skips them.
+- Real clips scored word by word (1_4, 1_5, 2_3): every word ok. Overall CER 0.013, WER 0.067 (the residual difference is orthography: alef/hamza/ta-marbuta spellings in the project text).
+- **Caveat:** all three are correct recitations, so the result says nothing about detecting real mistakes. The only error test is synthetic (on 2:3): deleting word 4 flags word 4 only; replacing word 6 flags word 6 only; the true phonemes flag nothing.
+- Conclusion: word-level output is reliable only for ayahs where the chunk count matches. Across the Quran that is about one ayah in three, so Saboorhsn's output cannot yet serve as a general word-by-word transcript.
+- Still no decision; PLAN.md unchanged.
