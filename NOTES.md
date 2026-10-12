@@ -447,3 +447,43 @@ Blocked: **the emulator does not start** ("Android Emulator hypervisor driver is
 - GitHub: the repository is private. To publish the source (the app is open source) and host the privacy policy on GitHub Pages for free, make it public (Settings → General → Change visibility), then Settings → Pages → Branch `hifz-tasmeea`, folder `/docs`. The privacy URL is then `https://cmkmteam-blip.github.io/hifz-tasmeea/privacy/`.
 - Translations: ask native speakers to review `copy/review/id.csv`, `ur.csv`, `tr.csv`, `ha.csv` (open in Excel or Google Sheets; write corrections in the last column) and send them back.
 
+## M9 model selection (2026-10-12)
+
+**Result: no winner yet.** Licenses were checked, and runtime fit and CPU speed were measured. Accuracy (CER/WER) was **not** measured: this account can reach no labelled Quran audio. The model is not chosen, PLAN.md is unchanged, and M9 implementation has not started.
+
+### Access
+- `Muno459/fastconformer-quran` (candidate e): the ONNX files and the demo clips return HTTP 401 (manual gate, no access granted to this account). Skipped; nothing downloaded beyond the file list.
+- `Quran-Lab/quranic-asr-benchmark` (the only public labelled Quran audio found, 600 clips): manual gate, no access. Not requested: the access form asks for a name and an affiliation, which the owner must submit.
+- No recordings in `tools/eval_audio/` (folder absent).
+
+### Test set status
+- The three demo verses (1:4, 112:1, 78:2) are in Muno459's `demo/` folder, which is refused. Saboorhsn and Synthesium ship no demo clips.
+- Reference texts confirmed against `assets/quran_simple.txt` by content (line 4, line 6222, line 5674): `tools/asr_eval/manifest.jsonl`. The audio files are missing.
+
+### Results table
+
+| Candidate | License status | Size on disk | CER | WER | ms per 6 s clip (PC, 4 threads, noise input) | Runtime fit | Decision |
+|---|---|---|---|---|---|---|---|
+| a. Saboorhsn/quran-stt-onnx (Zipformer CTC, int8) | Allowed under NPL-1.2, with conditions (below). Card metadata says NPL-1.1; the linked licence text is 1.2 | 72.7 MB | not measured | not measured | 314 (online recognizer; loads in 2.3 s) | sherpa-onnx online recognizer works. **Needs runtime work:** the streaming graph has a fixed 61-frame chunk, and the output is `arabic-phonemes` (251 units), not text, so a phoneme-to-text step is needed before scoring | Pending labelled audio |
+| b. rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v2 | **Unclear, so rejected.** Card says Apache-2.0; there is no LICENSE file in the repo, and the training corpus licence is not stated | 1.26 GB (fp32 PyTorch only) | — | — | not downloaded | PyTorch; needs ONNX export and quantization | Rejected: licence unclear, and far too large for the app |
+| c. rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final | Same as b | 1.26 GB (fp32 PyTorch only) | — | — | not downloaded | Same as b | Rejected: as b |
+| d. Synthesium/quran-recitation-v2-onnx, transducer folder (int8) | Allowed under CC-BY-4.0 (NVIDIA base, converted by the upstream project); attribution required | 189.6 MB (encoder 172.4, decoder 15.8, joiner 1.4) | not measured | not measured | 130 (offline recognizer; loads in 1.3 s) | sherpa-onnx `nemo_transducer` works, no extra runtime work | Pending labelled audio. **Caveat:** the NVIDIA base model was trained including the EveryAyah corpus, so clean EveryAyah clips would flatter it |
+| e. Muno459/fastconformer-quran | Gated; access not granted | — | — | — | — | — | Skipped: no access (401) |
+
+Not evaluated: Synthesium's `muaalem/` (MIT phrase judge, 2.4 GB fp32; a judge, not a recognizer) and its `wav2vec2-ar-ctc-aligner/` (Apache-2.0 aligner, not in the candidate list).
+
+### Licence summaries
+- **a. Saboorhsn (NPL-1.2, Quran-Lab):** a free, non-profit app with no ads or purchases is allowed. Local Use is always permitted (§4). The Work and any feature it powers may not be charged for, placed behind a paywall, or carry advertising (§3, §5, §9). The app is free, so this holds. No attribution is required (§6). The converted ONNX file is a Derivative and must be distributed under the same NPL-1.2 with the licence file and no added terms (§1, §7). The model card's "npl-1.1" label disagrees with the linked 1.2 text; the linked text governs, but the owner should confirm. Full text saved beside the model as `LICENSE-NPL-1.2.txt`.
+- **d. Synthesium transducer (CC-BY-4.0):** a free app is allowed, and commercial use would also be allowed. Attribution to NVIDIA is required, with the CC-BY-4.0 link, and the changes (int8 export, sherpa format) must be stated. These go in `THIRD_PARTY_NOTICES.md` when a model is chosen.
+
+### Speed and size (PC only, not phone figures)
+- `tools/asr_eval/speed_probe.py` loads each model, then decodes a seeded 6 s noise clip three times. It proves that both load and decode, and gives timing only, not accuracy. Results: `tools/asr_eval/speed_probe.json`.
+- Both are well under the 3 s per-ayah budget on this PC. A mid-range phone will be slower; the phone figure must be measured on a device.
+
+### Scoring tool
+- `tools/asr_eval/score.py`: PLAN 11.6 normalization (diacritics, Quranic signs and tatweel removed; superscript alef kept as alef; alef/hamza/ta marbuta/alef maqsura/ya unified; zero-width marks removed), with CER and WER. Checked: the Uthmani and imlaei forms of 1:4 normalize equal; a one-letter error gives CER 0.083.
+
+### Next steps (the owner)
+1. Either record 3–5 short Quran clips (one reciter, one ayah each, WAV 16 kHz mono) into `tools/eval_audio/` named `<surah>_<ayah>.wav`, e.g. `1_4.wav`, `112_1.wav`, `78_2.wav`, and say which reciter it is; or
+2. Ask for access to `Quran-Lab/quranic-asr-benchmark` yourself, and say so in chat. I will then fetch a small held-out subset (license NPL-1.2 applies, local evaluation only, not shipped).
+3. Once the audio is there: run both candidates, score with `score.py`, pick the lowest CER per the decision rule, update PLAN.md §11.1 and §16.2, and then stop for your confirmation before M9 implementation.

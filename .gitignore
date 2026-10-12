@@ -50,3 +50,10 @@ app.*.map.json
 
 # Golden test failure output
 **/failures/
+
+# ASR candidate models and eval audio (never commit)
+tools/asr_candidates/
+tools/asr_source/
+tools/eval_audio/
+tools/asr_eval/.venv/
+tools/asr_eval/speed_probe.json
