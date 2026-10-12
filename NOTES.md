@@ -487,3 +487,17 @@ Not evaluated: Synthesium's `muaalem/` (MIT phrase judge, 2.4 GB fp32; a judge, 
 1. Either record 3–5 short Quran clips (one reciter, one ayah each, WAV 16 kHz mono) into `tools/eval_audio/` named `<surah>_<ayah>.wav`, e.g. `1_4.wav`, `112_1.wav`, `78_2.wav`, and say which reciter it is; or
 2. Ask for access to `Quran-Lab/quranic-asr-benchmark` yourself, and say so in chat. I will then fetch a small held-out subset (license NPL-1.2 applies, local evaluation only, not shipped).
 3. Once the audio is there: run both candidates, score with `score.py`, pick the lowest CER per the decision rule, update PLAN.md §11.1 and §16.2, and then stop for your confirmation before M9 implementation.
+### Run on five clips (2026-10-12, owner's files)
+- Clips: `tools/eval_audio/` 1_4, 1_5, 2_2, 2_3, 2_4 (the owner's recordings; 1_4 and 1_5 are 48 kHz stereo, resampled to 16 kHz mono). Al-An'am and Al-Ma'idah entries ignored, as instructed.
+- References: taken from `assets/quran_simple.txt` (lines 4, 5, 9, 10, 11). The owner's Uthmani references differ only in orthography (ؤ/و, ى/ا, ۛ marks, hamza forms); they normalize to the same text under PLAN 11.6.
+- Scorer fix found during the run: ZWNJ (U+200C) separates words in the project text and is now read as a space (it was deleted before, which joined the words).
+- Runner: `tools/asr_eval/run_eval.py` (writes `hyps_*.jsonl`, git-ignored outputs are not committed).
+
+| Model | 1_4 CER | 1_5 CER | 2_2 CER | 2_3 CER | 2_4 CER | Overall CER | WER | Output | Mean decode ms per clip (PC) |
+|---|---|---|---|---|---|---|---|---|---|
+| Synthesium transducer (int8) | 0.750 | 1.000 | 0.964 | 0.894 | 1.000 | 0.943 | not meaningful (1.0) | almost empty: "مكي", "", "نَحْكُ", "الغَيْبَ", "" | 241 |
+| Saboorhsn zipformer CTC (int8) | 0.333 | 0.368 | 0.321 | 0.468 | 0.519 | 0.437 | not meaningful (1.0; no word spaces) | phoneme-style Arabic, e.g. "ذَاالِكَلكِتَاابُلَاارَيبَفِۦۦهِهُدَللِلمُتتَقِۦۦۦۦ" | 592 |
+
+- Synthesium: the ONNX metadata (`normalize_type: per_feature`, 1024 + blank tokens) and the audio levels match the card, and the call matches the model card's own example. No setup error was found, so the near-empty output is recorded as measured. Cause not established.
+- Saboorhsn: output is phoneme-style (`config.json`: `arabic-phonemes`) with doubled letters and extra symbols (ۦ, ۥ, ں, ڇ) and no word spaces, so WER cannot be read. A rough heuristic (remove those symbols, collapse doubled letters) brings its mean per-file CER to about 0.23. This heuristic was tuned on these same five clips, so it is a hint, not a score. A proper phoneme-to-text step is still needed.
+- **Recommendation (not a decision):** neither model is ready for the app yet. Saboorhsn is the only one producing usable output, so it is the leading candidate, but its raw CER (0.44) is too high, and it needs a phoneme-to-text step (NPL-1.2 share-alike applies to the converted file). Five clips (about 52 s) is too small to choose with confidence. PLAN.md is not updated until the owner confirms.

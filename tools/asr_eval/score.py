@@ -18,7 +18,8 @@ _DIACRITIC = re.compile(
     "[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿﹰ-ﹿ]"
 )
 _TATWEEL = "ـ"
-_ZW = re.compile("[​-‏‪-‮⁦-⁩﻿]")
+# ZWNJ (U+200C) separates words in the project text; other zero-width marks are dropped.
+_ZW = re.compile("[​‍‎‏‪-‮⁦-⁩﻿]")
 _UNIFY = str.maketrans(
     {
         "أ": "ا",  # أ -> ا
@@ -38,7 +39,7 @@ _UNIFY = str.maketrans(
 
 
 def normalize(text: str) -> str:
-    t = _ZW.sub("", text)
+    t = _ZW.sub("", text).replace("‌", " ")
     # Superscript alef is a letter in Uthmani (مَٰلِك = مالك), not a diacritic.
     t = t.replace("ٰ", "ا")
     t = _DIACRITIC.sub("", t).replace(_TATWEEL, "")
