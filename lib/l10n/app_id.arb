@@ -87,7 +87,7 @@
   "todayNewTitle": "Hafalan baru",
   "todayNewDetail": "{lines} dari halaman {page}",
   "todayOpenNew": "Buka",
-  "statStreak": "hari berturut-turut",
+  "statStreak": "hari beruntun",
   "statMemorized": "halaman dihafal",
   "todayBacklog": "Ada banyak yang perlu dikejar, jadi kami membaginya dalam {days}.",
   "sessionPageOf": "Halaman {x} dari {n}",

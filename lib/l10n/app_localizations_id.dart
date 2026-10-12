@@ -342,7 +342,7 @@ class L10nId extends L10n {
   String get todayOpenNew => 'Buka';
 
   @override
-  String get statStreak => 'hari berturut-turut';
+  String get statStreak => 'hari beruntun';
 
   @override
   String get statMemorized => 'halaman dihafal';

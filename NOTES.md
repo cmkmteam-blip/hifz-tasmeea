@@ -428,8 +428,18 @@ Pulled M8, M5b, M13, part of M12 and the M9 start; checked on Windows:
   - **No `INTERNET`**, no `VIBRATE`, no storage permission.
 - Store screenshots re-rendered on Windows (`flutter test tool/store_shots --update-goldens`, 16 images, ar/en); seeded uids there too, so they are stable run to run.
 
+## M11: Final design polish (in progress)
+
+Done without a device (2026-10-12):
+- Pressed states: every tappable element goes through `Pressable`/`AppCard(onTap)`/buttons; the one exception, the group cards of a juz in Similar verses (a bare `GestureDetector`), now uses `VerseCard(onTap:)`. Remaining bare `GestureDetector`s are the drag-to-reveal area and `WordToken` (long press marks a word; no pressed tint on purpose).
+- Indonesian "day streak" was cut on small phones («hari berturut-t…»); now «hari beruntun» (also in `copy/review/id.csv` for the reviewer).
+
+Blocked: **the emulator does not start** ("Android Emulator hypervisor driver is not installed"). Installing a hypervisor driver changes Windows security settings, so the owner installs it (pending task below). Then: walkthrough videos per flow into `design/flows/` (`adb shell screenrecord`), cold start and swipe/reveal frame timings with `flutter run --profile`.
+
 ## Blocked / pending tasks for the human
 
+- Emulator for M11 videos and performance: install the Android Emulator hypervisor driver (Android Studio → SDK Manager → SDK Tools → "Android Emulator hypervisor driver (installer)"), then restart Windows.
+- M9 waits for the Hugging Face access approval (requested; "awaiting a review from the repository authors" on 2026-10-12), then the model files go in `tools/asr_source/`.
 - App icon: chosen (B), 2026-10-11.
 - Developer Mode: done 2026-10-11.
 - PLAN.md edits (M5 modes 7–8, Arabic rating choices, optional M9b "Listen and repeat", manual step 9) never reached the repository from the owner's PC; they were re-applied in the cloud session after M8 (M9b text written from the owner's description). M5 modes 7–8 and the rating choices were then built (M5b).

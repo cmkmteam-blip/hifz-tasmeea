@@ -187,14 +187,11 @@ class _JuzGroups extends StatelessWidget {
         itemBuilder: (context, i) {
           final g = index.byId(groups[i])!;
           final first = g.members.first;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          return VerseCard(
             onTap: () => MutGroupSheet.showForAyah(context, first.first),
-            child: VerseCard(
-              span: first,
-              eyebrow:
-                  '${spanPlace(context, first)} · ${context.ayahs(g.members.length)}',
-            ),
+            span: first,
+            eyebrow:
+                '${spanPlace(context, first)} · ${context.ayahs(g.members.length)}',
           );
         },
       ),

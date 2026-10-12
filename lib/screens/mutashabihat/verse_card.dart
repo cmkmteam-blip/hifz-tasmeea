@@ -89,6 +89,7 @@ class VerseCard extends StatelessWidget {
     this.veil = false,
     this.showPlace = true,
     this.eyebrow,
+    this.onTap,
   });
 
   final AyahSpan span;
@@ -97,12 +98,16 @@ class VerseCard extends StatelessWidget {
   final bool showPlace;
   final String? eyebrow;
 
+  /// Makes the card tappable, with the usual pressed state.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
     if (QuranText.instance.ayahCount() == 0) return const SizedBox.shrink();
     return AppCard(
+      onTap: onTap,
       padding: const EdgeInsets.fromLTRB(
         AppSpace.s16,
         AppSpace.s12,
