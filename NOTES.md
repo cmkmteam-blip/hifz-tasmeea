@@ -564,3 +564,23 @@ Phoneme models with nearest-ayah retrieval score lower WER (Quran-Lab zipformer 
 
 ### Recommendation (not a decision; PLAN.md unchanged)
 Use **Tilawa v0.2.0 `fastconformer_full_mixed.onnx`** (NVIDIA FastConformer, CC-BY-4.0, 88 MB) through onnxruntime, with greedy CTC plus expected-text scoring. Credit NVIDIA (CC-BY-4.0, and state the int4/int8 export) and Tilawa (MIT). Upgrade paths with the same architecture and runtime: a clean re-export of mohammed's Quran fine-tune, or Muno459's model if access is granted.
+
+## M9 full benchmark: Muno459 vs Tilawa FastConformer (2026-10-12)
+
+Dataset: `Quran-Lab/quranic-asr-benchmark` (600 clips: 200 EveryAyah studio, 200 QUL reciter, 200 Tarteel phone recordings), scored with the benchmark's own `score.py` (raw WER/CER, same normalisation as the leaderboard). Audio and models stay on the PC (git-ignored).
+
+| Model | Licence (read from the LICENSE file) | Size | ALL WER | ALL CER | EveryAyah WER | QUL WER | Phone (tlog) WER | Phone CER |
+|---|---|---|---|---|---|---|---|---|
+| Muno459/fastconformer-quran, q8 ONNX | NPL-1.1 (no profit; no charge for the model or any feature; share-alike) | 132 MB | 5.68 | 3.16 | 1.14 | 8.27 | **8.88** | 2.72 |
+| Tilawa FastConformer full-mixed ONNX (NVIDIA base, int4/int8) | NVIDIA CC-BY-4.0 (weights; attribution); repository MIT | 88 MB | 7.81 | 3.18 | 1.67 | 7.78 | 17.82 | 5.93 |
+
+Leaderboard values for comparison (Quran-Lab board, its own run): Muno459 5.41 / 8.88; Tilawa 8.60 / 17.62.
+
+Findings:
+- Muno459 is clearly better on real phone recordings (8.9 % vs 17.8 % WER). The phone set is the case that matters for the app.
+- Tilawa is slightly better on the QUL reciter (7.8 vs 8.3). The two are close on studio audio.
+- Our numbers reproduce the leaderboard within about 0.3 points for Muno459 and within about 0.8 for Tilawa.
+- Muno459 needs its own front end (80-dim log-mel, NeMo settings in `model_config.yaml`); Tilawa takes raw audio. The Muno459 front end is written in Python here; the app would need a Dart port, which is the main extra work.
+- Licence: NPL-1.1 forbids any charge and any ads-funded feature. A free app with no ads or purchases is allowed. Every derivative, including the q8 export, must stay under NPL-1.1 (share-alike). Attribution not required. The app must ship the LICENSE file with the model.
+
+Recommendation (not a decision; PLAN.md unchanged): **Muno459 q8** if the owner accepts an NPL-1.1 model in a free, no-ads app and we port the log-mel front end to Dart. **Tilawa** is the fallback if NPL is unacceptable: it is CC-BY-4.0 and needs no front end, but is about twice as wrong on phone audio.
