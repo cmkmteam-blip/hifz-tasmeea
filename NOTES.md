@@ -416,13 +416,24 @@ Asked by the owner on 2026-10-12 ("Nigerian" read as **Hausa**, the main languag
 
 Still to improve: the onboarding language button is easy to miss; a first screen "choose your language" could help users whose phone language is not one of ours.
 
+## Windows check after the cloud milestones (2026-10-12)
+
+Pulled M8, M5b, M13, part of M12 and the M9 start; checked on Windows:
+- `flutter test --update-goldens` once: new goldens for `halaqa_*`, `surah_test_*`, `review_mode_first_word`, `l10n/*` and `monogram`; updated rating sheets (Arabic rating labels), More, About, onboarding welcome, settings data. Reviewed in `design/screens/`: nothing clipped or overlapping; one note: the Indonesian "day streak" label is truncated on the 5" phone (M11).
+- The `halaqa_*` goldens changed on every run: avatars are coloured from the profile uid, which was random. Screenshot tests now seed it (`uidRandomForTest`); the full suite passes twice in a row (578 tests).
+- `flutter build apk --debug`: builds.
+- **Release manifest permissions with `share_plus`** (`:app:processReleaseMainManifest`):
+  - `android.permission.POST_NOTIFICATIONS`
+  - `org.hifztasmeea.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (Android's own, signature-level, for receivers registered at runtime; not a user permission)
+  - **No `INTERNET`**, no `VIBRATE`, no storage permission.
+- Store screenshots re-rendered on Windows (`flutter test tool/store_shots --update-goldens`, 16 images, ar/en); seeded uids there too, so they are stable run to run.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.
 - Developer Mode: done 2026-10-11.
 - PLAN.md edits (M5 modes 7–8, Arabic rating choices, optional M9b "Listen and repeat", manual step 9) never reached the repository from the owner's PC; they were re-applied in the cloud session after M8 (M9b text written from the owner's description). M5 modes 7–8 and the rating choices were then built (M5b).
-- Windows: run `flutter test` once (creates the new M8 goldens; commit them) and `flutter build apk --debug`; check the release manifest for permissions after adding `share_plus`.
-- Windows: after pulling M5b, run `flutter test --update-goldens` once (the rating labels changed every rating sheet), look at `design/screens/`, commit.
+- Windows goldens, build and manifest check after M8/M5b/M13: done 2026-10-12 (section above).
 - GitHub: the repository is private. To publish the source (the app is open source) and host the privacy policy on GitHub Pages for free, make it public (Settings → General → Change visibility), then Settings → Pages → Branch `hifz-tasmeea`, folder `/docs`. The privacy URL is then `https://cmkmteam-blip.github.io/hifz-tasmeea/privacy/`.
 - Translations: ask native speakers to review `copy/review/id.csv`, `ur.csv`, `tr.csv`, `ha.csv` (open in Excel or Google Sheets; write corrections in the last column) and send them back.
 

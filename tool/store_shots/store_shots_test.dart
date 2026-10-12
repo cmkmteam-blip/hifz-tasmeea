@@ -8,6 +8,7 @@
 // A test run from tool/, so test-only members are used on purpose.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +18,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/app/home_shell.dart';
-import 'package:quran_memorization_helper/data/database.dart' show MistakeType;
+import 'package:quran_memorization_helper/data/database.dart' show MistakeType, uidRandomForTest;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/halaqa/halaqa.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
@@ -74,6 +75,8 @@ void _fakeWakelock() {
 
 /// A user who knows juz 1, 2, 29 and 30, with a month of reviews.
 Future<void> _seed({bool teacher = false}) async {
+  // Same uids, so the same avatar colours, on every run.
+  uidRandomForTest = Random(7);
   await HifzStore.instance.openInMemory();
   Settings.instance.initFromJson({
     'mushaf': Mushaf.Uthmani15Line.index,
