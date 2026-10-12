@@ -1,0 +1,1473 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class L10nTr extends L10n {
+  L10nTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appName => 'AI Hifz & Tasmeea';
+
+  @override
+  String get ok => 'Tamam';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get back => 'Geri';
+
+  @override
+  String get next => 'İleri';
+
+  @override
+  String get done => 'Bitti';
+
+  @override
+  String get start => 'Başla';
+
+  @override
+  String get skip => 'Atla';
+
+  @override
+  String get change => 'Değiştir';
+
+  @override
+  String get copy => 'Kopyala';
+
+  @override
+  String get copied => 'Kopyalandı';
+
+  @override
+  String get yes => 'Evet';
+
+  @override
+  String get no => 'Hayır';
+
+  @override
+  String get loading => 'Yükleniyor';
+
+  @override
+  String get errorGeneric => 'Olmadı. Lütfen tekrar deneyin.';
+
+  @override
+  String errorWithDetail(String detail) {
+    return 'Olmadı: $detail';
+  }
+
+  @override
+  String get errorTitle => 'Bir sorun oluştu';
+
+  @override
+  String get tryAgain => 'Tekrar dene';
+
+  @override
+  String get navToday => 'Bugün';
+
+  @override
+  String get navMushaf => 'Mushaf';
+
+  @override
+  String get navProgress => 'İlerleme';
+
+  @override
+  String get navMore => 'Diğer';
+
+  @override
+  String get hijriMonth1 => 'Muharrem';
+
+  @override
+  String get hijriMonth2 => 'Safer';
+
+  @override
+  String get hijriMonth3 => 'Rebiülevvel';
+
+  @override
+  String get hijriMonth4 => 'Rebiülahir';
+
+  @override
+  String get hijriMonth5 => 'Cemaziyelevvel';
+
+  @override
+  String get hijriMonth6 => 'Cemaziyelahir';
+
+  @override
+  String get hijriMonth7 => 'Recep';
+
+  @override
+  String get hijriMonth8 => 'Şaban';
+
+  @override
+  String get hijriMonth9 => 'Ramazan';
+
+  @override
+  String get hijriMonth10 => 'Şevval';
+
+  @override
+  String get hijriMonth11 => 'Zilkade';
+
+  @override
+  String get hijriMonth12 => 'Zilhicce';
+
+  @override
+  String hijriDate(String day, String month, String year) {
+    return '$day $month $year H';
+  }
+
+  @override
+  String get greetMorning => 'Günaydın';
+
+  @override
+  String get greetAfternoon => 'İyi günler';
+
+  @override
+  String get greetEvening => 'İyi akşamlar';
+
+  @override
+  String pagesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n sayfa',
+      one: '1 sayfa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n dakika',
+      one: '1 dakika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String juzCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n cüz',
+      one: '1 cüz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surahCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n sure',
+      one: '1 sure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n satır',
+      one: '1 satır',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mistakesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n hata',
+      one: '1 hata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onbWelcomeTitle => 'Hıfz & Tesmi';
+
+  @override
+  String get onbWelcomeBody =>
+      'Ezberinizi koruyan sakin bir günlük tekrar; okuyuşunuzu da telefonda, internetsiz dinler.';
+
+  @override
+  String get onbMemorizedTitle => 'Neleri ezberlediniz?';
+
+  @override
+  String get onbMemorizedBody =>
+      'Bildiklerinizi seçin. Bunu daha sonra Ayarlar\'dan değiştirebilirsiniz.';
+
+  @override
+  String get onbByJuz => 'Cüze göre';
+
+  @override
+  String get onbBySurah => 'Sureye göre';
+
+  @override
+  String get onbAll => 'Kur\'an\'ın tamamı';
+
+  @override
+  String get onbClear => 'Temizle';
+
+  @override
+  String onbSelected(String amount) {
+    return 'Seçilen: $amount';
+  }
+
+  @override
+  String get onbTimeTitle => 'Her gün tekrara ne kadar zaman ayırırsınız?';
+
+  @override
+  String get onbTimeBody =>
+      'Tekrarınızı bu süreye sığdırırız, asla fazlasına değil.';
+
+  @override
+  String onbMinutesShort(String n) {
+    return '$n dk';
+  }
+
+  @override
+  String get onbNewTitle => 'Şu anda yeni bir yer ezberliyor musunuz?';
+
+  @override
+  String get onbNewBody =>
+      'Nerede olduğunuzu ve günde ne kadar ezberlediğinizi söyleyin; onun için kısa bir tekrar ekleyelim.';
+
+  @override
+  String get onbNewNo => 'Hayır, yalnızca tekrar';
+
+  @override
+  String get onbNewYes => 'Evet, ezberliyorum';
+
+  @override
+  String get onbNewWhere => 'Şu an neredesiniz?';
+
+  @override
+  String get onbNewPerDay => 'Günde ne kadar?';
+
+  @override
+  String get onbReadyTitle => 'Bugünün tekrarı hazır';
+
+  @override
+  String get onbReadyBody =>
+      'İşte planınız. İstediğiniz zaman değiştirebilirsiniz.';
+
+  @override
+  String get onbSummaryMemorized => 'Ezber';
+
+  @override
+  String get onbSummaryTime => 'Tekrar süresi';
+
+  @override
+  String get onbSummaryNew => 'Yeni ezber';
+
+  @override
+  String get onbSummaryNone => 'Yok';
+
+  @override
+  String onbPerDay(String amount) {
+    return 'Günde $amount';
+  }
+
+  @override
+  String get onbGoToday => 'Bugünün tekrarını aç';
+
+  @override
+  String get onbNothingSelected =>
+      'En az bir cüz seçin ya da bu adımı atlayın.';
+
+  @override
+  String todaySession(String pages) {
+    return 'Tekrar için $pages';
+  }
+
+  @override
+  String todayAbout(String minutes) {
+    return 'Yaklaşık $minutes';
+  }
+
+  @override
+  String get todayStart => 'Bugünün tekrarına başla';
+
+  @override
+  String get todayContinue => 'Tekrara devam et';
+
+  @override
+  String get todayDoneTitle => 'Bugünün tekrarı tamamlandı';
+
+  @override
+  String get todayDoneBlessing => 'Allah ezberinizi mübarek kılsın.';
+
+  @override
+  String get todayExtra => 'Ek tekrar';
+
+  @override
+  String get todayEmptyTitle => 'Önce ezberinizi seçin';
+
+  @override
+  String get todayEmptyBody => 'Bildiklerinizden günlük bir tekrar hazırlarız.';
+
+  @override
+  String get todayEmptyAction => 'Ezberinizi seçin';
+
+  @override
+  String get todayNewTitle => 'Yeni ezber';
+
+  @override
+  String todayNewDetail(String lines, String page) {
+    return '$page. sayfadan $lines';
+  }
+
+  @override
+  String get todayOpenNew => 'Aç';
+
+  @override
+  String get statStreak => 'gün üst üste';
+
+  @override
+  String get statMemorized => 'sayfa ezberde';
+
+  @override
+  String todayBacklog(String days) {
+    return 'Telafi edilecek çok şey var; bu yüzden $days boyunca dağıttık.';
+  }
+
+  @override
+  String sessionPageOf(String x, String n) {
+    return 'Sayfa $x / $n';
+  }
+
+  @override
+  String get sessionNextPage => 'Sonraki sayfa';
+
+  @override
+  String get sessionFinish => 'Bitir';
+
+  @override
+  String get sessionFinishedTitle => 'Maşallah';
+
+  @override
+  String sessionFinishedBody(String pages) {
+    return 'Bugün $pages tekrar ettiniz.';
+  }
+
+  @override
+  String ayahsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ayet',
+      one: '1 ayet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySessionWithAyahs(String pages, String ayahs) {
+    return 'Tekrar için $pages ve $ayahs';
+  }
+
+  @override
+  String get statRetention => 'akılda tutma';
+
+  @override
+  String sessionItemOf(String x, String n) {
+    return '$x / $n';
+  }
+
+  @override
+  String get sessionRecent => 'Bu hafta ezberlendi';
+
+  @override
+  String get sessionRate => 'Bu sayfayı değerlendir';
+
+  @override
+  String get sessionRateAyah => 'Bu ayeti değerlendir';
+
+  @override
+  String get mistakeSheetTitle => 'Hata türü';
+
+  @override
+  String get mistakeSheetBody => 'Bu kelimede ne olduğunu seçin.';
+
+  @override
+  String get mistakeForgot => 'Unuttu';
+
+  @override
+  String get mistakeMutashabih => 'Benzer ayetle karıştı';
+
+  @override
+  String get mistakeHesitation => 'Duraksama';
+
+  @override
+  String get mistakePronunciation => 'Hareke veya telaffuz';
+
+  @override
+  String get mistakeAdded => 'Fazladan kelime';
+
+  @override
+  String get mistakeMarked => 'Hata';
+
+  @override
+  String mistakesCleared(String mistakes) {
+    return 'Üç hatasız tekrardan sonra $mistakes silindi.';
+  }
+
+  @override
+  String get modeRead => 'Oku';
+
+  @override
+  String get modeHide => 'Gizle';
+
+  @override
+  String get modeFirstLetter => 'İlk harf';
+
+  @override
+  String get modeWordByWord => 'Kelime kelime';
+
+  @override
+  String get modeNextAyah => 'Sonraki ayet';
+
+  @override
+  String get modeFillGap => 'Boşluğu doldur';
+
+  @override
+  String get modeAyahEnding => 'Ayet sonu';
+
+  @override
+  String get hideByLine => 'Satır satır';
+
+  @override
+  String get hideByAyah => 'Ayet ayet';
+
+  @override
+  String get recallReveal => 'Göster';
+
+  @override
+  String get recallRevealHint =>
+      'Göstermek için aşağı çekin ya da gizli yere dokunun.';
+
+  @override
+  String get sessionDonePage => 'Sayfa bitti';
+
+  @override
+  String get resultHints => 'İpuçları';
+
+  @override
+  String get resultClean => 'Hata yok';
+
+  @override
+  String get resultAccuracy => 'Doğruluk';
+
+  @override
+  String get setRecallMode => 'Tekrar modu';
+
+  @override
+  String get setGapRatio => '“Boşluğu doldur”daki boşluklar';
+
+  @override
+  String get setShowMistakes => 'Hatalarımı mushafta göster';
+
+  @override
+  String mutGroupsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n grup',
+      one: '1 grup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mutEyebrow => 'Benzer ayetler';
+
+  @override
+  String get mutWhereTitle => 'Bu ayet nereden?';
+
+  @override
+  String get mutCompleteTitle => 'Bu yere göre tamamlayın';
+
+  @override
+  String get mutDifferenceTitle => 'Aralarındaki fark ne?';
+
+  @override
+  String get mutDifferenceBody =>
+      'Farkları hatırlayın, sonra gösterip değerlendirin.';
+
+  @override
+  String get mutRevealDiff => 'Farkları göster';
+
+  @override
+  String get mutCorrect => 'Doğru, yeri burası.';
+
+  @override
+  String mutWrong(String place) {
+    return 'Bu ayetin yeri: $place';
+  }
+
+  @override
+  String get mutNext => 'İleri';
+
+  @override
+  String get mutPracticeGroup => 'Bu ayetleri çalış';
+
+  @override
+  String mutHubSub(String groups) {
+    return 'Ezberinizde $groups';
+  }
+
+  @override
+  String mutHubDue(String groups) {
+    return 'Bugün çalışılacak $groups';
+  }
+
+  @override
+  String get mutHubStart => 'Çalışmaya başla';
+
+  @override
+  String get mutHubEmpty =>
+      'Ezberinizde henüz benzer ayet yok. Ezberinizi ekleyin, burada görünsün.';
+
+  @override
+  String get mutHubByJuz => 'Cüze göre';
+
+  @override
+  String get mutMarkerLabel => 'Bu ayetin benzerleri var; görmek için dokunun';
+
+  @override
+  String get reminderTitle => 'Bugünün tekrarı';
+
+  @override
+  String reminderBody(String pages, String minutes) {
+    return 'Bugün $pages, yaklaşık $minutes.';
+  }
+
+  @override
+  String reminderBodyShort(String minutes) {
+    return 'Birkaç ayetlik kısa bir tekrar, yaklaşık $minutes.';
+  }
+
+  @override
+  String get reminderChannel => 'Tekrar hatırlatıcısı';
+
+  @override
+  String get reminderChannelDescription =>
+      'Seçtiğiniz saatte sessiz bir hatırlatma; yalnızca tekrar edilecek bir şey varsa.';
+
+  @override
+  String get setReminder => 'Günlük hatırlatma';
+
+  @override
+  String get setReminderOff => 'Kapalı';
+
+  @override
+  String get setReminderBody =>
+      'Yalnızca tekrar edilecek bir şey olduğunda bu saatte hatırlatırız. Telefonunuzdan hiçbir şey dışarı çıkmaz.';
+
+  @override
+  String get setReminderOn => 'Aç';
+
+  @override
+  String get setReminderStop => 'Kapat';
+
+  @override
+  String get setReminderTime => 'Saati değiştir';
+
+  @override
+  String get setReminderDenied =>
+      'Bildirimlere izin verilmemiş. Telefon ayarlarından izin verebilirsiniz.';
+
+  @override
+  String get progressDailyTitle => 'Son 30 gün';
+
+  @override
+  String progressDailyCaption(String pages) {
+    return 'Günde yaklaşık $pages';
+  }
+
+  @override
+  String get progressMistakesTitle => 'Haftadan haftaya hatalar';
+
+  @override
+  String progressMistakesCaption(String mistakes) {
+    return 'Son 8 haftada $mistakes';
+  }
+
+  @override
+  String get progressTopTitle => 'En çok hata yapılan ayetler';
+
+  @override
+  String get progressTopEmpty => 'Henüz kaydedilmiş hata yok.';
+
+  @override
+  String progressBarLabel(String date, String value) {
+    return '$date: $value';
+  }
+
+  @override
+  String get ratePrompt => 'Bu sayfa nasıl geçti?';
+
+  @override
+  String get rateAyahPrompt => 'Bu ayet nasıl geçti?';
+
+  @override
+  String get rateAgain => 'Hata yaptım';
+
+  @override
+  String get rateHard => 'İpucu gerekti';
+
+  @override
+  String get rateGood => 'Sağlam';
+
+  @override
+  String get rateEasy => 'Kolay';
+
+  @override
+  String rateInDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n gün sonra',
+      one: 'yarın',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateMistakes(String mistakes, String rating) {
+    return 'Bu sayfada $mistakes işaretlediniz; bu yüzden en yüksek değerlendirme «$rating».';
+  }
+
+  @override
+  String get rateNoMistakes =>
+      'Hata işaretlemek için değerlendirmeden önce kelimeye uzun basın.';
+
+  @override
+  String get weakAyahEyebrow => 'Güçlendirilecek bir ayet';
+
+  @override
+  String get weakAyahBody => 'Ezberden okuyun, sonra gösterip değerlendirin.';
+
+  @override
+  String get weakAyahReveal => 'Ayeti göster';
+
+  @override
+  String get newDoneAction => 'Bugünün dersini ezberledim';
+
+  @override
+  String get newDoneToday => 'Bugünün dersi tamam';
+
+  @override
+  String newPageDone(String page) {
+    return '$page. sayfa tamamlandı. Bu hafta her gün tekrar edilecek.';
+  }
+
+  @override
+  String get progressTitle => 'İlerleme';
+
+  @override
+  String get progressJuzTitle => 'Cüzler';
+
+  @override
+  String get progressLegendNone => 'Ezberde değil';
+
+  @override
+  String get progressLegendWeak => 'Tekrar gerek';
+
+  @override
+  String get progressLegendStrong => 'Sağlam';
+
+  @override
+  String get progressMemorized => 'Ezberde';
+
+  @override
+  String get progressReviewedTotal => 'sayfa tekrar edildi';
+
+  @override
+  String get progressEmpty =>
+      'İlk tekrarınızdan sonra ilerlemeniz burada görünür.';
+
+  @override
+  String progressJuzMemorized(String n) {
+    return '$n. cüz, ezberde';
+  }
+
+  @override
+  String progressJuzNotMemorized(String n) {
+    return '$n. cüz, ezberde değil';
+  }
+
+  @override
+  String get moreTitle => 'Diğer';
+
+  @override
+  String get moreSectionStudy => 'Çalışma';
+
+  @override
+  String get moreSectionApp => 'Uygulama';
+
+  @override
+  String get moreMutashabihat => 'Benzer ayetler';
+
+  @override
+  String get moreMutashabihatSub => 'Her cüzdeki benzer ayetler';
+
+  @override
+  String get moreMarked => 'İşaretli ayetler';
+
+  @override
+  String get moreMarkedSub => 'Tekrar için işaretlediğiniz yerler';
+
+  @override
+  String get moreBookmarks => 'Yer imleri';
+
+  @override
+  String get moreQuiz => 'Kısa sınav';
+
+  @override
+  String get moreQuizSub => 'Sonraki ayet ve ayet sonları';
+
+  @override
+  String get moreSearch => 'Kur\'an\'da ara';
+
+  @override
+  String get moreSettings => 'Ayarlar';
+
+  @override
+  String get moreAbout => 'Hakkında';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get setSectionAppearance => 'Görünüm';
+
+  @override
+  String get setSectionMushaf => 'Mushaf';
+
+  @override
+  String get setSectionReview => 'Tekrar';
+
+  @override
+  String get setSectionComfort => 'Rahatlık';
+
+  @override
+  String get setSectionData => 'Veriler';
+
+  @override
+  String get setSectionAbout => 'Hakkında';
+
+  @override
+  String get setTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get setReadingTheme => 'Mushaf sayfa rengi';
+
+  @override
+  String get readingAuto => 'Uygulamayla aynı';
+
+  @override
+  String get readingPaper => 'Kâğıt';
+
+  @override
+  String get readingSepia => 'Sepya';
+
+  @override
+  String get readingNight => 'Gece';
+
+  @override
+  String get setMushafLayout => 'Mushaf düzeni';
+
+  @override
+  String get mushafUthmani15 => 'Medine, 15 satır';
+
+  @override
+  String get mushafIndopak16 => 'IndoPak, 16 satır';
+
+  @override
+  String get mushafIndopak15 => 'IndoPak, 15 satır';
+
+  @override
+  String get mushafIndopak13 => 'IndoPak, 13 satır';
+
+  @override
+  String get setReflow => 'Akan metin';
+
+  @override
+  String get setReflowSub =>
+      'Sabit sayfa düzeni olmadan daha büyük metne izin verir.';
+
+  @override
+  String get setFontSize => 'Yazı boyutu';
+
+  @override
+  String get setFontSizeSub => 'Boyutu değiştirmek için \'Akan metin\'i açın.';
+
+  @override
+  String get setPageTransition => 'Sayfa çevirme';
+
+  @override
+  String get transitionSlide => 'Kaydırma';
+
+  @override
+  String get transitionTurn => 'Sayfa çevirme';
+
+  @override
+  String get setDailyTime => 'Günlük tekrar süresi';
+
+  @override
+  String get setRetention => 'Akılda tutma hedefi';
+
+  @override
+  String get setRetentionHelp =>
+      'Daha yüksek hedef, daha çok tekrar ve daha az unutma demektir. Çoğu kişi için %90 uygundur.';
+
+  @override
+  String get setMemorized => 'Ezberlediklerim';
+
+  @override
+  String get setNewMemorization => 'Yeni ezber';
+
+  @override
+  String get setTapTranslation => 'Uzun basınca meal göster';
+
+  @override
+  String get setTapTranslationSub =>
+      'Kapalıyken uzun basmak kelimeyi tekrar için işaretler.';
+
+  @override
+  String get setColorMutashabihat => 'Benzer ayetleri renklendir';
+
+  @override
+  String get setTranslation => 'Meal';
+
+  @override
+  String get setTranslationDefault => 'Muhammed Cunagarhi (Urduca)';
+
+  @override
+  String get setHaptics => 'Titreşim';
+
+  @override
+  String get setReduceMotion => 'Hareketi azalt';
+
+  @override
+  String get setLanguage => 'Dil';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get setBackup => 'Yedekle';
+
+  @override
+  String get setBackupSub => 'Verilerinizin bir kopyasını dosyaya kaydedin.';
+
+  @override
+  String get setBackupDone => 'Yedek kaydedildi';
+
+  @override
+  String get setRestore => 'Yedeği geri yükle';
+
+  @override
+  String get setRestoreSub =>
+      'Verilerinizi bir yedek dosyasından geri getirin.';
+
+  @override
+  String setRestoreDone(String file) {
+    return '$file dosyasından geri yüklendi';
+  }
+
+  @override
+  String get setRestorePick => 'Yedek dosyasını seçin';
+
+  @override
+  String get setRestoreConfirmTitle => 'Bu yedek geri yüklensin mi?';
+
+  @override
+  String get setRestoreConfirmBody =>
+      'Dosya bu telefondakilerin yerini alır: ezberlenen sayfalar, tekrarlar, hatalar ve ayarlar.';
+
+  @override
+  String get setRestoreConfirm => 'Geri yükle';
+
+  @override
+  String get setRestoreTooNew =>
+      'Bu yedek uygulamanın daha yeni bir sürümünden. Uygulamayı güncelleyip tekrar deneyin.';
+
+  @override
+  String get setRestoreUnknown => 'Bu dosya bu uygulamanın yedeği değil.';
+
+  @override
+  String get setRestoreProfile =>
+      'Bu tek bir öğrencinin dosyası. Halka\'dan açın.';
+
+  @override
+  String get setVersion => 'Sürüm';
+
+  @override
+  String get setLicenses => 'Lisanslar ve teşekkürler';
+
+  @override
+  String get setLicensesSub =>
+      'Kullanılan yazı tipleri, veriler ve kütüphaneler';
+
+  @override
+  String get setSourceCode => 'Kaynak kodu';
+
+  @override
+  String get setPrivacy => 'Gizlilik';
+
+  @override
+  String get setPrivacyBody =>
+      'Uygulama asla internete bağlanmaz. Tüm verileriniz telefonunuzda kalır.';
+
+  @override
+  String get trTitle => 'Meali değiştir';
+
+  @override
+  String get trBody =>
+      'Aşağıdaki \'Yükle\' düğmesiyle Tanzil\'den \'Text\' biçiminde bir meal dosyası yükleyebilirsiniz.';
+
+  @override
+  String get trRestoreDefault => 'Varsayılana dön';
+
+  @override
+  String get trRestored => 'Varsayılan meal geri yüklendi';
+
+  @override
+  String get trLoad => 'Yükle…';
+
+  @override
+  String get trPick => 'Meal dosyasını seçin';
+
+  @override
+  String get trInvalid => 'Geçersiz meal dosyası';
+
+  @override
+  String get trLoaded => 'Meal yüklendi';
+
+  @override
+  String get readerIndex => 'Fihrist';
+
+  @override
+  String get readerNextPage => 'Sonraki sayfa';
+
+  @override
+  String get readerPrevPage => 'Önceki sayfa';
+
+  @override
+  String get readerBookmark => 'Bu sayfaya yer imi ekle';
+
+  @override
+  String get readerFontSmaller => 'Daha küçük yazı';
+
+  @override
+  String get readerFontLarger => 'Daha büyük yazı';
+
+  @override
+  String get readerFontReset => 'Varsayılan boyut';
+
+  @override
+  String readerPage(String n) {
+    return 'Sayfa $n';
+  }
+
+  @override
+  String get tocJuz => 'Cüzler';
+
+  @override
+  String get tocSurah => 'Sureler';
+
+  @override
+  String get tocAyah => 'Ayet';
+
+  @override
+  String get tocGoToAyah => 'Ayete git';
+
+  @override
+  String juzN(String n) {
+    return '$n. cüz';
+  }
+
+  @override
+  String paraN(String n) {
+    return '$n. cüz';
+  }
+
+  @override
+  String get translation => 'Meal';
+
+  @override
+  String get ruku => 'Rükû';
+
+  @override
+  String rukuInPara(String n) {
+    return 'Cüzdeki rükû: $n';
+  }
+
+  @override
+  String rukuInSurah(String n) {
+    return 'Suredeki rükû: $n';
+  }
+
+  @override
+  String get bookmarksTitle => 'Yer imleri';
+
+  @override
+  String get bookmarksEmpty => 'Henüz yer imi yok';
+
+  @override
+  String get bookmarksEmptyHint =>
+      'Bir sayfaya dönmek için mushaf çubuğundan yer imi ekleyin.';
+
+  @override
+  String surahLabel(String name) {
+    return '$name Suresi';
+  }
+
+  @override
+  String markedTitle(String juz) {
+    return 'İşaretli ayetler · $juz';
+  }
+
+  @override
+  String get markedNext => 'Sonraki cüz';
+
+  @override
+  String get markedPrev => 'Önceki cüz';
+
+  @override
+  String get markedEmpty => 'Bu cüzde işaretli ayet yok';
+
+  @override
+  String get mutTitle => 'Benzer ayetler';
+
+  @override
+  String mutForJuz(String juz) {
+    return 'Benzer ayetler · $juz';
+  }
+
+  @override
+  String get quizSelectTitle => 'Sınav için cüz seçin';
+
+  @override
+  String get quizMode => 'Sınav türü';
+
+  @override
+  String get quizModeNext => 'Sonraki ayet';
+
+  @override
+  String get quizModeEnd => 'Ayet sonu';
+
+  @override
+  String get quizModeMix => 'Karışık';
+
+  @override
+  String get quizStart => 'Sınava başla';
+
+  @override
+  String get searchTitle => 'Kur\'an\'da ara';
+
+  @override
+  String get searchHint => 'Bir kelime ya da ifade yazın…';
+
+  @override
+  String get searchWholeWord => 'Tam kelime';
+
+  @override
+  String get searchAction => 'Ara';
+
+  @override
+  String get searchNoResults => 'Sonuç yok';
+
+  @override
+  String get a11yMore => 'Diğer seçenekler';
+
+  @override
+  String get a11yIncrease => 'Artır';
+
+  @override
+  String get a11yDecrease => 'Azalt';
+
+  @override
+  String get a11yDeleteSelected => 'Seçilenleri sil';
+
+  @override
+  String get a11ySelectAll => 'Tümünü seç';
+
+  @override
+  String get a11yGoTo => 'Oraya git';
+
+  @override
+  String get navHalaqa => 'Halka';
+
+  @override
+  String studentsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n öğrenci',
+      one: '1 öğrenci',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreHalaqa => 'Halka';
+
+  @override
+  String get moreHalaqaSub =>
+      'Öğrencilerini takip eden hoca ya da kaydını gönderen öğrenci için';
+
+  @override
+  String get setTeacherMode => 'Hoca modu';
+
+  @override
+  String get setTeacherModeSub => 'Alt çubukta İlerleme\'nin yerini Halka alır';
+
+  @override
+  String get halaqaIntroBody =>
+      'Öğrencilerinizi bu telefonda takip edin: her birinin kendi sayfaları, tekrarları ve hataları vardır. Okuyuşlarını dinleyin, takıldıkları yerleri işaretleyin; tekrarları onlar için planlanır.';
+
+  @override
+  String get halaqaTurnOn => 'Hoca modunu aç';
+
+  @override
+  String get halaqaForStudents => 'Öğrenciyseniz';
+
+  @override
+  String get halaqaSendMine => 'Kaydımı hocama gönder';
+
+  @override
+  String get halaqaSendMineSub =>
+      'Sayfalarınızı, tekrarlarınızı ve hatalarınızı içeren tek bir dosya';
+
+  @override
+  String get halaqaImport => 'Öğrenci dosyası içe aktar';
+
+  @override
+  String get halaqaAddStudent => 'Öğrenci ekle';
+
+  @override
+  String get halaqaEmptyTitle => 'Henüz öğrenci yok';
+
+  @override
+  String get halaqaEmptyBody =>
+      'Ezberini ve tekrarını takip etmek için bir öğrenci ekleyin ya da size gönderdiği dosyayı içe aktarın.';
+
+  @override
+  String get halaqaMe => 'İlerlemem';
+
+  @override
+  String get halaqaPeer => 'Karşılıklı okuma';
+
+  @override
+  String get halaqaPeerSub => 'Bir telefonda iki kişi sırayla';
+
+  @override
+  String get halaqaArchived => 'Arşivlenen öğrenciler';
+
+  @override
+  String get halaqaStudents => 'Öğrenciler';
+
+  @override
+  String get halaqaTools => 'Araçlar';
+
+  @override
+  String studentDue(String pages, String minutes) {
+    return 'Bugün $pages, yaklaşık $minutes';
+  }
+
+  @override
+  String get studentNothingDue => 'Bugün tekrar yok';
+
+  @override
+  String get studentDoneToday => 'Bugünün tekrarı tamamlandı';
+
+  @override
+  String get studentNoPages => 'Ezberlenen sayfalar henüz belirlenmedi';
+
+  @override
+  String get studentNameTitle => 'Öğrencinin adı';
+
+  @override
+  String get studentNameHint => 'Ad';
+
+  @override
+  String get studentUnnamed => 'Adsız öğrenci';
+
+  @override
+  String get studentListen => 'Okuyuşunu dinle';
+
+  @override
+  String get studentSetPages => 'Ezberlediği sayfaları belirle';
+
+  @override
+  String get studentMemorized => 'Ezberlenen sayfalar';
+
+  @override
+  String get studentNote => 'Hocanın notu';
+
+  @override
+  String get studentNoteSub => 'Haftalık raporda görünür';
+
+  @override
+  String get studentNoteEmpty => 'Not yok';
+
+  @override
+  String get studentReport => 'Haftalık rapor';
+
+  @override
+  String get studentShare => 'Öğrenci dosyasını gönder';
+
+  @override
+  String get studentShareSub => 'WhatsApp, Telegram veya Bluetooth ile';
+
+  @override
+  String get studentRename => 'Yeniden adlandır';
+
+  @override
+  String get studentArchive => 'Öğrenciyi arşivle';
+
+  @override
+  String studentArchiveTitle(String name) {
+    return '$name arşivlensin mi?';
+  }
+
+  @override
+  String get studentArchiveBody =>
+      'Listeden çıkar; verileri saklanır ve istediğiniz zaman geri getirebilirsiniz.';
+
+  @override
+  String get studentArchiveConfirm => 'Arşivle';
+
+  @override
+  String get studentUnarchive => 'Geri getir';
+
+  @override
+  String get studentDelete => 'Kalıcı olarak sil';
+
+  @override
+  String studentDeleteTitle(String name) {
+    return '$name kalıcı olarak silinsin mi?';
+  }
+
+  @override
+  String get studentDeleteBody =>
+      'Sayfaları, tekrarları ve hataları bu telefondan silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get studentDeleteConfirm => 'Sil';
+
+  @override
+  String get importTitle => 'Öğrenci dosyası';
+
+  @override
+  String importNewBody(String name) {
+    return 'Bu dosya henüz bu telefonda olmayan “$name” için.';
+  }
+
+  @override
+  String get importAsStudent => 'Öğrenci olarak ekle';
+
+  @override
+  String get importIntoMe => 'Kendi kaydımla birleştir';
+
+  @override
+  String importMergedStudent(String name) {
+    return '$name kaydı güncellendi.';
+  }
+
+  @override
+  String get importMergedMe => 'Kaydınız güncellendi.';
+
+  @override
+  String importAdded(String name) {
+    return '$name halkaya katıldı.';
+  }
+
+  @override
+  String get importFullBackup =>
+      'Bu tam bir yedek; Ayarlar\'dan geri yükleyin.';
+
+  @override
+  String listenTitle(String name) {
+    return '$name okuyor';
+  }
+
+  @override
+  String get listenHint =>
+      'Unuttuğu kelimeye dokunun; hata türünü seçmek için uzun basın.';
+
+  @override
+  String get peerBody =>
+      'İki kişi seçin: biri bir sayfa okurken diğeri dinleyip hataları işaretler, sonra yer değiştirirler.';
+
+  @override
+  String get peerFirst => 'Birinci';
+
+  @override
+  String get peerSecond => 'İkinci';
+
+  @override
+  String get peerMe => 'Ben';
+
+  @override
+  String get peerPages => 'Kişi başı sayfa';
+
+  @override
+  String get peerStart => 'Başla';
+
+  @override
+  String peerNothing(String name) {
+    return '$name için henüz ezberlenmiş sayfa yok.';
+  }
+
+  @override
+  String peerTurn(String name) {
+    return 'Şimdi okuyan: $name';
+  }
+
+  @override
+  String get peerTwoPeople => 'İki farklı kişi seçin.';
+
+  @override
+  String reportWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get reportPages => 'sayfa tekrar edildi';
+
+  @override
+  String get reportMistakes => 'hata';
+
+  @override
+  String get reportTrend => 'Sekiz haftadaki hatalar';
+
+  @override
+  String get reportWeak => 'Özen isteyen ayetler';
+
+  @override
+  String get reportNoWeak => 'Bu hafta zorlanılan ayet yok';
+
+  @override
+  String get reportShare => 'Raporu gönder';
+
+  @override
+  String get shareFailed => 'Paylaşım menüsü açılamadı.';
+
+  @override
+  String get halaqaReceive => 'Hocamdan gelen dosyayı aç';
+
+  @override
+  String get halaqaReceiveSub =>
+      'Hocanızın kaydettikleri kendi kaydınızla birleştirilir';
+
+  @override
+  String get modeFirstWord => 'İlk kelime';
+
+  @override
+  String get moreSurahTest => 'Sure sınavı';
+
+  @override
+  String get moreSurahTestSub => 'Bildiğiniz bir sureden rastgele ayetler';
+
+  @override
+  String get surahTestPick => 'Bir sure seçin';
+
+  @override
+  String get surahTestPickSub => 'Ezberlediğiniz surelerden';
+
+  @override
+  String get surahTestNone =>
+      'Henüz ezberlenmiş sure yok. Ezberinizi Ayarlar\'dan belirleyin.';
+
+  @override
+  String get surahTestCue => 'İpucu';
+
+  @override
+  String get surahTestCueNone => 'Yalnızca ayet numarası';
+
+  @override
+  String get surahTestCueFirstWord => 'İlk kelime';
+
+  @override
+  String get surahTestCuePrevious => 'Önceki ayet';
+
+  @override
+  String get surahTestCount => 'Ayet sayısı';
+
+  @override
+  String get surahTestStart => 'Sınava başla';
+
+  @override
+  String get surahTestRecite => 'Ayeti ezberden okuyun, sonra gösterin.';
+
+  @override
+  String get surahTestBefore => 'Öncesi:';
+
+  @override
+  String get surahTestStartsWith => 'Şöyle başlar:';
+
+  @override
+  String get surahTestReveal => 'Ayeti göster';
+
+  @override
+  String get surahTestHow => 'Nasıl geçti?';
+
+  @override
+  String get surahTestResultTitle => 'Sınav sonucu';
+
+  @override
+  String surahTestResultBody(String mastered, String total) {
+    return '$total ayetten $mastered tanesi sağlamdı.';
+  }
+
+  @override
+  String get surahTestWeakNote =>
+      'Hata yaptığınız ayetler tekrarınıza eklendi.';
+
+  @override
+  String get surahTestAllGood =>
+      'Tekrarlanacak bir şey yok, Allah mübarek etsin.';
+}

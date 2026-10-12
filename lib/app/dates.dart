@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../ui/format.dart';
 import 'l10n.dart';
+import 'languages.dart';
 
 /// Offline dates for the Today header (PLAN 4.4): Hijri (Umm al-Qura, via
 /// the `hijri` package's tables) and Gregorian, in the app language.
@@ -36,17 +37,29 @@ abstract final class AppDates {
   /// e.g. «السبت ١١ أكتوبر» / "Saturday, 11 October".
   static String gregorian(BuildContext context, DateTime date) {
     final arabic = AppNumbers.isArabic(context);
-    final text = DateFormat(
-      arabic ? 'EEEE d MMMM' : 'EEEE, d MMMM',
-      arabic ? 'ar' : 'en',
-    ).format(date);
+    final locale = _locale(context);
+    final text = switch (locale) {
+      'ar' => DateFormat('EEEE d MMMM', 'ar'),
+      'en' => DateFormat('EEEE, d MMMM', 'en'),
+      _ => DateFormat.MMMMEEEEd(locale),
+    }.format(date);
     return AppNumbers.digits(text, arabic: arabic);
   }
+
+  /// The `intl` locale of the interface language (Hausa uses English).
+  static String _locale(BuildContext context) =>
+      appLanguage(
+        Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar',
+      ).intlLocale;
 
   /// e.g. «١١ أكتوبر» / "11 October".
   static String dayMonth(BuildContext context, DateTime date) {
     final arabic = AppNumbers.isArabic(context);
-    final text = DateFormat('d MMMM', arabic ? 'ar' : 'en').format(date);
+    final locale = _locale(context);
+    final text = (locale == 'ar' || locale == 'en'
+            ? DateFormat('d MMMM', locale)
+            : DateFormat.MMMMd(locale))
+        .format(date);
     return AppNumbers.digits(text, arabic: arabic);
   }
 

@@ -107,6 +107,17 @@ flutter:
           weight: 600
         - asset: fonts/ui/IBMPlexSansArabic-Bold.ttf
           weight: 700
+    # Noto Sans Latin Extended (OFL 1.1): fallback for Turkish and Hausa letters
+    - family: NotoSansLatinExt
+      fonts:
+        - asset: fonts/fallback/NotoSans-LatinExt-Regular.ttf
+          weight: 400
+        - asset: fonts/fallback/NotoSans-LatinExt-Medium.ttf
+          weight: 500
+        - asset: fonts/fallback/NotoSans-LatinExt-SemiBold.ttf
+          weight: 600
+        - asset: fonts/fallback/NotoSans-LatinExt-Bold.ttf
+          weight: 700
     - family: Amiri
       fonts:
         - asset: fonts/display/Amiri-Regular.ttf

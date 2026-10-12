@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:core';
+import 'package:quran_memorization_helper/app/languages.dart' as langs;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
 import 'package:quran_memorization_helper/utils/utils.dart';
@@ -29,7 +30,8 @@ enum ReadingTheme { auto, paper, sepia, night }
 enum PageTransition { slide, turn }
 
 /// Supported app languages. Arabic is the default (PLAN 4.1).
-const List<String> appLanguages = ['ar', 'en'];
+/// Codes of the interface languages (see `lib/app/languages.dart`).
+const List<String> appLanguages = ['ar', 'en', 'id', 'ur', 'tr', 'ha'];
 
 class TemporaryState {
   bool dualPage = false;
@@ -73,7 +75,7 @@ class Settings extends ChangeNotifier {
   bool get onboardingDone => _onboardingDone;
   set onboardingDone(bool v) => _set(() => _onboardingDone = v);
 
-  /// 'ar' or 'en'.
+  /// One of [appLanguages].
   String get language => _language;
   set language(String v) {
     assert(appLanguages.contains(v));
@@ -293,13 +295,17 @@ class Settings extends ChangeNotifier {
     // Upstream users keep their mushaf; the upstream default was IndoPak 16.
     _mushaf =
         Mushaf.values[json["mushaf"] ??
-            (json.isEmpty ? defaultMushaf : Mushaf.Indopak16Line).index];
+            (json.isEmpty ? _freshMushaf() : Mushaf.Indopak16Line).index];
     _colorMutashabihat = json["colorMutashabihat"] ?? true;
     // An upstream user (settings exist, no onboarding flag) still sees
     // onboarding once; their data is kept.
     _onboardingDone = json["onboardingDone"] ?? false;
+    // A fresh install starts in the device's language when it is one of
+    // ours (else Arabic); upstream users and saved choices keep theirs.
     _language =
-        appLanguages.contains(json["language"]) ? json["language"] : 'ar';
+        appLanguages.contains(json["language"])
+            ? json["language"]
+            : (json.isEmpty ? _deviceLanguage() : 'ar');
     _readingTheme =
         ReadingTheme.values.asNameMap()[json["readingTheme"]] ??
         ReadingTheme.auto;
@@ -406,6 +412,21 @@ class Settings extends ChangeNotifier {
       return 28.0;
     } else {
       return 25.0;
+    }
+  }
+
+  /// A fresh install in a language read on IndoPak mushafs (Urdu) starts
+  /// on the IndoPak 15-line layout.
+  static Mushaf _freshMushaf() =>
+      langs.appLanguage(_deviceLanguage()).indoPak
+          ? Mushaf.Indopak15Line
+          : defaultMushaf;
+
+  static String _deviceLanguage() {
+    try {
+      return langs.deviceLanguage();
+    } catch (_) {
+      return 'ar';
     }
   }
 

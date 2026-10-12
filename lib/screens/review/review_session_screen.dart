@@ -587,7 +587,7 @@ class _PageView extends StatelessWidget {
     final app = AppScope.of(context);
     final reading = AppTheme.build(
       readingPalette(Theme.of(context).brightness),
-      arabic: AppNumbers.isArabic(context),
+      arabic: AppNumbers.isArabicScript(context),
     );
     return Theme(
       data: reading,

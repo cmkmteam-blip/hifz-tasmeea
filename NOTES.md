@@ -398,6 +398,24 @@ Done in the cloud session while the model access is pending:
 
 Left for later: the release build and manifest check (needs the Android SDK, Windows), the asset pack (M9), the Play Console steps (human).
 
+## M13: More interface languages (Indonesian, Urdu, Turkish, Hausa)
+
+Asked by the owner on 2026-10-12 ("Nigerian" read as **Hausa**, the main language of Muslims in northern Nigeria; confirmed).
+- `lib/app/languages.dart`: the language table (code, native name, RTL, Arabic-script typography, Arabic-Indic digits, `intl` locale, IndoPak default) and `appLocalizationsDelegates`. Flutter has no Hausa: a `_Fallback` delegate loads Material/Cupertino/Widgets strings in English for it (dates too). `AppNumbers.isArabic` stays "Arabic-Indic digits" (Arabic only; **Urdu uses Western digits**, as most Urdu apps do); `AppNumbers.isArabicScript` (Arabic, Urdu) chooses Arabic surah names, the Arabic comma and Arabic-script typography (line height ≥ 1.6×, Amiri headings; Amiri covers Urdu letters).
+- Fonts: IBM Plex Sans Arabic lacks Turkish ğ Ğ ş Ş İ and Hausa ɓ Ɓ ɗ Ɗ ƙ Ƙ. Added **Noto Sans Latin Extended** (OFL; Fontsource WOFF2 converted to TTF with fontTools, ~580 KB for 4 weights) as `fontFamilyFallback`; Plex still draws everything it has. (IBM Plex Sans Latin was checked first: it has Turkish but not Hausa.)
+- Fresh installs start in the device language when it is one of ours (else Arabic); a fresh Urdu install defaults to the **IndoPak 15-line** mushaf (the usual hifz mushaf in Pakistan/India). The welcome step has a language button (the same choice re-picks the mushaf while nothing is memorized yet). Indonesian keeps the Madinah layout (Indonesian huffaz mostly use the 15-line corner-page mushaf).
+- Translations: all 417 strings in `app_id.arb`, `app_ur.arb`, `app_tr.arb`, `app_ha.arb`, written by Claude (placeholders and plurals checked by script). Terms: id murajaah/hafalan/halaqah/murid; ur دہرائی/حفظ/پارہ/حلقہ/طالب علم; tr tekrar/ezber/cüz/halka/hoca; ha bita/hadda/juz'i/halƙa/ɗalibi. **Hausa is the least certain and must be reviewed by a native speaker**; review sheets: `copy/review/<lang>.csv` (key, Arabic, English, translation, a column for corrections).
+- Store: `fastlane/metadata/android/{id,ur,tr}` (title, short and full description); en/ar descriptions list the languages. Google Play has no Hausa listing language, so Hausa users see English.
+- Tests: `test/l10n/languages_test.dart` builds Today, Progress, More, Settings, Halaqa and onboarding in every language (no exceptions, correct direction) and writes `design/screens/l10n/<lang>_<screen>.png` (created on Windows).
+
+### Design QA self-critique (M13)
+
+1. The debug banner showed on the first language previews; turned off.
+2. Turkish and Hausa special letters rendered as boxes before the fallback font; now drawn by Noto Sans at matching weights.
+3. Hausa plural phrases put the number after the noun («shafuka 8»), as Hausa does; checked that the Today card still fits on 5" phones.
+
+Still to improve: the onboarding language button is easy to miss; a first screen "choose your language" could help users whose phone language is not one of ours.
+
 ## Blocked / pending tasks for the human
 
 - App icon: chosen (B), 2026-10-11.
@@ -406,4 +424,5 @@ Left for later: the release build and manifest check (needs the Android SDK, Win
 - Windows: run `flutter test` once (creates the new M8 goldens; commit them) and `flutter build apk --debug`; check the release manifest for permissions after adding `share_plus`.
 - Windows: after pulling M5b, run `flutter test --update-goldens` once (the rating labels changed every rating sheet), look at `design/screens/`, commit.
 - GitHub: the repository is private. To publish the source (the app is open source) and host the privacy policy on GitHub Pages for free, make it public (Settings → General → Change visibility), then Settings → Pages → Branch `hifz-tasmeea`, folder `/docs`. The privacy URL is then `https://cmkmteam-blip.github.io/hifz-tasmeea/privacy/`.
+- Translations: ask native speakers to review `copy/review/id.csv`, `ur.csv`, `tr.csv`, `ha.csv` (open in Excel or Google Sheets; write corrections in the last column) and send them back.
 

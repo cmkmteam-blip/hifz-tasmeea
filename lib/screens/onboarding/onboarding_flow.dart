@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/l10n.dart';
+import '../../app/languages.dart';
 import '../../models/settings.dart';
 import '../../quran_data/pages.dart';
 import '../../quran_data/surahs.dart';
@@ -90,7 +91,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           ornament: true,
           title: l.onbWelcomeTitle,
           message: l.onbWelcomeBody,
-          content: const SizedBox.shrink(),
+          content: const Align(
+            alignment: AlignmentDirectional.topCenter,
+            child: _LanguageButton(),
+          ),
           action: PrimaryButton(label: l.start, onPressed: _next),
         ),
         1 => OnboardingStep(
@@ -257,7 +261,7 @@ class _NewMemorization extends StatelessWidget {
 
   void _pickSurah(BuildContext context) async {
     final mushaf = Settings.instance.mushaf;
-    final arabic = AppNumbers.isArabic(context);
+    final arabic = AppNumbers.isArabicScript(context);
     final picked = await AppBottomSheet.show<int>(
       context,
       SizedBox(
@@ -285,7 +289,7 @@ class _NewMemorization extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final mushaf = Settings.instance.mushaf;
-    final arabic = AppNumbers.isArabic(context);
+    final arabic = AppNumbers.isArabicScript(context);
     final surah = surahForPage(page, mushaf);
     return ListView(
       padding: EdgeInsets.zero,
@@ -527,6 +531,56 @@ class _MemorizedEditorScreenState extends State<MemorizedEditorScreen> {
           onChanged: (p) => _pages = p,
         ),
       ),
+    );
+  }
+}
+
+/// The interface language on the welcome step (M13). A first choice of a
+/// language read on IndoPak mushafs (Urdu) also picks that layout.
+class _LanguageButton extends StatelessWidget {
+  const _LanguageButton();
+
+  Future<void> _pick(BuildContext context) async {
+    final s = Settings.instance;
+    final code = await AppBottomSheet.show<String>(
+      context,
+      AppBottomSheet(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final lang in appLanguageList)
+              Builder(
+                builder:
+                    (context) => ListTileRow(
+                      title: lang.nativeName,
+                      trailing:
+                          lang.code == s.language
+                              ? AppIcon(
+                                AppIcons.check,
+                                color: context.colors.primary,
+                              )
+                              : null,
+                      onTap: () => Navigator.of(context).pop(lang.code),
+                    ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (code == null || code == s.language) return;
+    s.language = code;
+    if (s.memorizedPages.isEmpty) {
+      s.mushaf =
+          appLanguage(code).indoPak ? Mushaf.Indopak15Line : defaultMushaf;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GhostButton(
+      label: appLanguage(Settings.instance.language).nativeName,
+      icon: AppIcons.language,
+      onPressed: () => _pick(context),
     );
   }
 }

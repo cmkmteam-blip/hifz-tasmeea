@@ -32,7 +32,7 @@ extension L10nContext on BuildContext {
 
   /// Surah name in the app language (0-based [surahIdx]).
   String surahName(int surahIdx) =>
-      AppNumbers.isArabic(this)
+      AppNumbers.isArabicScript(this)
           ? surahDataForIdx(surahIdx, arabic: true).name
           : surahNameForIdx(surahIdx);
 
@@ -47,7 +47,7 @@ extension L10nContext on BuildContext {
   String ayahList(String ascii) {
     final arabic = AppNumbers.isArabic(this);
     final text = AppNumbers.digits(ascii, arabic: arabic);
-    return arabic ? text.replaceAll(', ', '، ') : text;
+    return AppNumbers.isArabicScript(this) ? text.replaceAll(', ', '، ') : text;
   }
 
   /// "Juz 3" / «الجزء ٣» (1-based [n]); "Para 3" for IndoPak in English.

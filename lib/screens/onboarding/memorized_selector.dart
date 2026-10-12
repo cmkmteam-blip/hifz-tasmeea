@@ -243,7 +243,7 @@ class _SurahList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final arabic = AppNumbers.isArabic(context);
+    final arabic = AppNumbers.isArabicScript(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.surface,

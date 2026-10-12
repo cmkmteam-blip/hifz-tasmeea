@@ -1,0 +1,1477 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hausa (`ha`).
+class L10nHa extends L10n {
+  L10nHa([String locale = 'ha']) : super(locale);
+
+  @override
+  String get appName => 'AI Hifz & Tasmeea';
+
+  @override
+  String get ok => 'To';
+
+  @override
+  String get cancel => 'Soke';
+
+  @override
+  String get save => 'Ajiye';
+
+  @override
+  String get close => 'Rufe';
+
+  @override
+  String get back => 'Koma';
+
+  @override
+  String get next => 'Na gaba';
+
+  @override
+  String get done => 'An gama';
+
+  @override
+  String get start => 'Fara';
+
+  @override
+  String get skip => 'Tsallake';
+
+  @override
+  String get change => 'Canza';
+
+  @override
+  String get copy => 'Kwafa';
+
+  @override
+  String get copied => 'An kwafa';
+
+  @override
+  String get yes => 'Ee';
+
+  @override
+  String get no => 'A\'a';
+
+  @override
+  String get loading => 'Ana lodi';
+
+  @override
+  String get errorGeneric => 'Hakan bai yi nasara ba. Da fatan a sake gwadawa.';
+
+  @override
+  String errorWithDetail(String detail) {
+    return 'Hakan bai yi nasara ba: $detail';
+  }
+
+  @override
+  String get errorTitle => 'Wani abu ya faru ba daidai ba';
+
+  @override
+  String get tryAgain => 'Sake gwadawa';
+
+  @override
+  String get navToday => 'Yau';
+
+  @override
+  String get navMushaf => 'Mushafi';
+
+  @override
+  String get navProgress => 'Ci gaba';
+
+  @override
+  String get navMore => 'Ƙari';
+
+  @override
+  String get hijriMonth1 => 'Muharram';
+
+  @override
+  String get hijriMonth2 => 'Safar';
+
+  @override
+  String get hijriMonth3 => 'Rabi\'ul Awwal';
+
+  @override
+  String get hijriMonth4 => 'Rabi\'ul Akhir';
+
+  @override
+  String get hijriMonth5 => 'Jimada Ula';
+
+  @override
+  String get hijriMonth6 => 'Jimada Akhir';
+
+  @override
+  String get hijriMonth7 => 'Rajab';
+
+  @override
+  String get hijriMonth8 => 'Sha\'aban';
+
+  @override
+  String get hijriMonth9 => 'Ramadan';
+
+  @override
+  String get hijriMonth10 => 'Shawwal';
+
+  @override
+  String get hijriMonth11 => 'Zul Ƙi\'ida';
+
+  @override
+  String get hijriMonth12 => 'Zul Hajji';
+
+  @override
+  String hijriDate(String day, String month, String year) {
+    return '$day $month $year BH';
+  }
+
+  @override
+  String get greetMorning => 'Barka da safiya';
+
+  @override
+  String get greetAfternoon => 'Barka da rana';
+
+  @override
+  String get greetEvening => 'Barka da yamma';
+
+  @override
+  String pagesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'shafuka $n',
+      one: 'shafi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mintuna $n',
+      one: 'minti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String juzCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'juz\'i $n',
+      one: 'juz\'i 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surahCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'surori $n',
+      one: 'sura 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'layuka $n',
+      one: 'layi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kwanaki $n',
+      one: 'rana 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mistakesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kurakurai $n',
+      one: 'kuskure 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onbWelcomeTitle => 'Hifz & Tasmeea';
+
+  @override
+  String get onbWelcomeBody =>
+      'Bita ta yau da kullum mai natsuwa da ke kare haddarka, kuma tana sauraron karatunka a wayarka, ba tare da intanet ba.';
+
+  @override
+  String get onbMemorizedTitle => 'Me ka haddace?';
+
+  @override
+  String get onbMemorizedBody =>
+      'Zaɓi abin da ka sani. Za ka iya canza wannan daga baya a Saituna.';
+
+  @override
+  String get onbByJuz => 'Ta juz\'i';
+
+  @override
+  String get onbBySurah => 'Ta sura';
+
+  @override
+  String get onbAll => 'Alƙur\'ani duka';
+
+  @override
+  String get onbClear => 'Share';
+
+  @override
+  String onbSelected(String amount) {
+    return 'An zaɓa: $amount';
+  }
+
+  @override
+  String get onbTimeTitle => 'Lokaci nawa don bita kowace rana?';
+
+  @override
+  String get onbTimeBody =>
+      'Muna sanya bitarka cikin wannan lokacin, ba fiye da shi ba.';
+
+  @override
+  String onbMinutesShort(String n) {
+    return 'minti $n';
+  }
+
+  @override
+  String get onbNewTitle => 'Kana haddace sabon abu yanzu?';
+
+  @override
+  String get onbNewBody =>
+      'Faɗa mana inda kake da kuma nawa kake haddacewa a rana, za mu ƙara maka gajeriyar bita a kansa.';
+
+  @override
+  String get onbNewNo => 'A\'a, bita kawai';
+
+  @override
+  String get onbNewYes => 'Ee, ina haddacewa';
+
+  @override
+  String get onbNewWhere => 'Ina kake yanzu?';
+
+  @override
+  String get onbNewPerDay => 'Nawa a rana?';
+
+  @override
+  String get onbReadyTitle => 'Bitar yau ta shirya';
+
+  @override
+  String get onbReadyBody =>
+      'Ga shirinka. Za ka iya canza shi a kowane lokaci.';
+
+  @override
+  String get onbSummaryMemorized => 'Hadda';
+
+  @override
+  String get onbSummaryTime => 'Lokacin bita';
+
+  @override
+  String get onbSummaryNew => 'Sabuwar hadda';
+
+  @override
+  String get onbSummaryNone => 'Babu';
+
+  @override
+  String onbPerDay(String amount) {
+    return '$amount a rana';
+  }
+
+  @override
+  String get onbGoToday => 'Buɗe bitar yau';
+
+  @override
+  String get onbNothingSelected =>
+      'Zaɓi aƙalla juz\'i ɗaya, ko ka tsallake wannan matakin.';
+
+  @override
+  String todaySession(String pages) {
+    return '$pages don bita';
+  }
+
+  @override
+  String todayAbout(String minutes) {
+    return 'Kusan $minutes';
+  }
+
+  @override
+  String get todayStart => 'Fara bitar yau';
+
+  @override
+  String get todayContinue => 'Ci gaba da bita';
+
+  @override
+  String get todayDoneTitle => 'An gama bitar yau';
+
+  @override
+  String get todayDoneBlessing => 'Allah Ya albarkaci haddarka.';
+
+  @override
+  String get todayExtra => 'Ƙarin bita';
+
+  @override
+  String get todayEmptyTitle => 'Fara da zaɓar abin da ka haddace';
+
+  @override
+  String get todayEmptyBody =>
+      'Muna gina bita ta yau da kullum daga abin da ka sani.';
+
+  @override
+  String get todayEmptyAction => 'Zaɓi abin da ka sani';
+
+  @override
+  String get todayNewTitle => 'Sabuwar hadda';
+
+  @override
+  String todayNewDetail(String lines, String page) {
+    return '$lines daga shafi na $page';
+  }
+
+  @override
+  String get todayOpenNew => 'Buɗe';
+
+  @override
+  String get statStreak => 'kwanaki a jere';
+
+  @override
+  String get statMemorized => 'shafukan da aka haddace';
+
+  @override
+  String todayBacklog(String days) {
+    return 'Akwai abubuwa da yawa da za a cim ma, don haka mun raba su cikin $days.';
+  }
+
+  @override
+  String sessionPageOf(String x, String n) {
+    return 'Shafi $x cikin $n';
+  }
+
+  @override
+  String get sessionNextPage => 'Shafi na gaba';
+
+  @override
+  String get sessionFinish => 'Gama';
+
+  @override
+  String get sessionFinishedTitle => 'Ma sha Allah';
+
+  @override
+  String sessionFinishedBody(String pages) {
+    return 'Ka yi bitar $pages yau.';
+  }
+
+  @override
+  String ayahsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ayoyi $n',
+      one: 'aya 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySessionWithAyahs(String pages, String ayahs) {
+    return '$pages da $ayahs don bita';
+  }
+
+  @override
+  String get statRetention => 'riƙewa';
+
+  @override
+  String sessionItemOf(String x, String n) {
+    return '$x cikin $n';
+  }
+
+  @override
+  String get sessionRecent => 'An haddace a wannan makon';
+
+  @override
+  String get sessionRate => 'Kimanta wannan shafin';
+
+  @override
+  String get sessionRateAyah => 'Kimanta wannan ayar';
+
+  @override
+  String get mistakeSheetTitle => 'Nau\'in kuskure';
+
+  @override
+  String get mistakeSheetBody => 'Zaɓi abin da ya faru da wannan kalmar.';
+
+  @override
+  String get mistakeForgot => 'Mantuwa';
+
+  @override
+  String get mistakeMutashabih => 'Rikicewa da aya mai kama';
+
+  @override
+  String get mistakeHesitation => 'Jinkiri';
+
+  @override
+  String get mistakePronunciation => 'Wasali ko furuci';
+
+  @override
+  String get mistakeAdded => 'Ƙarin kalma';
+
+  @override
+  String get mistakeMarked => 'Kuskure';
+
+  @override
+  String mistakesCleared(String mistakes) {
+    return 'An share $mistakes bayan bita uku marasa kuskure.';
+  }
+
+  @override
+  String get modeRead => 'Karanta';
+
+  @override
+  String get modeHide => 'Ɓoye';
+
+  @override
+  String get modeFirstLetter => 'Harafin farko';
+
+  @override
+  String get modeWordByWord => 'Kalma bayan kalma';
+
+  @override
+  String get modeNextAyah => 'Aya ta gaba';
+
+  @override
+  String get modeFillGap => 'Cike gurbi';
+
+  @override
+  String get modeAyahEnding => 'Ƙarshen aya';
+
+  @override
+  String get hideByLine => 'Layi bayan layi';
+
+  @override
+  String get hideByAyah => 'Aya bayan aya';
+
+  @override
+  String get recallReveal => 'Bayyana';
+
+  @override
+  String get recallRevealHint =>
+      'Ja ƙasa, ko taɓa abin da ke ɓoye, don bayyana shi.';
+
+  @override
+  String get sessionDonePage => 'An gama shafin';
+
+  @override
+  String get resultHints => 'Alamomi';
+
+  @override
+  String get resultClean => 'Babu kuskure';
+
+  @override
+  String get resultAccuracy => 'Daidaito';
+
+  @override
+  String get setRecallMode => 'Yanayin bita';
+
+  @override
+  String get setGapRatio => 'Gurabe a “Cike gurbi”';
+
+  @override
+  String get setShowMistakes => 'Nuna kurakuraina a mushafi';
+
+  @override
+  String mutGroupsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rukunai $n',
+      one: 'rukuni 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mutEyebrow => 'Ayoyi masu kama da juna';
+
+  @override
+  String get mutWhereTitle => 'Daga ina wannan ayar take?';
+
+  @override
+  String get mutCompleteTitle => 'Cika ta bisa wannan wurin';
+
+  @override
+  String get mutDifferenceTitle => 'Me ya bambanta tsakaninsu?';
+
+  @override
+  String get mutDifferenceBody =>
+      'Tuna bambance-bambancen, sannan ka bayyana su ka kimanta.';
+
+  @override
+  String get mutRevealDiff => 'Bayyana bambance-bambancen';
+
+  @override
+  String get mutCorrect => 'Daidai ne, nan ne wurin.';
+
+  @override
+  String mutWrong(String place) {
+    return 'Wannan ayar daga $place take';
+  }
+
+  @override
+  String get mutNext => 'Na gaba';
+
+  @override
+  String get mutPracticeGroup => 'Yi atisayen waɗannan ayoyin';
+
+  @override
+  String mutHubSub(String groups) {
+    return '$groups cikin abin da ka sani';
+  }
+
+  @override
+  String mutHubDue(String groups) {
+    return '$groups don atisaye yau';
+  }
+
+  @override
+  String get mutHubStart => 'Fara atisaye';
+
+  @override
+  String get mutHubEmpty =>
+      'Babu ayoyi masu kama da juna cikin abin da ka sani tukuna. Ƙara haddarka don ganin su a nan.';
+
+  @override
+  String get mutHubByJuz => 'Ta juz\'i';
+
+  @override
+  String get mutMarkerLabel =>
+      'Wannan ayar tana da masu kama da ita; taɓa don ganin su';
+
+  @override
+  String get reminderTitle => 'Bitar yau';
+
+  @override
+  String reminderBody(String pages, String minutes) {
+    return '$pages yau, kusan $minutes.';
+  }
+
+  @override
+  String reminderBodyShort(String minutes) {
+    return 'Gajeriyar bitar wasu ayoyi, kusan $minutes.';
+  }
+
+  @override
+  String get reminderChannel => 'Tunatarwar bita';
+
+  @override
+  String get reminderChannelDescription =>
+      'Tunatarwa mai natsuwa a lokacin da ka zaɓa, sai kawai idan akwai abin bita.';
+
+  @override
+  String get setReminder => 'Tunatarwa ta yau da kullum';
+
+  @override
+  String get setReminderOff => 'A kashe';
+
+  @override
+  String get setReminderBody =>
+      'Muna tunatar da kai a wannan lokacin sai kawai idan akwai abin bita. Babu abin da ke fita daga wayarka.';
+
+  @override
+  String get setReminderOn => 'Kunna';
+
+  @override
+  String get setReminderStop => 'Kashe';
+
+  @override
+  String get setReminderTime => 'Canza lokaci';
+
+  @override
+  String get setReminderDenied =>
+      'Ba a ba da izinin sanarwa ba. Za ka iya ba da izini a saitunan wayarka.';
+
+  @override
+  String get progressDailyTitle => 'Kwanaki 30 na ƙarshe';
+
+  @override
+  String progressDailyCaption(String pages) {
+    return 'Kusan $pages a rana';
+  }
+
+  @override
+  String get progressMistakesTitle => 'Kurakurai, mako bayan mako';
+
+  @override
+  String progressMistakesCaption(String mistakes) {
+    return '$mistakes cikin makonni 8 na ƙarshe';
+  }
+
+  @override
+  String get progressTopTitle => 'Ayoyin da aka fi yin kuskure a cikinsu';
+
+  @override
+  String get progressTopEmpty => 'Ba a rubuta wani kuskure ba tukuna.';
+
+  @override
+  String progressBarLabel(String date, String value) {
+    return '$date: $value';
+  }
+
+  @override
+  String get ratePrompt => 'Yaya wannan shafin ya kasance?';
+
+  @override
+  String get rateAyahPrompt => 'Yaya wannan ayar ta kasance?';
+
+  @override
+  String get rateAgain => 'Na yi kuskure';
+
+  @override
+  String get rateHard => 'Na buƙaci alama';
+
+  @override
+  String get rateGood => 'Na ƙware';
+
+  @override
+  String get rateEasy => 'Mai sauƙi';
+
+  @override
+  String rateInDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bayan kwanaki $n',
+      one: 'gobe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateMistakes(String mistakes, String rating) {
+    return 'Ka yi alamar $mistakes a wannan shafin, don haka mafi girman kimantawa ita ce «$rating».';
+  }
+
+  @override
+  String get rateNoMistakes =>
+      'Don yin alamar kuskure, danna kalmar na tsawon lokaci kafin ka kimanta.';
+
+  @override
+  String get weakAyahEyebrow => 'Aya da ke buƙatar ƙarfafawa';
+
+  @override
+  String get weakAyahBody =>
+      'Karanta ta da ka, sannan ka bayyana ta ka kimanta.';
+
+  @override
+  String get weakAyahReveal => 'Bayyana ayar';
+
+  @override
+  String get newDoneAction => 'Na haddace darasin yau';
+
+  @override
+  String get newDoneToday => 'An gama darasin yau';
+
+  @override
+  String newPageDone(String page) {
+    return 'Shafi na $page ya cika. Za a yi bitarsa kowace rana a wannan makon.';
+  }
+
+  @override
+  String get progressTitle => 'Ci gaba';
+
+  @override
+  String get progressJuzTitle => 'Juz\'i';
+
+  @override
+  String get progressLegendNone => 'Ba a haddace ba';
+
+  @override
+  String get progressLegendWeak => 'Yana buƙatar bita';
+
+  @override
+  String get progressLegendStrong => 'Da ƙarfi';
+
+  @override
+  String get progressMemorized => 'An haddace';
+
+  @override
+  String get progressReviewedTotal => 'shafukan da aka yi bita';
+
+  @override
+  String get progressEmpty =>
+      'Ci gabanka zai bayyana a nan bayan bitarka ta farko.';
+
+  @override
+  String progressJuzMemorized(String n) {
+    return 'Juz\'i na $n, an haddace';
+  }
+
+  @override
+  String progressJuzNotMemorized(String n) {
+    return 'Juz\'i na $n, ba a haddace ba';
+  }
+
+  @override
+  String get moreTitle => 'Ƙari';
+
+  @override
+  String get moreSectionStudy => 'Karatu';
+
+  @override
+  String get moreSectionApp => 'Manhaja';
+
+  @override
+  String get moreMutashabihat => 'Ayoyi masu kama da juna';
+
+  @override
+  String get moreMutashabihatSub => 'Ayoyi masu kama da juna a kowane juz\'i';
+
+  @override
+  String get moreMarked => 'Ayoyin da aka yi wa alama';
+
+  @override
+  String get moreMarkedSub => 'Wuraren da ka yi wa alama don bita';
+
+  @override
+  String get moreBookmarks => 'Alamomin shafi';
+
+  @override
+  String get moreQuiz => 'Gajeren gwaji';
+
+  @override
+  String get moreQuizSub => 'Aya ta gaba da ƙarshen ayoyi';
+
+  @override
+  String get moreSearch => 'Bincika a Alƙur\'ani';
+
+  @override
+  String get moreSettings => 'Saituna';
+
+  @override
+  String get moreAbout => 'Game da manhajar';
+
+  @override
+  String get settingsTitle => 'Saituna';
+
+  @override
+  String get setSectionAppearance => 'Kamanni';
+
+  @override
+  String get setSectionMushaf => 'Mushafi';
+
+  @override
+  String get setSectionReview => 'Bita';
+
+  @override
+  String get setSectionComfort => 'Jin daɗi';
+
+  @override
+  String get setSectionData => 'Bayanai';
+
+  @override
+  String get setSectionAbout => 'Game da manhajar';
+
+  @override
+  String get setTheme => 'Jigo';
+
+  @override
+  String get themeSystem => 'Na tsarin waya';
+
+  @override
+  String get themeLight => 'Haske';
+
+  @override
+  String get themeDark => 'Duhu';
+
+  @override
+  String get setReadingTheme => 'Launin shafin mushafi';
+
+  @override
+  String get readingAuto => 'Kamar manhajar';
+
+  @override
+  String get readingPaper => 'Takarda';
+
+  @override
+  String get readingSepia => 'Sepia';
+
+  @override
+  String get readingNight => 'Dare';
+
+  @override
+  String get setMushafLayout => 'Tsarin mushafi';
+
+  @override
+  String get mushafUthmani15 => 'Madina, layuka 15';
+
+  @override
+  String get mushafIndopak16 => 'IndoPak, layuka 16';
+
+  @override
+  String get mushafIndopak15 => 'IndoPak, layuka 15';
+
+  @override
+  String get mushafIndopak13 => 'IndoPak, layuka 13';
+
+  @override
+  String get setReflow => 'Rubutu mai gudana';
+
+  @override
+  String get setReflowSub =>
+      'Yana ba da damar babban rubutu, ba tare da tsayayyen tsarin shafi ba.';
+
+  @override
+  String get setFontSize => 'Girman rubutu';
+
+  @override
+  String get setFontSizeSub => 'Kunna \'Rubutu mai gudana\' don canza girma.';
+
+  @override
+  String get setPageTransition => 'Juya shafi';
+
+  @override
+  String get transitionSlide => 'Zamewa';
+
+  @override
+  String get transitionTurn => 'Juya shafi';
+
+  @override
+  String get setDailyTime => 'Lokacin bita na kullum';
+
+  @override
+  String get setRetention => 'Burin riƙewa';
+
+  @override
+  String get setRetentionHelp =>
+      'Babban buri yana nufin ƙarin bita da ƙarancin mantuwa. Kashi 90% ya dace da yawancin mutane.';
+
+  @override
+  String get setMemorized => 'Abin da na haddace';
+
+  @override
+  String get setNewMemorization => 'Sabuwar hadda';
+
+  @override
+  String get setTapTranslation => 'Dannawa mai tsawo tana nuna fassara';
+
+  @override
+  String get setTapTranslationSub =>
+      'Idan a kashe yake, dannawa mai tsawo tana yi wa kalma alama don bita.';
+
+  @override
+  String get setColorMutashabihat => 'Sanya launi ga ayoyi masu kama';
+
+  @override
+  String get setTranslation => 'Fassara';
+
+  @override
+  String get setTranslationDefault => 'Muhammad Junagarhi (Urdu)';
+
+  @override
+  String get setHaptics => 'Girgiza';
+
+  @override
+  String get setReduceMotion => 'Rage motsi';
+
+  @override
+  String get setLanguage => 'Harshe';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get setBackup => 'Ajiye kwafi';
+
+  @override
+  String get setBackupSub => 'Ajiye kwafin bayananka a cikin fayil.';
+
+  @override
+  String get setBackupDone => 'An ajiye kwafi';
+
+  @override
+  String get setRestore => 'Maido da kwafi';
+
+  @override
+  String get setRestoreSub => 'Dawo da bayananka daga fayil na kwafi.';
+
+  @override
+  String setRestoreDone(String file) {
+    return 'An maido daga $file';
+  }
+
+  @override
+  String get setRestorePick => 'Zaɓi fayil na kwafi';
+
+  @override
+  String get setRestoreConfirmTitle => 'A maido da wannan kwafin?';
+
+  @override
+  String get setRestoreConfirmBody =>
+      'Fayil ɗin zai maye gurbin abin da ke wannan wayar: shafukan da aka haddace, bita, kurakurai da saituna.';
+
+  @override
+  String get setRestoreConfirm => 'Maido';
+
+  @override
+  String get setRestoreTooNew =>
+      'Wannan kwafin daga sabon sigar manhajar ne. Sabunta manhajar, sannan ka sake gwadawa.';
+
+  @override
+  String get setRestoreUnknown =>
+      'Wannan fayil ba kwafi ne daga wannan manhajar ba.';
+
+  @override
+  String get setRestoreProfile =>
+      'Wannan fayil na ɗalibi ɗaya ne. Buɗe shi daga Halƙa.';
+
+  @override
+  String get setVersion => 'Siga';
+
+  @override
+  String get setLicenses => 'Lasisi da godiya';
+
+  @override
+  String get setLicensesSub =>
+      'Rubutun haruffa, bayanai da ɗakunan karatu da aka yi amfani da su';
+
+  @override
+  String get setSourceCode => 'Lambar tushe';
+
+  @override
+  String get setPrivacy => 'Sirri';
+
+  @override
+  String get setPrivacyBody =>
+      'Manhajar ba ta taɓa shiga intanet. Duk bayananka suna zama a wayarka.';
+
+  @override
+  String get trTitle => 'Canza fassara';
+
+  @override
+  String get trBody =>
+      'Za ka iya loda fayil na fassara daga Tanzil a tsarin \'Text\' da maɓallin \'Loda\' da ke ƙasa.';
+
+  @override
+  String get trRestoreDefault => 'Maido da na asali';
+
+  @override
+  String get trRestored => 'An maido da fassarar asali';
+
+  @override
+  String get trLoad => 'Loda…';
+
+  @override
+  String get trPick => 'Zaɓi fayil na fassara';
+
+  @override
+  String get trInvalid => 'Fayil na fassara ba daidai ba ne';
+
+  @override
+  String get trLoaded => 'An loda fassara';
+
+  @override
+  String get readerIndex => 'Jeri';
+
+  @override
+  String get readerNextPage => 'Shafi na gaba';
+
+  @override
+  String get readerPrevPage => 'Shafi na baya';
+
+  @override
+  String get readerBookmark => 'Yi wa wannan shafin alama';
+
+  @override
+  String get readerFontSmaller => 'Ƙaramin rubutu';
+
+  @override
+  String get readerFontLarger => 'Babban rubutu';
+
+  @override
+  String get readerFontReset => 'Girman asali';
+
+  @override
+  String readerPage(String n) {
+    return 'Shafi na $n';
+  }
+
+  @override
+  String get tocJuz => 'Juz\'i';
+
+  @override
+  String get tocSurah => 'Surori';
+
+  @override
+  String get tocAyah => 'Aya';
+
+  @override
+  String get tocGoToAyah => 'Je zuwa aya';
+
+  @override
+  String juzN(String n) {
+    return 'Juz\'i na $n';
+  }
+
+  @override
+  String paraN(String n) {
+    return 'Juz\'i na $n';
+  }
+
+  @override
+  String get translation => 'Fassara';
+
+  @override
+  String get ruku => 'Ruku\'i';
+
+  @override
+  String rukuInPara(String n) {
+    return 'Ruku\'i a cikin juz\'i: $n';
+  }
+
+  @override
+  String rukuInSurah(String n) {
+    return 'Ruku\'i a cikin sura: $n';
+  }
+
+  @override
+  String get bookmarksTitle => 'Alamomin shafi';
+
+  @override
+  String get bookmarksEmpty => 'Babu alamar shafi tukuna';
+
+  @override
+  String get bookmarksEmptyHint =>
+      'Ƙara alamar shafi daga sandar mushafi don komawa ga wani shafi.';
+
+  @override
+  String surahLabel(String name) {
+    return 'Suratul $name';
+  }
+
+  @override
+  String markedTitle(String juz) {
+    return 'Ayoyin da aka yi wa alama · $juz';
+  }
+
+  @override
+  String get markedNext => 'Juz\'i na gaba';
+
+  @override
+  String get markedPrev => 'Juz\'i na baya';
+
+  @override
+  String get markedEmpty => 'Babu ayoyin da aka yi wa alama a wannan juz\'in';
+
+  @override
+  String get mutTitle => 'Ayoyi masu kama da juna';
+
+  @override
+  String mutForJuz(String juz) {
+    return 'Ayoyi masu kama da juna · $juz';
+  }
+
+  @override
+  String get quizSelectTitle => 'Zaɓi juz\'i don gwaji';
+
+  @override
+  String get quizMode => 'Nau\'in gwaji';
+
+  @override
+  String get quizModeNext => 'Aya ta gaba';
+
+  @override
+  String get quizModeEnd => 'Ƙarshen aya';
+
+  @override
+  String get quizModeMix => 'Gauraye';
+
+  @override
+  String get quizStart => 'Fara gwaji';
+
+  @override
+  String get searchTitle => 'Bincika a Alƙur\'ani';
+
+  @override
+  String get searchHint => 'Rubuta kalma ko jumla…';
+
+  @override
+  String get searchWholeWord => 'Daidai da cikakkiyar kalma';
+
+  @override
+  String get searchAction => 'Bincika';
+
+  @override
+  String get searchNoResults => 'Babu sakamako';
+
+  @override
+  String get a11yMore => 'Ƙarin zaɓuɓɓuka';
+
+  @override
+  String get a11yIncrease => 'Ƙara';
+
+  @override
+  String get a11yDecrease => 'Rage';
+
+  @override
+  String get a11yDeleteSelected => 'Goge abin da aka zaɓa';
+
+  @override
+  String get a11ySelectAll => 'Zaɓi duka';
+
+  @override
+  String get a11yGoTo => 'Je can';
+
+  @override
+  String get navHalaqa => 'Halƙa';
+
+  @override
+  String studentsCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ɗalibai $n',
+      one: 'ɗalibi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreHalaqa => 'Halƙa';
+
+  @override
+  String get moreHalaqaSub =>
+      'Ga malami da ke bibiyar ɗalibai, ko ɗalibi da ke aika bayanansa';
+
+  @override
+  String get setTeacherMode => 'Yanayin malami';
+
+  @override
+  String get setTeacherModeSub =>
+      'Halƙa tana maye gurbin Ci gaba a sandar ƙasa';
+
+  @override
+  String get halaqaIntroBody =>
+      'Bibiyi ɗalibanka a wannan wayar: kowanne yana da shafukansa, bitarsa da kurakuransa. Saurari karatunsu ka yi alama inda suka yi kuskure; ana tsara musu bitarsu kai tsaye.';
+
+  @override
+  String get halaqaTurnOn => 'Kunna yanayin malami';
+
+  @override
+  String get halaqaForStudents => 'Idan kai ɗalibi ne';
+
+  @override
+  String get halaqaSendMine => 'Aika bayanaina ga malamina';
+
+  @override
+  String get halaqaSendMineSub =>
+      'Fayil ɗaya da ke ɗauke da shafukanka, bitarka da kurakuranka';
+
+  @override
+  String get halaqaImport => 'Shigo da fayil na ɗalibi';
+
+  @override
+  String get halaqaAddStudent => 'Ƙara ɗalibi';
+
+  @override
+  String get halaqaEmptyTitle => 'Babu ɗalibai tukuna';
+
+  @override
+  String get halaqaEmptyBody =>
+      'Ƙara ɗalibi don bibiyar haddarsa da bitarsa, ko shigo da fayil da ya aiko maka.';
+
+  @override
+  String get halaqaMe => 'Ci gabana';
+
+  @override
+  String get halaqaPeer => 'Karanta wa juna';
+
+  @override
+  String get halaqaPeerSub => 'Mutum biyu suna bi da bi a waya ɗaya';
+
+  @override
+  String get halaqaArchived => 'Ɗaliban da aka adana';
+
+  @override
+  String get halaqaStudents => 'Ɗalibai';
+
+  @override
+  String get halaqaTools => 'Kayan aiki';
+
+  @override
+  String studentDue(String pages, String minutes) {
+    return '$pages yau, kusan $minutes';
+  }
+
+  @override
+  String get studentNothingDue => 'Babu bita yau';
+
+  @override
+  String get studentDoneToday => 'An gama bitar yau';
+
+  @override
+  String get studentNoPages => 'Ba a saita shafukan da ya haddace ba tukuna';
+
+  @override
+  String get studentNameTitle => 'Sunan ɗalibi';
+
+  @override
+  String get studentNameHint => 'Suna';
+
+  @override
+  String get studentUnnamed => 'Ɗalibi marar suna';
+
+  @override
+  String get studentListen => 'Saurari karatunsa';
+
+  @override
+  String get studentSetPages => 'Saita shafukan da ya haddace';
+
+  @override
+  String get studentMemorized => 'Shafukan da aka haddace';
+
+  @override
+  String get studentNote => 'Bayanin malami';
+
+  @override
+  String get studentNoteSub => 'Ana nuna shi a rahoton mako';
+
+  @override
+  String get studentNoteEmpty => 'Babu bayani';
+
+  @override
+  String get studentReport => 'Rahoton mako';
+
+  @override
+  String get studentShare => 'Aika fayil na ɗalibi';
+
+  @override
+  String get studentShareSub => 'Ta WhatsApp, Telegram ko Bluetooth';
+
+  @override
+  String get studentRename => 'Canza suna';
+
+  @override
+  String get studentArchive => 'Adana ɗalibi';
+
+  @override
+  String studentArchiveTitle(String name) {
+    return 'A adana $name?';
+  }
+
+  @override
+  String get studentArchiveBody =>
+      'Zai bar jerin; ana ajiye bayanansa kuma za ka iya dawo da shi a kowane lokaci.';
+
+  @override
+  String get studentArchiveConfirm => 'Adana';
+
+  @override
+  String get studentUnarchive => 'Dawo da shi';
+
+  @override
+  String get studentDelete => 'Goge har abada';
+
+  @override
+  String studentDeleteTitle(String name) {
+    return 'A goge $name har abada?';
+  }
+
+  @override
+  String get studentDeleteBody =>
+      'Za a cire shafukansa, bitarsa da kurakuransa daga wannan wayar. Ba za a iya dawo da su ba.';
+
+  @override
+  String get studentDeleteConfirm => 'Goge';
+
+  @override
+  String get importTitle => 'Fayil na ɗalibi';
+
+  @override
+  String importNewBody(String name) {
+    return 'Wannan fayil na “$name” ne, wanda ba ya wannan wayar tukuna.';
+  }
+
+  @override
+  String get importAsStudent => 'Ƙara a matsayin ɗalibi';
+
+  @override
+  String get importIntoMe => 'Haɗa da bayanaina';
+
+  @override
+  String importMergedStudent(String name) {
+    return 'An sabunta bayanan $name.';
+  }
+
+  @override
+  String get importMergedMe => 'An sabunta bayananka.';
+
+  @override
+  String importAdded(String name) {
+    return '$name ya shiga halƙa.';
+  }
+
+  @override
+  String get importFullBackup =>
+      'Wannan cikakken kwafi ne; maido da shi daga Saituna.';
+
+  @override
+  String listenTitle(String name) {
+    return '$name yana karatu';
+  }
+
+  @override
+  String get listenHint =>
+      'Taɓa kalmar da ya manta; danna na tsawon lokaci don zaɓar nau\'in kuskure.';
+
+  @override
+  String get peerBody =>
+      'Zaɓi mutum biyu: ɗaya yana karanta shafi yayin da ɗayan yake saurare yana yin alamar kurakurai, sannan su musanya.';
+
+  @override
+  String get peerFirst => 'Na farko';
+
+  @override
+  String get peerSecond => 'Na biyu';
+
+  @override
+  String get peerMe => 'Ni';
+
+  @override
+  String get peerPages => 'Shafuka ga kowanne';
+
+  @override
+  String get peerStart => 'Fara';
+
+  @override
+  String peerNothing(String name) {
+    return '$name ba shi da shafukan da ya haddace tukuna.';
+  }
+
+  @override
+  String peerTurn(String name) {
+    return 'Mai karatu yanzu: $name';
+  }
+
+  @override
+  String get peerTwoPeople => 'Zaɓi mutum biyu daban-daban.';
+
+  @override
+  String reportWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get reportPages => 'shafukan da aka yi bita';
+
+  @override
+  String get reportMistakes => 'kurakurai';
+
+  @override
+  String get reportTrend => 'Kurakurai cikin makonni takwas';
+
+  @override
+  String get reportWeak => 'Ayoyin da ke buƙatar kulawa';
+
+  @override
+  String get reportNoWeak => 'Babu ayoyi masu wahala a wannan makon';
+
+  @override
+  String get reportShare => 'Aika rahoto';
+
+  @override
+  String get shareFailed => 'Ba a iya buɗe menu na rabawa ba.';
+
+  @override
+  String get halaqaReceive => 'Buɗe fayil daga malamina';
+
+  @override
+  String get halaqaReceiveSub =>
+      'Ana haɗa abin da malaminka ya rubuta da bayananka';
+
+  @override
+  String get modeFirstWord => 'Kalmar farko';
+
+  @override
+  String get moreSurahTest => 'Gwajin sura';
+
+  @override
+  String get moreSurahTestSub => 'Ayoyi ba bisa tsari ba daga surar da ka sani';
+
+  @override
+  String get surahTestPick => 'Zaɓi sura';
+
+  @override
+  String get surahTestPickSub => 'Daga surorin da ka haddace';
+
+  @override
+  String get surahTestNone =>
+      'Babu surar da aka haddace tukuna. Saita haddarka a Saituna.';
+
+  @override
+  String get surahTestCue => 'Alama';
+
+  @override
+  String get surahTestCueNone => 'Lambar aya kawai';
+
+  @override
+  String get surahTestCueFirstWord => 'Kalmar farko';
+
+  @override
+  String get surahTestCuePrevious => 'Ayar da ta gabata';
+
+  @override
+  String get surahTestCount => 'Yawan ayoyi';
+
+  @override
+  String get surahTestStart => 'Fara gwaji';
+
+  @override
+  String get surahTestRecite => 'Karanta ayar da ka, sannan ka bayyana ta.';
+
+  @override
+  String get surahTestBefore => 'Kafin ta:';
+
+  @override
+  String get surahTestStartsWith => 'Tana farawa da:';
+
+  @override
+  String get surahTestReveal => 'Bayyana ayar';
+
+  @override
+  String get surahTestHow => 'Yaya ya kasance?';
+
+  @override
+  String get surahTestResultTitle => 'Sakamakon gwaji';
+
+  @override
+  String surahTestResultBody(String mastered, String total) {
+    return 'Ka ƙware $mastered cikin $total.';
+  }
+
+  @override
+  String get surahTestWeakNote =>
+      'An ƙara ayoyin da ka yi kuskure a cikinsu zuwa bitarka.';
+
+  @override
+  String get surahTestAllGood =>
+      'Babu abin da za a maimaita, Allah Ya yi maka albarka.';
+}

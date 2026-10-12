@@ -137,7 +137,7 @@ class ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final arabic = AppNumbers.isArabic(context);
+    final arabic = AppNumbers.isArabicScript(context);
     return Theme(
       data: AppTheme.build(AppPalette.paper, arabic: arabic),
       child: Builder(builder: _card),

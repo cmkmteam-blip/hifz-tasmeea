@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
 import '../../app/l10n.dart';
+import '../../app/languages.dart';
 import '../../app/reminders.dart';
 import '../../data/hifz_file.dart';
 import '../../data/hifz_store.dart';
@@ -59,13 +60,16 @@ class SettingsScreen extends StatelessWidget {
               SettingsRow(
                 icon: AppIcons.language,
                 title: l.setLanguage,
-                value: s.language == 'ar' ? l.langArabic : l.langEnglish,
+                value: appLanguage(s.language).nativeName,
                 onTap:
                     () => _choose<String>(
                       context,
                       title: l.setLanguage,
                       current: s.language,
-                      options: [('ar', l.langArabic), ('en', l.langEnglish)],
+                      options: [
+                        for (final lang in appLanguageList)
+                          (lang.code, lang.nativeName),
+                      ],
                       onSelected: (v) => s.language = v,
                     ),
               ),
