@@ -10,7 +10,6 @@ import '../../review/scheduler.dart';
 import '../../review/surah_test.dart';
 import '../../ui/components/components.dart';
 import '../../utils/utils.dart' show getQuranFont;
-import '../onboarding/memorized_selector.dart' show MemorizedPages;
 
 /// The random surah test (PLAN 7.8): choose a memorized surah, recite
 /// random ayahs from it with a cue, say how each went; the ayahs missed
@@ -43,18 +42,28 @@ class _SurahTestScreenState extends State<SurahTestScreen> {
   final Map<int, SurahTestAnswer> _answers = {};
   bool _finished = false;
 
-  void _start() {
-    final s = _surah;
-    if (s == null) return;
+  @override
+  void initState() {
+    super.initState();
+    final fixed = widget.ayahs;
+    if (fixed != null) _begin(fixed);
+  }
+
+  /// Starts the test on [ayahs] (absolute indexes); loads the text first.
+  void _begin(List<int> ayahs) {
     if (QuranText.instance.ayahCount() == 0) {
       QuranText.instance.loadData(Settings.instance.mushaf);
     }
-    setState(() {
-      _ayahs = widget.ayahs ?? SurahTest.pick(s, _count);
-      _index = 0;
-      _revealed = false;
-      _answers.clear();
-    });
+    _ayahs = ayahs;
+    _index = 0;
+    _revealed = false;
+    _answers.clear();
+  }
+
+  void _start() {
+    final s = _surah;
+    if (s == null) return;
+    setState(() => _begin(SurahTest.pick(s, _count)));
   }
 
   Future<void> _answer(SurahTestAnswer a) async {
@@ -151,9 +160,8 @@ class _SurahTestScreenState extends State<SurahTestScreen> {
     final l = context.l10n;
     final t = context.text;
     final c = context.colors;
-    final s = Settings.instance;
-    final surahs =
-        MemorizedPages.fullSurahs(s.memorizedPages, s.mushaf).toList()..sort();
+    // Any surah can be tested, not only the fully memorized ones.
+    final surahs = [for (var i = 0; i < 114; i++) i];
     return AppScaffold(
       padded: false,
       topBar: TopBar(
@@ -161,71 +169,55 @@ class _SurahTestScreenState extends State<SurahTestScreen> {
         onBack: () => Navigator.of(context).pop(),
         backLabel: l.back,
       ),
-      bottomAction:
-          surahs.isEmpty
-              ? null
-              : PrimaryButton(
-                label: l.surahTestStart,
-                icon: AppIcons.play,
-                onPressed: _surah == null ? null : _start,
-              ),
-      body:
-          surahs.isEmpty
-              ? Padding(
-                padding: AppSpace.screen,
-                child: EmptyState(message: l.surahTestNone),
-              )
-              : ListView(
-                children: [
-                  Padding(
-                    padding: AppSpace.screen,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(l.surahTestCue, style: t.label),
-                        const Gap(AppSpace.s8),
-                        SegmentedControl<SurahTestCue>(
-                          segments: [
-                            Segment(SurahTestCue.none, l.surahTestCueNone),
-                            Segment(
-                              SurahTestCue.firstWord,
-                              l.surahTestCueFirstWord,
-                            ),
-                            Segment(
-                              SurahTestCue.previous,
-                              l.surahTestCuePrevious,
-                            ),
-                          ],
-                          selected: _cue,
-                          onChanged: (v) => setState(() => _cue = v),
-                        ),
-                        const Gap(AppSpace.s16),
-                        Text(l.surahTestCount, style: t.label),
-                        const Gap(AppSpace.s8),
-                        SegmentedControl<int>(
-                          segments: [
-                            for (final n in [5, 10, 15])
-                              Segment(n, context.num(n)),
-                          ],
-                          selected: _count,
-                          onChanged: (v) => setState(() => _count = v),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SectionHeader(l.surahTestPick),
-                  for (final i in surahs)
-                    ListTileRow(
-                      title: context.surahName(i),
-                      subtitle: context.ayahs(surahDataForIdx(i).ayahCount),
-                      trailing:
-                          i == _surah
-                              ? AppIcon(AppIcons.check, color: c.primary)
-                              : null,
-                      onTap: () => setState(() => _surah = i),
-                    ),
-                ],
-              ),
+      bottomAction: PrimaryButton(
+        label: l.surahTestStart,
+        icon: AppIcons.play,
+        onPressed: _surah == null ? null : _start,
+      ),
+      body: ListView(
+        children: [
+          Padding(
+            padding: AppSpace.screen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.surahTestCue, style: t.label),
+                const Gap(AppSpace.s8),
+                SegmentedControl<SurahTestCue>(
+                  segments: [
+                    Segment(SurahTestCue.none, l.surahTestCueNone),
+                    Segment(SurahTestCue.firstWord, l.surahTestCueFirstWord),
+                    Segment(SurahTestCue.previous, l.surahTestCuePrevious),
+                  ],
+                  selected: _cue,
+                  onChanged: (v) => setState(() => _cue = v),
+                ),
+                const Gap(AppSpace.s16),
+                Text(l.surahTestCount, style: t.label),
+                const Gap(AppSpace.s8),
+                SegmentedControl<int>(
+                  segments: [
+                    for (final n in [5, 10, 15]) Segment(n, context.num(n)),
+                  ],
+                  selected: _count,
+                  onChanged: (v) => setState(() => _count = v),
+                ),
+              ],
+            ),
+          ),
+          SectionHeader(l.surahTestPick),
+          for (final i in surahs)
+            ListTileRow(
+              title: context.surahName(i),
+              subtitle: context.ayahs(surahDataForIdx(i).ayahCount),
+              trailing:
+                  i == _surah
+                      ? AppIcon(AppIcons.check, color: c.primary)
+                      : null,
+              onTap: () => setState(() => _surah = i),
+            ),
+        ],
+      ),
     );
   }
 

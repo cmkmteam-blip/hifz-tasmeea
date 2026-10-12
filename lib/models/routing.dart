@@ -1,11 +1,4 @@
 import 'package:quran_memorization_helper/models/ayat.dart';
-import 'package:quran_memorization_helper/models/quiz.dart';
-
-class QuizCreationArgs {
-  final List<int> selectedParas;
-  final QuizMode mode;
-  const QuizCreationArgs(this.selectedParas, this.mode);
-}
 
 class ParaMutashabihatArgs {
   final ParaAyatModel model;

@@ -4,8 +4,7 @@ import '../../app/app_state.dart';
 import '../../app/l10n.dart';
 import '../../models/settings.dart';
 import '../../mutashabihat/groups.dart';
-import '../../quran_data/pages.dart';
-import '../../quran_data/para_bounds.dart' show getPageForAyah;
+import '../../quran_data/surahs.dart';
 import '../../review/review_store.dart';
 import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
@@ -69,19 +68,13 @@ class MutashabihatScreen extends StatelessWidget {
                       !(g.card?.isRated ?? false) || g.card!.due.isBefore(end),
                 )
                 .length;
-        final mushaf = Settings.instance.mushaf;
-        final byJuz = <int, List<int>>{};
-        final known = Settings.instance.memorizedPages.toSet();
-        for (final g in mine) {
-          // Filed under the first juz of a member the user knows.
-          final page = index!
-              .byId(g.id)!
-              .members
-              .map((m) => getPageForAyah(m.first, mushaf))
-              .firstWhere(known.contains);
-          (byJuz[paraForPage(page, mushaf)] ??= []).add(g.id);
+        // Every group, under the surah of its first verse, so the whole
+        // list is ready on this screen (no juz to open first).
+        final bySurah = <int, List<MutGroup>>{};
+        for (final g in index!.groups) {
+          (bySurah[surahForAyah(g.members.first.first)] ??= []).add(g);
         }
-        final juzList = byJuz.keys.toList()..sort();
+        final surahs = bySurah.keys.toList()..sort();
 
         return AppScaffold(
           topBar: TopBar(
@@ -134,67 +127,27 @@ class MutashabihatScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SectionHeader(l.mutHubByJuz),
-                      for (final juz in juzList)
-                        ListTileRow(
-                          title: context.juzName(juz + 1),
-                          subtitle: context.groups(byJuz[juz]!.length),
-                          navigates: true,
-                          onTap:
-                              () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder:
-                                      (_) => _JuzGroups(
-                                        juz: juz,
-                                        groups: byJuz[juz]!,
-                                      ),
-                                ),
-                              ),
-                        ),
+                      for (final surah in surahs) ...[
+                        SectionHeader(context.surahName(surah)),
+                        for (final g in bySurah[surah]!)
+                          Padding(
+                            padding: AppSpace.screen,
+                            child: VerseCard(
+                              onTap:
+                                  () => MutGroupSheet.showForAyah(
+                                    context,
+                                    g.members.first.first,
+                                  ),
+                              span: g.members.first,
+                              eyebrow:
+                                  '${spanPlace(context, g.members.first)} · ${context.ayahs(g.members.length)}',
+                            ),
+                          ),
+                      ],
                     ],
                   ),
         );
       },
-    );
-  }
-}
-
-/// The groups of one juz; a tap opens the group.
-class _JuzGroups extends StatelessWidget {
-  const _JuzGroups({required this.juz, required this.groups});
-
-  final int juz;
-  final List<int> groups;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final index = MutashabihatIndex.cached!;
-    return AppScaffold(
-      topBar: TopBar(
-        title: context.juzName(juz + 1),
-        subtitle: context.groups(groups.length),
-        onBack: () => Navigator.of(context).pop(),
-        backLabel: l.back,
-      ),
-      body: ListView.separated(
-        padding: EdgeInsets.only(
-          top: AppSpace.s8,
-          bottom: AppSpace.s24 + MediaQuery.paddingOf(context).bottom,
-        ),
-        itemCount: groups.length,
-        separatorBuilder: (_, _) => const Gap(AppSpace.s8),
-        itemBuilder: (context, i) {
-          final g = index.byId(groups[i])!;
-          final first = g.members.first;
-          return VerseCard(
-            onTap: () => MutGroupSheet.showForAyah(context, first.first),
-            span: first,
-            eyebrow:
-                '${spanPlace(context, first)} · ${context.ayahs(g.members.length)}',
-          );
-        },
-      ),
     );
   }
 }

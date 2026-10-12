@@ -45,7 +45,11 @@ class AppBottomSheet extends StatelessWidget {
         AppSpace.gutter,
         0,
         AppSpace.gutter,
-        AppSpace.s20 + MediaQuery.viewInsetsOf(context).bottom,
+        // The system navigation bar (back, home, recents) sits over the
+        // sheet's bottom edge, so it is kept clear too.
+        AppSpace.s20 +
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.viewPaddingOf(context).bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

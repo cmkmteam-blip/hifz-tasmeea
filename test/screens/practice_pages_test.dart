@@ -2,35 +2,43 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
-import 'package:quran_memorization_helper/quran_data/pages.dart';
-import 'package:quran_memorization_helper/screens/more/more_screen.dart';
+import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
+import 'package:quran_memorization_helper/quran_data/surahs.dart';
+import 'package:quran_memorization_helper/screens/practice/practice_picker_screen.dart';
 
 void main() {
   const m = Mushaf.Uthmani15Line;
 
-  test('practice prefers memorized pages of the chosen juz', () {
-    final juz30 = [
-      for (var i = 0; i < pageCountForPara(29, m); i++)
-        paraStartPage(29, m) + i,
-    ];
-    final pages = MoreScreen.practicePages(
-      [30],
-      memorized: [0, 1, juz30[0], juz30[3]],
-      mushaf: m,
+  test('practice prefers the memorized pages among the chosen ones', () {
+    final pages = PracticePickerScreen.practicePages(
+      [10, 11, 12, 13],
+      memorized: [11, 13, 99],
       random: Random(1),
     );
-    expect(pages, [juz30[0], juz30[3]]);
+    expect(pages, [11, 13]);
   });
 
-  test('nothing memorized there: any pages of the juz, at most ten', () {
-    final pages = MoreScreen.practicePages(
-      [1, 2],
+  test('nothing memorized there: any of the pages, at most ten, in order', () {
+    final all = [for (var p = 20; p < 40; p++) p];
+    final pages = PracticePickerScreen.practicePages(
+      all,
       memorized: const [],
-      mushaf: m,
       random: Random(1),
     );
     expect(pages.length, 10);
-    expect(pages.every((p) => p < paraStartPage(2, m)), isTrue);
+    expect(pages.every(all.contains), isTrue);
     expect(pages, [...pages]..sort());
+  });
+
+  test('a surah range maps to its pages, in order and without repeats', () {
+    // Surah Yusuf (index 11), ayahs 5 to 16.
+    final ayahs = [
+      for (var a = 5; a <= 16; a++) toAbsoluteAyahOffset(11, a - 1),
+    ];
+    final pages = PracticePickerScreen.pagesForAyahs(ayahs, m);
+    expect(pages, isNotEmpty);
+    expect(pages.toSet().length, pages.length);
+    expect(pages, [...pages]..sort());
+    expect(pages.first, getPageForAyah(ayahs.first, m));
   });
 }

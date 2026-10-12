@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:quran_memorization_helper/app/home_shell.dart' show kNavReserve;
 import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:quran_memorization_helper/models/appbar.dart';
@@ -499,8 +500,9 @@ class _PagePill extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final l = context.l10n;
-    // Sits above the app's bottom navigation (72) and the system inset.
-    final bottom = 72 + AppSpace.s12 + MediaQuery.paddingOf(context).bottom;
+    // Sits above the floating bottom navigation and the system inset.
+    final bottom =
+        kNavReserve + AppSpace.s8 + MediaQuery.paddingOf(context).bottom;
     return Positioned(
       left: 0,
       right: 0,

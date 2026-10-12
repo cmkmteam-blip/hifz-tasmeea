@@ -726,7 +726,7 @@ abstract class L10n {
   /// No description provided for @mistakeSheetBody.
   ///
   /// In ar, this message translates to:
-  /// **'اختر ما حدث في هذه الكلمة.'**
+  /// **'النوع يظهر في ملخص الصفحة وعلى شكل الكلمة في المصحف، ولا يغيّر التقييم ولا موعد المراجعة.'**
   String get mistakeSheetBody;
 
   /// No description provided for @mistakeForgot.
@@ -1914,7 +1914,7 @@ abstract class L10n {
   /// No description provided for @quizSelectTitle.
   ///
   /// In ar, this message translates to:
-  /// **'اختر الأجزاء للاختبار'**
+  /// **'اختر السورة والآيات'**
   String get quizSelectTitle;
 
   /// No description provided for @quizMode.
@@ -2810,6 +2810,306 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'تسميع جديد'**
   String get tasmeeRestart;
+
+  /// No description provided for @mistakeForgotHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت الكلمة. خط متصل تحتها.'**
+  String get mistakeForgotHint;
+
+  /// No description provided for @mistakeMutashabihHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلتها من آية أخرى تشبهها. خط مزدوج تحتها.'**
+  String get mistakeMutashabihHint;
+
+  /// No description provided for @mistakeHesitationHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقفت أو تلعثمت دون أن تنسى. خط متقطّع تحتها.'**
+  String get mistakeHesitationHint;
+
+  /// No description provided for @mistakePronunciationHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطقتها خطأ أو أخطأت في الحركات. خط منقّط تحتها.'**
+  String get mistakePronunciationHint;
+
+  /// No description provided for @mistakeAddedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلت كلمة ليست في الآية. خط متموّج تحتها.'**
+  String get mistakeAddedHint;
+
+  /// No description provided for @practiceSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get practiceSurah;
+
+  /// No description provided for @practiceFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية'**
+  String get practiceFrom;
+
+  /// No description provided for @practiceTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الآية'**
+  String get practiceTo;
+
+  /// No description provided for @practicePickFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة أولًا'**
+  String get practicePickFirst;
+
+  /// No description provided for @practiceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبارات الصفحات تعرض الصفحات التي فيها هذه الآيات. اختبار السورة يسأل الآيات المحددة فقط.'**
+  String get practiceNote;
+
+  /// No description provided for @moreGames.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميني جيم'**
+  String get moreGames;
+
+  /// No description provided for @moreGamesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألعاب قصيرة تنشّط الذاكرة قبل الحفظ'**
+  String get moreGamesSub;
+
+  /// No description provided for @gamesIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة ثم لعبة. الآيات تظهر هنا للتنشيط فقط، وليست اختبارًا.'**
+  String get gamesIntro;
+
+  /// No description provided for @gamesMixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'خليط من الألعاب'**
+  String get gamesMixed;
+
+  /// No description provided for @gamesStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ اللعب'**
+  String get gamesStart;
+
+  /// No description provided for @gamesRoundsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'خمس جولات في كل لعبة'**
+  String get gamesRoundsNote;
+
+  /// No description provided for @gamesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه السورة قصيرة جدًا لهذه اللعبة. اختر سورة أطول أو لعبة أخرى.'**
+  String get gamesEmpty;
+
+  /// No description provided for @gameReorderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رتّب الكلمات'**
+  String get gameReorderTitle;
+
+  /// No description provided for @gameReorderSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات مخلوطة، رتّبها كما في الآية'**
+  String get gameReorderSub;
+
+  /// No description provided for @gameReorderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الكلمات بالترتيب. اضغط الكلمة في الأعلى لإرجاعها.'**
+  String get gameReorderHint;
+
+  /// No description provided for @gameFillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الفراغ'**
+  String get gameFillTitle;
+
+  /// No description provided for @gameFillSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة ناقصة، اختر الصحيحة'**
+  String get gameFillSub;
+
+  /// No description provided for @gameNextTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية التالية'**
+  String get gameNextTitle;
+
+  /// No description provided for @gameNextSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآية، واختر الآية التي بعدها كاملة'**
+  String get gameNextSub;
+
+  /// No description provided for @gameLastNextTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية السابقة'**
+  String get gameLastNextTitle;
+
+  /// No description provided for @gameLastNextSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآية، واختر الآية التي جاءت قبلها كاملة'**
+  String get gameLastNextSub;
+
+  /// No description provided for @gameWhichTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الآية'**
+  String get gameWhichTitle;
+
+  /// No description provided for @gameWhichSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ بداية الآية، واختر رقمها'**
+  String get gameWhichSub;
+
+  /// No description provided for @gameOpeningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هي الآية؟'**
+  String get gameOpeningTitle;
+
+  /// No description provided for @gameOpeningSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الآية أمامك، اختر نصها الكامل'**
+  String get gameOpeningSub;
+
+  /// No description provided for @gamesCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get gamesCheck;
+
+  /// No description provided for @gamesNextRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجولة التالية'**
+  String get gamesNextRound;
+
+  /// No description provided for @gamesResultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get gamesResultTitle;
+
+  /// No description provided for @gamesCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحيح'**
+  String get gamesCorrect;
+
+  /// No description provided for @gamesWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس هذا'**
+  String get gamesWrong;
+
+  /// No description provided for @gamesCorrectAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحيح:'**
+  String get gamesCorrectAnswer;
+
+  /// No description provided for @gamesPlayAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب مرة أخرى'**
+  String get gamesPlayAgain;
+
+  /// No description provided for @gamesDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get gamesDone;
+
+  /// No description provided for @gamesReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الترتيب'**
+  String get gamesReset;
+
+  /// No description provided for @gamesQuestionFill.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الكلمة الناقصة؟'**
+  String get gamesQuestionFill;
+
+  /// No description provided for @gamesQuestionNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما بداية الآية التالية؟'**
+  String get gamesQuestionNext;
+
+  /// No description provided for @gamesQuestionLastNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الآية التي قبل هذه؟'**
+  String get gamesQuestionLastNext;
+
+  /// No description provided for @gamesQuestionWhich.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما رقم هذه الآية؟'**
+  String get gamesQuestionWhich;
+
+  /// No description provided for @gamesQuestionOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي نص هذه الآية؟'**
+  String get gamesQuestionOpening;
+
+  /// No description provided for @gamesQuestionReorder.
+  ///
+  /// In ar, this message translates to:
+  /// **'رتّب الكلمات'**
+  String get gamesQuestionReorder;
+
+  /// No description provided for @gamesPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقاط'**
+  String get gamesPoints;
+
+  /// No description provided for @gamesBestStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول سلسلة صحيحة'**
+  String get gamesBestStreak;
+
+  /// No description provided for @onbNoneYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أحفظ شيئًا بعد'**
+  String get onbNoneYet;
+
+  /// No description provided for @onbReadyEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظك يبدأ من هنا'**
+  String get onbReadyEmptyTitle;
+
+  /// No description provided for @onbReadyEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر أول جزء تحفظه من تبويب اليوم. إلى أن تفعل، لا توجد مراجعة مستحقة.'**
+  String get onbReadyEmptyBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

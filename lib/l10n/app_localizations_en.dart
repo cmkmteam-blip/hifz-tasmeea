@@ -262,7 +262,7 @@ class L10nEn extends L10n {
   String get onbNewNo => 'No, review only';
 
   @override
-  String get onbNewYes => 'Yes, I am memorizing';
+  String get onbNewYes => 'Yes, I memorize';
 
   @override
   String get onbNewWhere => 'Where are you now?';
@@ -412,7 +412,8 @@ class L10nEn extends L10n {
   String get mistakeSheetTitle => 'Mistake type';
 
   @override
-  String get mistakeSheetBody => 'Choose what happened with this word.';
+  String get mistakeSheetBody =>
+      'The type shows in the page summary and on the word. It does not change the rating or the review date.';
 
   @override
   String get mistakeForgot => 'Forgot';
@@ -1083,7 +1084,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get quizSelectTitle => 'Choose juz for the quiz';
+  String get quizSelectTitle => 'Choose surah and ayahs';
 
   @override
   String get quizMode => 'Quiz type';
@@ -1587,4 +1588,166 @@ class L10nEn extends L10n {
 
   @override
   String get tasmeeRestart => 'New recitation';
+
+  @override
+  String get mistakeForgotHint => 'You forgot the word. Solid line under it.';
+
+  @override
+  String get mistakeMutashabihHint =>
+      'You said it from a similar ayah. Double line under it.';
+
+  @override
+  String get mistakeHesitationHint =>
+      'You paused or stumbled but did not forget. Dashed line under it.';
+
+  @override
+  String get mistakePronunciationHint =>
+      'Wrong pronunciation or vowel marks. Dotted line under it.';
+
+  @override
+  String get mistakeAddedHint =>
+      'You said a word that is not in the ayah. Wavy line under it.';
+
+  @override
+  String get practiceSurah => 'Surah';
+
+  @override
+  String get practiceFrom => 'From ayah';
+
+  @override
+  String get practiceTo => 'To ayah';
+
+  @override
+  String get practicePickFirst => 'Choose a surah first';
+
+  @override
+  String get practiceNote =>
+      'Page tests show the pages that hold these ayahs. The surah test asks only the chosen ayahs.';
+
+  @override
+  String get moreGames => 'Mini games';
+
+  @override
+  String get moreGamesSub =>
+      'Short games that warm up memory before you memorize';
+
+  @override
+  String get gamesIntro =>
+      'Pick a surah, then a game. Ayahs appear here only to warm up, not as a test.';
+
+  @override
+  String get gamesMixed => 'Mixed games';
+
+  @override
+  String get gamesStart => 'Start';
+
+  @override
+  String get gamesRoundsNote => 'Five rounds each game';
+
+  @override
+  String get gamesEmpty =>
+      'This surah is too short for this game. Pick a longer surah or another game.';
+
+  @override
+  String get gameReorderTitle => 'Put the words in order';
+
+  @override
+  String get gameReorderSub =>
+      'The words are shuffled. Put them back in the ayah order.';
+
+  @override
+  String get gameReorderHint =>
+      'Tap the words in order. Tap a word at the top to put it back.';
+
+  @override
+  String get gameFillTitle => 'Fill the gap';
+
+  @override
+  String get gameFillSub => 'One word is missing. Pick the right one.';
+
+  @override
+  String get gameNextTitle => 'Next ayah';
+
+  @override
+  String get gameNextSub => 'Read the ayah, pick the full ayah after it';
+
+  @override
+  String get gameLastNextTitle => 'Previous ayah';
+
+  @override
+  String get gameLastNextSub =>
+      'Read the ayah, pick the full ayah that comes before it';
+
+  @override
+  String get gameWhichTitle => 'Ayah number';
+
+  @override
+  String get gameWhichSub => 'Read how the ayah begins, pick its number';
+
+  @override
+  String get gameOpeningTitle => 'Which ayah is it?';
+
+  @override
+  String get gameOpeningSub => 'The ayah number is shown, pick its full text';
+
+  @override
+  String get gamesCheck => 'Check';
+
+  @override
+  String get gamesNextRound => 'Next round';
+
+  @override
+  String get gamesResultTitle => 'Result';
+
+  @override
+  String get gamesCorrect => 'Correct';
+
+  @override
+  String get gamesWrong => 'Not quite';
+
+  @override
+  String get gamesCorrectAnswer => 'Correct answer:';
+
+  @override
+  String get gamesPlayAgain => 'Play again';
+
+  @override
+  String get gamesDone => 'Done';
+
+  @override
+  String get gamesReset => 'Clear order';
+
+  @override
+  String get gamesQuestionFill => 'Which word is missing?';
+
+  @override
+  String get gamesQuestionNext => 'How does the next ayah begin?';
+
+  @override
+  String get gamesQuestionLastNext => 'Which ayah comes before this one?';
+
+  @override
+  String get gamesQuestionWhich => 'What is the number of this ayah?';
+
+  @override
+  String get gamesQuestionOpening => 'Which text is this ayah?';
+
+  @override
+  String get gamesQuestionReorder => 'Put the words in order';
+
+  @override
+  String get gamesPoints => 'Points';
+
+  @override
+  String get gamesBestStreak => 'Longest run of right answers';
+
+  @override
+  String get onbNoneYet => 'I haven\'t memorized anything yet';
+
+  @override
+  String get onbReadyEmptyTitle => 'Your memorization starts here';
+
+  @override
+  String get onbReadyEmptyBody =>
+      'Choose your first portion from the Today tab. Until then, nothing is due for review.';
 }

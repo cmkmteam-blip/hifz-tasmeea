@@ -1594,4 +1594,162 @@ class L10nHa extends L10n {
 
   @override
   String get tasmeeRestart => 'تسميع جديد';
+
+  @override
+  String get mistakeForgotHint => 'نسيت الكلمة. خط متصل تحتها.';
+
+  @override
+  String get mistakeMutashabihHint =>
+      'قلتها من آية أخرى تشبهها. خط مزدوج تحتها.';
+
+  @override
+  String get mistakeHesitationHint =>
+      'توقفت أو تلعثمت دون أن تنسى. خط متقطّع تحتها.';
+
+  @override
+  String get mistakePronunciationHint =>
+      'نطقتها خطأ أو أخطأت في الحركات. خط منقّط تحتها.';
+
+  @override
+  String get mistakeAddedHint => 'قلت كلمة ليست في الآية. خط متموّج تحتها.';
+
+  @override
+  String get practiceSurah => 'السورة';
+
+  @override
+  String get practiceFrom => 'من الآية';
+
+  @override
+  String get practiceTo => 'إلى الآية';
+
+  @override
+  String get practicePickFirst => 'اختر سورة أولًا';
+
+  @override
+  String get practiceNote =>
+      'اختبارات الصفحات تعرض الصفحات التي فيها هذه الآيات. اختبار السورة يسأل الآيات المحددة فقط.';
+
+  @override
+  String get moreGames => 'ميني جيم';
+
+  @override
+  String get moreGamesSub => 'ألعاب قصيرة تنشّط الذاكرة قبل الحفظ';
+
+  @override
+  String get gamesIntro =>
+      'اختر سورة ثم لعبة. الآيات تظهر هنا للتنشيط فقط، وليست اختبارًا.';
+
+  @override
+  String get gamesMixed => 'خليط من الألعاب';
+
+  @override
+  String get gamesStart => 'ابدأ اللعب';
+
+  @override
+  String get gamesRoundsNote => 'خمس جولات في كل لعبة';
+
+  @override
+  String get gamesEmpty =>
+      'هذه السورة قصيرة جدًا لهذه اللعبة. اختر سورة أطول أو لعبة أخرى.';
+
+  @override
+  String get gameReorderTitle => 'رتّب الكلمات';
+
+  @override
+  String get gameReorderSub => 'الكلمات مخلوطة، رتّبها كما في الآية';
+
+  @override
+  String get gameReorderHint =>
+      'اضغط الكلمات بالترتيب. اضغط الكلمة في الأعلى لإرجاعها.';
+
+  @override
+  String get gameFillTitle => 'أكمل الفراغ';
+
+  @override
+  String get gameFillSub => 'كلمة ناقصة، اختر الصحيحة';
+
+  @override
+  String get gameNextTitle => 'الآية التالية';
+
+  @override
+  String get gameNextSub => 'اقرأ الآية، واختر الآية التي بعدها كاملة';
+
+  @override
+  String get gameLastNextTitle => 'الآية السابقة';
+
+  @override
+  String get gameLastNextSub => 'اقرأ الآية، واختر الآية التي جاءت قبلها كاملة';
+
+  @override
+  String get gameWhichTitle => 'رقم الآية';
+
+  @override
+  String get gameWhichSub => 'اقرأ بداية الآية، واختر رقمها';
+
+  @override
+  String get gameOpeningTitle => 'من هي الآية؟';
+
+  @override
+  String get gameOpeningSub => 'رقم الآية أمامك، اختر نصها الكامل';
+
+  @override
+  String get gamesCheck => 'تأكيد';
+
+  @override
+  String get gamesNextRound => 'الجولة التالية';
+
+  @override
+  String get gamesResultTitle => 'النتيجة';
+
+  @override
+  String get gamesCorrect => 'صحيح';
+
+  @override
+  String get gamesWrong => 'ليس هذا';
+
+  @override
+  String get gamesCorrectAnswer => 'الصحيح:';
+
+  @override
+  String get gamesPlayAgain => 'العب مرة أخرى';
+
+  @override
+  String get gamesDone => 'تم';
+
+  @override
+  String get gamesReset => 'امسح الترتيب';
+
+  @override
+  String get gamesQuestionFill => 'ما الكلمة الناقصة؟';
+
+  @override
+  String get gamesQuestionNext => 'ما بداية الآية التالية؟';
+
+  @override
+  String get gamesQuestionLastNext => 'ما الآية التي قبل هذه؟';
+
+  @override
+  String get gamesQuestionWhich => 'ما رقم هذه الآية؟';
+
+  @override
+  String get gamesQuestionOpening => 'أي نص هذه الآية؟';
+
+  @override
+  String get gamesQuestionReorder => 'رتّب الكلمات';
+
+  @override
+  String get gamesPoints => 'النقاط';
+
+  @override
+  String get gamesBestStreak => 'أطول سلسلة صحيحة';
+
+  @override
+  String get onbNoneYet => 'لم أحفظ شيئًا بعد';
+
+  @override
+  String get onbReadyEmptyTitle => 'حفظك يبدأ من هنا';
+
+  @override
+  String get onbReadyEmptyBody =>
+      'اختر أول جزء تحفظه من تبويب اليوم. إلى أن تفعل، لا توجد مراجعة مستحقة.';
 }

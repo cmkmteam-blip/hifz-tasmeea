@@ -83,15 +83,6 @@ TextStyle _markedAyahBGStyle(AppColors c) => TextStyle(
   backgroundColor: c.mistake.withValues(alpha: 0.08),
 );
 
-TextStyle _markedMutAyahBGStyle(AppColors c) => TextStyle(
-  inherit: true,
-  color: c.mutashabih,
-  backgroundColor: c.mistake.withValues(alpha: 0.08),
-);
-
-TextStyle _mutStyle(AppColors c) =>
-    TextStyle(inherit: true, color: c.mutashabih);
-
 TextStyle _highlightStyle(AppColors c) =>
     TextStyle(inherit: true, backgroundColor: c.accent.withValues(alpha: 0.28));
 
@@ -1242,10 +1233,7 @@ class _PageWidgetState extends State<PageWidget> {
                       : null,
               style: TextStyle(
                 inherit: true,
-                color:
-                    hasSimilar
-                        ? c.mutashabih
-                        : themeData.textTheme.bodyMedium?.color,
+                color: themeData.textTheme.bodyMedium?.color,
                 backgroundColor:
                     hasRukuMarker ? c.accent.withValues(alpha: 0.22) : null,
               ),
@@ -1300,13 +1288,9 @@ class _PageWidgetState extends State<PageWidget> {
                   .mark,
               c,
             );
-          } else if (isMutashabihaAyat) {
-            style = _markedMutAyahBGStyle(c);
           } else {
             style = _markedAyahBGStyle(c);
           }
-        } else if (isMutashabihaAyat) {
-          style = _mutStyle(c);
         }
 
         if (widget.ayahsToHighlight?.contains(a.ayahIndex) ?? false) {

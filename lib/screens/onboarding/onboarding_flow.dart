@@ -108,7 +108,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             initialPages: _pages,
             onChanged: (p) => setState(() => _pages = p),
           ),
-          action: PrimaryButton(label: l.next, onPressed: _next),
+          action: PrimaryButton(
+            label: _pages.isEmpty ? l.onbNoneYet : l.next,
+            onPressed: _next,
+          ),
         ),
         2 => OnboardingStep(
           key: const ValueKey(2),
@@ -445,14 +448,14 @@ class _Summary extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              l.onbReadyTitle,
+              pages.isEmpty ? l.onbReadyEmptyTitle : l.onbReadyTitle,
               style: t.display,
               textAlign: TextAlign.center,
             ),
           ),
           const Gap(AppSpace.s8),
           Text(
-            l.onbReadyBody,
+            pages.isEmpty ? l.onbReadyEmptyBody : l.onbReadyBody,
             style: t.body.copyWith(color: c.inkMuted),
             textAlign: TextAlign.center,
           ),

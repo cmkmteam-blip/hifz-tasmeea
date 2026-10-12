@@ -11,8 +11,14 @@ import '../ui/components/components.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 
-/// Height of the bottom navigation, excluding the system inset.
-const double kNavHeight = 72;
+/// Height of the floating bottom navigation pill, excluding the system inset.
+const double kNavHeight = 60;
+
+/// Gap between the pill and the bottom edge (above the system inset).
+const double kNavGap = 12;
+
+/// Space the tabs keep free at the bottom: the pill and its gap.
+const double kNavReserve = kNavHeight + kNavGap;
 
 /// Bottom navigation with four destinations (PLAN 4.2): Today, Mushaf,
 /// Progress, More. The bar floats over the content so hiding it in the
@@ -77,9 +83,9 @@ class _HomeShellState extends State<HomeShell> {
 
     Widget padded(Widget child) => MediaQuery(
       data: mq.copyWith(
-        padding: mq.padding.copyWith(bottom: mq.padding.bottom + kNavHeight),
+        padding: mq.padding.copyWith(bottom: mq.padding.bottom + kNavReserve),
         viewPadding: mq.viewPadding.copyWith(
-          bottom: mq.viewPadding.bottom + kNavHeight,
+          bottom: mq.viewPadding.bottom + kNavReserve,
         ),
       ),
       child: child,
@@ -102,6 +108,16 @@ class _HomeShellState extends State<HomeShell> {
       padded(const MoreScreen()),
     ];
 
+    final destinations = <(IconData, IconData, String)>[
+      (AppIcons.today, AppIcons.todayFill, l.navToday),
+      (AppIcons.mushaf, AppIcons.mushafFill, l.navMushaf),
+      if (teacher)
+        (AppIcons.halaqa, AppIcons.halaqaFill, l.navHalaqa)
+      else
+        (AppIcons.progress, AppIcons.progressFill, l.navProgress),
+      (AppIcons.more, AppIcons.moreFill, l.navMore),
+    ];
+
     return PopScope(
       canPop: app.tab == AppState.tabToday,
       onPopInvokedWithResult: (didPop, _) {
@@ -115,75 +131,107 @@ class _HomeShellState extends State<HomeShell> {
               child: IndexedStack(index: app.tab, children: tabs),
             ),
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
+              left: AppSpace.s20,
+              right: AppSpace.s20,
+              bottom: kNavGap + mq.padding.bottom,
               child: IgnorePointer(
                 ignoring: !navVisible,
                 child: AnimatedSlide(
-                  offset: navVisible ? Offset.zero : const Offset(0, 1),
+                  offset: navVisible ? Offset.zero : const Offset(0, 2),
                   duration: AppMotion.of(context, AppMotion.standard),
                   curve: navVisible ? AppMotion.enter : AppMotion.exit,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: c.hairline)),
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(kNavHeight / 2),
+                      border: Border.all(color: c.hairline),
                     ),
-                    child: NavigationBar(
+                    child: SizedBox(
                       height: kNavHeight,
-                      selectedIndex: app.tab,
-                      onDestinationSelected: (i) => app.tab = i,
-                      labelBehavior:
-                          NavigationDestinationLabelBehavior.alwaysShow,
-                      destinations: [
-                        NavigationDestination(
-                          icon: const AppIcon(AppIcons.today),
-                          selectedIcon: AppIcon(
-                            AppIcons.todayFill,
-                            color: c.primary,
-                          ),
-                          label: l.navToday,
-                        ),
-                        NavigationDestination(
-                          icon: const AppIcon(AppIcons.mushaf),
-                          selectedIcon: AppIcon(
-                            AppIcons.mushafFill,
-                            color: c.primary,
-                          ),
-                          label: l.navMushaf,
-                        ),
-                        if (teacher)
-                          NavigationDestination(
-                            icon: const AppIcon(AppIcons.halaqa),
-                            selectedIcon: AppIcon(
-                              AppIcons.halaqaFill,
-                              color: c.primary,
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < destinations.length; i++)
+                            Expanded(
+                              child: _NavItem(
+                                icon:
+                                    app.tab == i
+                                        ? destinations[i].$2
+                                        : destinations[i].$1,
+                                label: destinations[i].$3,
+                                selected: app.tab == i,
+                                onTap: () => app.tab = i,
+                              ),
                             ),
-                            label: l.navHalaqa,
-                          )
-                        else
-                          NavigationDestination(
-                            icon: const AppIcon(AppIcons.progress),
-                            selectedIcon: AppIcon(
-                              AppIcons.progressFill,
-                              color: c.primary,
-                            ),
-                            label: l.navProgress,
-                          ),
-                        NavigationDestination(
-                          icon: const AppIcon(AppIcons.more),
-                          selectedIcon: AppIcon(
-                            AppIcons.moreFill,
-                            color: c.primary,
-                          ),
-                          label: l.navMore,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One bottom-navigation item: an icon, and its label only when selected.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.text;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(kNavHeight / 2),
+        onTap: onTap,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: AppMotion.of(context, AppMotion.micro),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? c.surfaceAlt : null,
+                  borderRadius: BorderRadius.circular(kNavHeight / 2),
+                ),
+                child: AppIcon(
+                  icon,
+                  color: selected ? c.primary : c.inkMuted,
+                  size: 22,
+                ),
+              ),
+              if (selected)
+                Text(
+                  label,
+                  style: t.caption.copyWith(
+                    color: c.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

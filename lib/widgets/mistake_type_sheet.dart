@@ -15,6 +15,15 @@ extension MistakeTypeLook on MistakeType {
     MistakeType.marked => l.mistakeMarked,
   };
 
+  /// What the type means, and which line is drawn under the word.
+  String hint(L10n l) => switch (this) {
+    MistakeType.forgot || MistakeType.marked => l.mistakeForgotHint,
+    MistakeType.mutashabih => l.mistakeMutashabihHint,
+    MistakeType.hesitation => l.mistakeHesitationHint,
+    MistakeType.pronunciation => l.mistakePronunciationHint,
+    MistakeType.addedWord => l.mistakeAddedHint,
+  };
+
   /// How it is drawn: color and underline style (PLAN 3; never color
   /// alone). A word marked without a type looks like "forgot".
   MistakeMark get mark => switch (this) {
@@ -54,28 +63,31 @@ class MistakeTypeSheet extends StatelessWidget {
     return AppBottomSheet(
       title: l.mistakeSheetTitle,
       subtitle: l.mistakeSheetBody,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (word != null) ...[Center(child: word!), const Gap(AppSpace.s8)],
-          for (final t in MistakeTypeLook.choices)
-            ListTileRow(
-              title: t.label(l),
-              leading: Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: t.color(c),
-                  shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (word != null) ...[Center(child: word!), const Gap(AppSpace.s8)],
+            for (final t in MistakeTypeLook.choices)
+              ListTileRow(
+                title: t.label(l),
+                subtitle: t.hint(l),
+                leading: Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: t.color(c),
+                    shape: BoxShape.circle,
+                  ),
                 ),
+                onTap: () {
+                  AppHaptics.mistake();
+                  Navigator.of(context).pop(t);
+                },
               ),
-              onTap: () {
-                AppHaptics.mistake();
-                Navigator.of(context).pop(t);
-              },
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

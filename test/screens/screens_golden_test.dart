@@ -369,8 +369,6 @@ void main() {
       ayahs: [absoluteAyahOf(67, 3), absoluteAyahOf(67, 4)],
     ),
     after: (t) async {
-      await t.tap(find.byType(PrimaryButton));
-      await t.pumpAndSettle();
       await t.tap(find.byType(SecondaryButton));
       await t.pumpAndSettle();
     },

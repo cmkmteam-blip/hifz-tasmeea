@@ -1,23 +1,19 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_state.dart';
 import '../../app/l10n.dart';
-import '../../models/quiz.dart';
-import '../../models/routing.dart';
 import '../../models/settings.dart';
-import '../../pages/page_constants.dart';
+import '../../models/routing.dart';
 import '../../quran_data/pages.dart';
-import '../../review/recall.dart';
-import '../../review/session_builder.dart';
+import '../../pages/page_constants.dart';
 import '../../ui/brand/brand_mark.dart';
 import '../../ui/components/components.dart';
 import '../../widgets/search_dialog.dart';
+import '../games/games_screen.dart';
 import '../halaqa/halaqa_screen.dart';
 import '../mutashabihat/mutashabihat_screen.dart';
-import '../review/review_session_screen.dart';
+import '../practice/practice_picker_screen.dart';
 import '../review/surah_test_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tasmee/tasmee_screen.dart';
@@ -32,57 +28,11 @@ const String sourceCodeUrl = 'https://github.com/cmkmteam-blip/hifz-tasmeea';
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
-  /// Practice (the upstream quiz, PLAN 7): random pages of the chosen
-  /// juz in the "next ayah" or "ayah ending" mode, rated like a review.
-  Future<void> _quiz(BuildContext context) async {
-    final app = AppScope.read(context);
-    final nav = Navigator.of(context);
-    final args = await nav.pushNamed(quizSelectionPage) as QuizCreationArgs?;
-    if (args == null || args.selectedParas.isEmpty) return;
-    final pages = practicePages(
-      args.selectedParas,
-      memorized: Settings.instance.memorizedPages,
-      mushaf: Settings.instance.mushaf,
-    );
-    final mode = switch (args.mode) {
-      QuizMode.endAyah => RecallMode.ayahEnding,
-      QuizMode.nextAyah => RecallMode.nextAyah,
-      QuizMode.mix =>
-        Random().nextBool() ? RecallMode.nextAyah : RecallMode.ayahEnding,
-    };
-    await nav.push(
-      MaterialPageRoute<void>(
-        builder:
-            (_) => AppScope(
-              state: app,
-              child: ReviewSessionScreen(
-                items: [for (final p in pages) PageItem(p, PageReason.due)],
-                initialMode: mode,
-                practice: true,
-              ),
-            ),
-      ),
-    );
-  }
-
-  /// Up to [count] random pages of [paras] (1-based juz), memorized ones
-  /// when there are any.
-  static List<int> practicePages(
-    List<int> paras, {
-    required List<int> memorized,
-    required Mushaf mushaf,
-    int count = 10,
-    Random? random,
-  }) {
-    final inJuz = [
-      for (final para in paras)
-        for (var i = 0; i < pageCountForPara(para - 1, mushaf); i++)
-          paraStartPage(para - 1, mushaf) + i,
-    ];
-    final known = memorized.toSet();
-    final pool = inJuz.where(known.contains).toList();
-    final pick = (pool.isEmpty ? inJuz : pool)..shuffle(random ?? Random());
-    return (pick.take(count).toList()..sort());
+  /// Practice (quick test): a surah and ayah range, then a test (PLAN 7).
+  void _quiz(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(PracticePickerScreen.route(AppScope.read(context)));
   }
 
   Future<void> _search(BuildContext context) async {
@@ -164,6 +114,12 @@ class MoreScreen extends StatelessWidget {
             title: l.tasmeeTitle,
             subtitle: l.tasmeeNotInstalledTitle,
             onTap: () => Navigator.of(context).push(TasmeeScreen.route()),
+          ),
+          _MoreRow(
+            icon: AppIcons.palette,
+            title: l.moreGames,
+            subtitle: l.moreGamesSub,
+            onTap: () => Navigator.of(context).push(GamesScreen.route(app)),
           ),
           _MoreRow(
             icon: AppIcons.similar,

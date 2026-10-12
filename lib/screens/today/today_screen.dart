@@ -9,6 +9,7 @@ import '../../review/review_store.dart';
 import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
 import '../onboarding/onboarding_flow.dart';
+import '../practice/practice_picker_screen.dart';
 import '../review/review_session_screen.dart';
 
 /// Today (PLAN 4.4): greeting and dates, the session card with the one
@@ -246,21 +247,14 @@ class _DoneCard extends StatelessWidget {
           SecondaryButton(
             label: l.todayExtra,
             icon: AppIcons.mushaf,
-            onPressed: () => AppScope.read(context).openMushafAt(_nextPage()),
+            onPressed:
+                () => Navigator.of(
+                  context,
+                ).push(PracticePickerScreen.route(AppScope.read(context))),
           ),
         ],
       ),
     );
-  }
-}
-
-extension on _DoneCard {
-  /// The page after the last one reviewed today.
-  int _nextPage() {
-    final pages = session.items.whereType<PageItem>();
-    return pages.isEmpty
-        ? Settings.instance.currentReadingPage
-        : pages.last.page + 1;
   }
 }
 
