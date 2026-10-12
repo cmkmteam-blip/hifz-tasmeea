@@ -9,6 +9,17 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// The onnxruntime plugin (recitation model, M9) compiles against SDK 33, but its
+// AndroidX dependencies require 34+. Raise only that plugin's compileSdk to the
+// app's level; nothing else changes.
+subprojects {
+    if (name == 'onnxruntime') {
+        afterEvaluate { p ->
+            p.android.compileSdkVersion 36
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(':app')
 }

@@ -246,9 +246,26 @@ UX polish: smooth cross-fade between modes; session bar shows page X of N, elaps
 ## 11. Milestone 9 — On-device AI recitation checker (Tasmee')
 
 ### 11.1 Model and license
-- Model: **FastConformer-Quran** — https://huggingface.co/Muno459/fastconformer-quran (CTC, 1,024-token SentencePiece BPE + blank, 16 kHz, 80 log-mel, Hafs only; outputs diacritized imlaei Arabic).
-- License: **NPL-1.1 (no-profit)** for weights/tokenizer/tajweed code; base model NVIDIA CC-BY-4.0 (attribution required). Our app is free with no monetization → compliant. Add notices to `THIRD_PARTY_NOTICES.md` and the credits screen; README states the app must never be monetized.
-- Gated repo: the **human** downloads `onnx/model.fp16.onnx` (or fp32), `tokenizer.model`, `model_config.yaml`, `head/pronunciation_head.pt`, `tajweed/`, `demo/` into `tools/asr_source/` (git-ignored).
+- **Chosen model (decided 2026-10-12, owner approved):** **Muno459/fastconformer-quran, q8 ONNX** (`onnx/model.q8.onnx`, 132 MB; https://huggingface.co/Muno459/fastconformer-quran). CTC head, 1,024-token SentencePiece BPE + blank, 16 kHz, 80 log-mel, Hafs only, outputs diacritized imlaei Arabic.
+- **Backup (documented, not shipped unless the primary fails):** Tilawa v0.2.0 `fastconformer_full_mixed.onnx` (88 MB, NVIDIA FastConformer CTC branch, int4/int8, raw-audio input). Licence: NVIDIA CC-BY-4.0 for the weights, MIT for the repository.
+- **Benchmark** (`Quran-Lab/quranic-asr-benchmark`, 600 clips, official `score.py`, raw WER / CER):
+
+  | Subset | Muno459 q8 WER | Muno459 CER | Tilawa WER | Tilawa CER |
+  |---|---|---|---|---|
+  | EveryAyah (studio, 200) | 1.14 % | 0.34 % | 1.67 % | 0.53 % |
+  | QUL reciter (200) | 8.27 % | 6.33 % | 7.78 % | 4.24 % |
+  | Tarteel phone recordings (200) | **8.88 %** | 2.72 % | 17.82 % | 5.93 % |
+  | All (600) | **5.68 %** | 3.16 % | 7.81 % | 3.18 % |
+
+  The phone subset is the one that matters for the app; the model was chosen on it.
+- **Licence: NPL-1.1 (Quran-Lab No-Profit License, version 1.1)**, read from the LICENSE file shipped with the model. Obligations, binding on us:
+  1. The app is free: no charge for the app, the model, or any feature it powers; no paywall, no subscription, no in-app purchase, no advertising. Local use is always free (NPL-1.1 section 4). The app must **never be monetized**; this is also written in `README.md`.
+  2. No attribution is required by the licence, but we credit the authors anyway.
+  3. **Ship the LICENSE file with the app** (the model's `NPL-1.1` text, saved beside the model file) and show it on the credits screen.
+  4. Any derivative (fine-tune, quantization, re-export, pruning) stays under NPL-1.1 with no added terms (share-alike, section 7). The sherpa-onnx metadata copy is such a derivative.
+  5. Add the notices to `THIRD_PARTY_NOTICES.md`.
+- **Runtime:** sherpa-onnx first (11.4 option 1): the metadata-patched ONNX (`model_type` EncDecCTCModelBPE, `normalize_type` per_feature, `vocab_size` 1024, `feat_dim` 80, `subsampling_factor` 8) lets sherpa-onnx compute the features. Verified against the Python front end on the full benchmark (see NOTES.md).
+- Delivery: see 11.3. Gated repo: the human downloads files from the link above with an approved Hugging Face account; the app never downloads them.
 
 ### 11.2 Build-time tooling (Python, `tools/asr/`, never shipped)
 1. `export_vocab.py` → `tokens.txt` (id → piece).
@@ -339,7 +356,7 @@ Port the text-analysis part of the model's `tajweed/` engine to Dart with tests;
 ## 16. Manual steps for the human (ask for these, nothing else)
 
 1. Install Git for Windows, Android Studio (Standard setup) and Claude Code; Claude Code then installs Flutter.
-2. Free Hugging Face account → accept conditions at https://huggingface.co/Muno459/fastconformer-quran → download the files in 11.1 into `tools/asr_source/`.
+2. Free Hugging Face account → accept conditions at https://huggingface.co/Muno459/fastconformer-quran → download the chosen files in 11.1 (`onnx/model.q8.onnx`, `tokenizer.model`, `LICENSE`) into `tools/asr_source/`. The LICENSE file must travel with the model into the app. Owner approval of NPL-1.1 is recorded in NOTES.md (2026-10-12).
 3. (Optional) Download QUL Mutashabihat into `tools/data_source/` after confirming its license.
 4. Choose one of the 3 app-icon variants; review the screenshots in `design/screens/` and the videos in `design/flows/` and give feedback.
 5. Create the upload signing key and `key.properties` when instructed; back them up safely.

@@ -1466,4 +1466,99 @@ class L10nEn extends L10n {
 
   @override
   String get surahTestAllGood => 'Nothing to repeat, may Allah bless you.';
+
+  @override
+  String get tasmeeTitle => 'Recitation check';
+
+  @override
+  String get tasmeeIntro =>
+      'The checker listens to your recitation, compares it with the ayah you choose, and shows the words that were right, missing or wrong. Your audio stays on this phone: it is not saved or sent anywhere.';
+
+  @override
+  String get tasmeeNotInstalledTitle => 'The recitation model is needed first';
+
+  @override
+  String get tasmeeNotInstalledBody =>
+      'Save the model file on this phone, then choose it here. The app checks the file\'s fingerprint before copying it, and never downloads anything.';
+
+  @override
+  String get tasmeeImportModel => 'Choose the model file';
+
+  @override
+  String get tasmeeWrongFile => 'This is not the right model file.';
+
+  @override
+  String get tasmeeHashMismatch =>
+      'The file\'s fingerprint does not match the approved model. Nothing was copied.';
+
+  @override
+  String get tasmeeSurah => 'Surah';
+
+  @override
+  String get tasmeeAyah => 'Ayah';
+
+  @override
+  String get tasmeeRecord => 'Start reciting';
+
+  @override
+  String get tasmeeStop => 'Finish';
+
+  @override
+  String get tasmeeListening => 'Listening…';
+
+  @override
+  String get tasmeeProcessing => 'Checking…';
+
+  @override
+  String get tasmeePermissionTitle => 'Microphone permission';
+
+  @override
+  String get tasmeePermissionBody =>
+      'We need the microphone to hear your recitation. Audio is processed only on this phone, is never sent anywhere, and is not saved.';
+
+  @override
+  String get tasmeePermissionContinue => 'Continue';
+
+  @override
+  String get tasmeePermissionDenied => 'Microphone permission was not granted.';
+
+  @override
+  String get tasmeeCancel => 'Cancel';
+
+  @override
+  String get tasmeeClose => 'Close';
+
+  @override
+  String get tasmeeEmptyTranscript =>
+      'I heard nothing. Try again, a little louder.';
+
+  @override
+  String get tasmeeFailed => 'The recitation could not be checked.';
+
+  @override
+  String get tasmeeModelLicence => 'Model licence';
+
+  @override
+  String get tasmeeResultTitle => 'Result';
+
+  @override
+  String tasmeeAccuracy(String percent) {
+    return 'Accuracy $percent%';
+  }
+
+  @override
+  String get tasmeeCountCorrect => 'correct';
+
+  @override
+  String get tasmeeCountMissing => 'missing';
+
+  @override
+  String get tasmeeCountSubstituted => 'substituted';
+
+  @override
+  String get tasmeeCountAdded => 'added';
+
+  @override
+  String get tasmeeDisclaimer =>
+      'The checker is an aid and does not replace a teacher. Hafs only.';
 }

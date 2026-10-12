@@ -1470,4 +1470,98 @@ class L10nTr extends L10n {
   @override
   String get surahTestAllGood =>
       'Tekrarlanacak bir şey yok, Allah mübarek etsin.';
+
+  @override
+  String get tasmeeTitle => 'التسميع';
+
+  @override
+  String get tasmeeIntro =>
+      'يستمع المدقق إلى تلاوتك ويقارنها بالآية التي تختارها، ثم يُظهر الكلمات الصحيحة والناقصة والمبدّلة. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.';
+
+  @override
+  String get tasmeeNotInstalledTitle => 'يلزم ملف النموذج أولًا';
+
+  @override
+  String get tasmeeNotInstalledBody =>
+      'احفظ ملف النموذج على هاتفك ثم اختره هنا. يتحقق التطبيق من بصمة الملف قبل نسخه، ولا يحمّل شيئًا من الإنترنت.';
+
+  @override
+  String get tasmeeImportModel => 'اختيار ملف النموذج';
+
+  @override
+  String get tasmeeWrongFile => 'هذا ليس ملف النموذج الصحيح.';
+
+  @override
+  String get tasmeeHashMismatch =>
+      'بصمة الملف لا تطابق النموذج المعتمد، ولم يُنسخ شيء.';
+
+  @override
+  String get tasmeeSurah => 'السورة';
+
+  @override
+  String get tasmeeAyah => 'الآية';
+
+  @override
+  String get tasmeeRecord => 'ابدأ التسميع';
+
+  @override
+  String get tasmeeStop => 'أنهِ التسميع';
+
+  @override
+  String get tasmeeListening => 'أستمع إليك…';
+
+  @override
+  String get tasmeeProcessing => 'جارٍ التحقق…';
+
+  @override
+  String get tasmeePermissionTitle => 'إذن الميكروفون';
+
+  @override
+  String get tasmeePermissionBody =>
+      'نحتاج الميكروفون لسماع تلاوتك. يُعالج الصوت على هاتفك فقط، ولا يُرسل إلى أي مكان، ولا يُحفظ.';
+
+  @override
+  String get tasmeePermissionContinue => 'متابعة';
+
+  @override
+  String get tasmeePermissionDenied => 'لم يُمنح إذن الميكروفون.';
+
+  @override
+  String get tasmeeCancel => 'إلغاء';
+
+  @override
+  String get tasmeeClose => 'إغلاق';
+
+  @override
+  String get tasmeeEmptyTranscript => 'لم أسمع شيئًا، حاول مرة أخرى بصوت أوضح.';
+
+  @override
+  String get tasmeeFailed => 'تعذّر التحقق من التلاوة.';
+
+  @override
+  String get tasmeeModelLicence => 'رخصة النموذج';
+
+  @override
+  String get tasmeeResultTitle => 'النتيجة';
+
+  @override
+  String tasmeeAccuracy(String percent) {
+    return 'دقة التلاوة $percent٪';
+  }
+
+  @override
+  String get tasmeeCountCorrect => 'صحيحة';
+
+  @override
+  String get tasmeeCountMissing => 'ناقصة';
+
+  @override
+  String get tasmeeCountSubstituted => 'مبدّلة';
+
+  @override
+  String get tasmeeCountAdded => 'زائدة';
+
+  @override
+  String get tasmeeDisclaimer =>
+      'المدقق مساعد ولا يغني عن المعلم. يعمل مع رواية حفص فقط.';
 }

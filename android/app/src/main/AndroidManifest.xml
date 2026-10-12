@@ -1,8 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Review reminders (M7). The only other permission will be
-         RECORD_AUDIO for the recitation check (M9). -->
+    <!-- Review reminders (M7). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Recitation check (M9): audio is processed on this phone only, never
+         stored or sent. Asked for on first use, after an explanation. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Reminders are silent: drop the plugin's VIBRATE permission. -->
     <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
    <application

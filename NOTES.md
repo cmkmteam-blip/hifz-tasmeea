@@ -584,3 +584,62 @@ Findings:
 - Licence: NPL-1.1 forbids any charge and any ads-funded feature. A free app with no ads or purchases is allowed. Every derivative, including the q8 export, must stay under NPL-1.1 (share-alike). Attribution not required. The app must ship the LICENSE file with the model.
 
 Recommendation (not a decision; PLAN.md unchanged): **Muno459 q8** if the owner accepts an NPL-1.1 model in a free, no-ads app and we port the log-mel front end to Dart. **Tilawa** is the fallback if NPL is unacceptable: it is CC-BY-4.0 and needs no front end, but is about twice as wrong on phone audio.
+
+## M9: Recitation checker (2026-10-12, approved model: Muno459 q8 under NPL-1.1)
+
+Owner approval (2026-10-12): use Muno459/fastconformer-quran q8 under NPL-1.1 for M9; Tilawa FastConformer is the documented backup. PLAN.md 11.1 and 16.2 updated with the choice, the per-subset benchmark, the NPL-1.1 obligations and the backup.
+
+### Runtime decision (PLAN 11.4)
+- **Option 1 (sherpa-onnx) tried and rejected.** The metadata-patched ONNX (`model_type` EncDecCTCModelBPE, `normalize_type` per_feature, `vocab_size` 1024, `feat_dim` 80, `subsampling_factor` 8) runs, but sherpa's built-in features differ from the training front end. Full benchmark, same clips and official scorer: **ALL WER 8.93** (EveryAyah 5.77, QUL 12.06, Tarteel phone 9.07) against 5.68 with the Python front end. That misses the 0.5-point criterion. Its output also dropped the last letters of verses.
+- **Option 2 (Dart front end + onnxruntime) used.** `lib/tasmee/log_mel.dart` ports the Python front end (pre-emphasis 0.97, periodic Hann 400 in 512, hop 160, centred zero padding, power spectrum, Slaney mel 80 bins 0–8 kHz, log with floor 2^-24, per-feature normalization over time). `lib/tasmee/recognizer.dart` runs the ONNX in a background isolate. CTC greedy decode in `lib/tasmee/ctc_decode.dart`.
+- **Full benchmark through the Dart pipeline** (600 clips, official `score.py`):
+
+  | Subset | Dart pipeline WER | Python reference WER | Difference |
+  |---|---|---|---|
+  | EveryAyah (200) | 1.06 | 1.14 | -0.08 |
+  | QUL reciter (200) | 8.40 | 8.27 | +0.13 |
+  | Tarteel phone (200) | 8.74 | 8.88 | -0.14 |
+  | All (600) | **5.66** | 5.68 | -0.02 |
+
+  Criterion (within 0.5 points) met.
+- **Golden test:** the Dart log-mel matches the Python reference on a synthetic tone to within 1e-3 (`test/fixtures/tasmee/logmel_golden.json`). No benchmark audio is in the repository.
+- **Owner's five recordings** (1_4, 1_5, 2_2, 2_3, 2_4) through the Dart pipeline: word accuracy 100 % each (`test/tasmee/asr_pipeline_test.dart`).
+
+### Packages
+- Added `onnxruntime` 1.4.1 (MIT, © 2023 gtbluesky; bundles Microsoft ONNX Runtime, MIT), `record` 7.1.2 (BSD-3-Clause style, © 2022 openapi4j authors), `crypto` 3.0.7 (BSD-3-Clause). `sherpa_onnx` was added for the trial and then removed.
+
+### App changes
+- `lib/tasmee/`: `asr_model.dart` (model store; the file is accepted only when its SHA-256 equals `87d25ba5…f3288`, 131,801,910 bytes; tokens and LICENSE are copied from assets), `ayah_recorder.dart` (16 kHz mono PCM16 in memory, never stored), `pcm.dart`, `log_mel.dart`, `ctc_decode.dart`, `recognizer.dart`, `ayah_check.dart` (alignment with the existing `WordAlign` and `ArabicNormalize`).
+- `lib/screens/tasmee/tasmee_screen.dart`: model import (SHA-256 checked), surah and ayah choice, explanation before the microphone permission, record button with live level meter, result with per-word states (correct, missing, substituted, added) and accuracy, licence view, disclaimer. The recorder is created on first use, so the microphone is not touched by opening the screen.
+- More screen: new row "التسميع / Recitation check".
+- `assets/asr/tokens.txt` (12,858 bytes) and `assets/asr/LICENSE-NPL-1.1.txt` bundled; the model itself is **not** in the APK (sideload only, PLAN 11.3; the Play asset pack is a later step).
+- `main.dart`: the NPL-1.1 licence is registered with `LicenseRegistry`, so it appears under Settings → Licenses.
+- `AndroidManifest.xml`: `RECORD_AUDIO` added (with `POST_NOTIFICATIONS`).
+- `THIRD_PARTY_NOTICES.md`: the new packages, and a section for the model with its NPL-1.1 obligations.
+- Localisation: 29 strings in Arabic and English. Indonesian, Hausa, Turkish and Urdu fall back to Arabic for these 29 strings until native review (`copy/review`).
+
+### Tests
+- Unit: `test/tasmee/` (log-mel golden, CTC decode, PCM, ayah alignment, model SHA-256 refusals). Widget: `test/screens/tasmee_screen_test.dart` (not-installed state, Arabic and English).
+- Pipeline (host Windows, needs model and raw clips; skipped otherwise): owner's five recordings, and the full benchmark with `HIFZ_BENCH=1`.
+- Host note: on Windows the plugin's `OrtSession.fromFile` mangles paths, so the host loads the bytes; Android keeps `fromFile`. A System32 `onnxruntime.dll` shadows the plugin's DLL on this PC; tests load the plugin copy first via `HIFZ_ORT_DLL`.
+
+### Not done (honest)
+- **No on-device smoke test.** No emulator (AEHD problem) and no phone connected. The two "deliberate error" clips are not present. The on-device check is a human task.
+- **Accuracy of the checker on mistakes** is only tested with synthetic errors on real audio (earlier notes). Real student mistakes are not measured.
+- **Golden screenshots of the Tasmee screen** are not generated yet (the screen has async file reads; the existing golden helper needs a sync setup). Design QA screenshots pending.
+- **Release APK** not built; the release manifest check (`processReleaseMainManifest`) is pending.
+- Model delivery: sideload only. Play on-demand asset pack (PLAN 11.3) not configured.
+- Benchmark duplicate: `tlog_holdout/11_90_2170378964` appears twice in `benchmark.jsonl` (599 unique clips), which the official scorer counts twice; this affects every model equally.
+
+### Build, manifest and tests (2026-10-12)
+- `flutter analyze`: no issues.
+- `flutter test`: **600 passed, 2 skipped** (the two skips are the model pipeline tests, which run only on this PC with `HIFZ_ORT_DLL` set). The More-screen goldens were regenerated on purpose: the new "Recitation check" row is the only change.
+- `flutter build apk --debug`: built. The first build failed on the onnxruntime plugin, which compiles against SDK 33 while its AndroidX dependencies require 34+. `android/build.gradle` now raises **only that plugin's** compileSdk to 36 (the app's level); no other module changes.
+- Release manifest (`processReleaseMainManifest`): `POST_NOTIFICATIONS`, `RECORD_AUDIO`, and the plugin's internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. **No INTERNET**, no VIBRATE, no storage.
+- Owner's recordings through the app's Dart pipeline: 100 % word accuracy on each of the five.
+
+### Human tasks (M9)
+1. Download `model.q8.onnx` and `LICENSE` from the approved Hugging Face page (the owner's account) and save them on the phone; then in the app choose the model file. The app checks its fingerprint.
+2. Test the recitation check on a real phone (USB debugging). The emulator is still blocked by the hypervisor driver; this has not been run on any device yet.
+3. Native review of the 29 Tasmee strings in Indonesian, Hausa, Turkish and Urdu (they fall back to Arabic until reviewed).
+4. (Optional, for the deliberate-error smoke test) record two clips with deliberate mistakes into `tools/eval_audio/`.

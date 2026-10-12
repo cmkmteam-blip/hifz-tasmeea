@@ -2594,6 +2594,180 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'لا آيات تحتاج إعادة، بارك الله فيك.'**
   String get surahTestAllGood;
+
+  /// No description provided for @tasmeeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع'**
+  String get tasmeeTitle;
+
+  /// No description provided for @tasmeeIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستمع المدقق إلى تلاوتك ويقارنها بالآية التي تختارها، ثم يُظهر الكلمات الصحيحة والناقصة والمبدّلة. الصوت يبقى على هاتفك ولا يُحفظ ولا يُرسل.'**
+  String get tasmeeIntro;
+
+  /// No description provided for @tasmeeNotInstalledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم ملف النموذج أولًا'**
+  String get tasmeeNotInstalledTitle;
+
+  /// No description provided for @tasmeeNotInstalledBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ ملف النموذج على هاتفك ثم اختره هنا. يتحقق التطبيق من بصمة الملف قبل نسخه، ولا يحمّل شيئًا من الإنترنت.'**
+  String get tasmeeNotInstalledBody;
+
+  /// No description provided for @tasmeeImportModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار ملف النموذج'**
+  String get tasmeeImportModel;
+
+  /// No description provided for @tasmeeWrongFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا ليس ملف النموذج الصحيح.'**
+  String get tasmeeWrongFile;
+
+  /// No description provided for @tasmeeHashMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصمة الملف لا تطابق النموذج المعتمد، ولم يُنسخ شيء.'**
+  String get tasmeeHashMismatch;
+
+  /// No description provided for @tasmeeSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get tasmeeSurah;
+
+  /// No description provided for @tasmeeAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية'**
+  String get tasmeeAyah;
+
+  /// No description provided for @tasmeeRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التسميع'**
+  String get tasmeeRecord;
+
+  /// No description provided for @tasmeeStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهِ التسميع'**
+  String get tasmeeStop;
+
+  /// No description provided for @tasmeeListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستمع إليك…'**
+  String get tasmeeListening;
+
+  /// No description provided for @tasmeeProcessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق…'**
+  String get tasmeeProcessing;
+
+  /// No description provided for @tasmeePermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الميكروفون'**
+  String get tasmeePermissionTitle;
+
+  /// No description provided for @tasmeePermissionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج الميكروفون لسماع تلاوتك. يُعالج الصوت على هاتفك فقط، ولا يُرسل إلى أي مكان، ولا يُحفظ.'**
+  String get tasmeePermissionBody;
+
+  /// No description provided for @tasmeePermissionContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get tasmeePermissionContinue;
+
+  /// No description provided for @tasmeePermissionDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُمنح إذن الميكروفون.'**
+  String get tasmeePermissionDenied;
+
+  /// No description provided for @tasmeeCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get tasmeeCancel;
+
+  /// No description provided for @tasmeeClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get tasmeeClose;
+
+  /// No description provided for @tasmeeEmptyTranscript.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أسمع شيئًا، حاول مرة أخرى بصوت أوضح.'**
+  String get tasmeeEmptyTranscript;
+
+  /// No description provided for @tasmeeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من التلاوة.'**
+  String get tasmeeFailed;
+
+  /// No description provided for @tasmeeModelLicence.
+  ///
+  /// In ar, this message translates to:
+  /// **'رخصة النموذج'**
+  String get tasmeeModelLicence;
+
+  /// No description provided for @tasmeeResultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get tasmeeResultTitle;
+
+  /// No description provided for @tasmeeAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة التلاوة {percent}٪'**
+  String tasmeeAccuracy(String percent);
+
+  /// No description provided for @tasmeeCountCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحيحة'**
+  String get tasmeeCountCorrect;
+
+  /// No description provided for @tasmeeCountMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقصة'**
+  String get tasmeeCountMissing;
+
+  /// No description provided for @tasmeeCountSubstituted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبدّلة'**
+  String get tasmeeCountSubstituted;
+
+  /// No description provided for @tasmeeCountAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائدة'**
+  String get tasmeeCountAdded;
+
+  /// No description provided for @tasmeeDisclaimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدقق مساعد ولا يغني عن المعلم. يعمل مع رواية حفص فقط.'**
+  String get tasmeeDisclaimer;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

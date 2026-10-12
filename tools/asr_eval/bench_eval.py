@@ -88,7 +88,33 @@ class Muno:
         return self.sp.decode(ids).strip()
 
 
-ENGINES = {"tilawa": Tilawa, "muno": Muno}
+class MunoSherpa:
+    """Same model through sherpa-onnx, which computes the 80-dim features itself
+    from the metadata added to the ONNX (PLAN 11.4 option 1)."""
+
+    def __init__(self):
+        import sherpa_onnx
+
+        d = os.path.join(CAND, "muno459", "sherpa")
+        self.rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+            model=os.path.join(d, "model.q8.sherpa.onnx"),
+            tokens=os.path.join(d, "tokens.txt"),
+            num_threads=4,
+            sample_rate=16000,
+            feature_dim=80,
+            decoding_method="greedy_search",
+        )
+
+    def __call__(self, x):
+        s = self.rec.create_stream()
+        s.accept_waveform(16000, x)
+        self.rec.decode_stream(s)
+        text = s.result.text.strip()
+        del s  # sherpa streams are native; without this the run slowed and stalled
+        return text
+
+
+ENGINES = {"tilawa": Tilawa, "muno": Muno, "muno_sherpa": MunoSherpa}
 
 
 def main(argv):
@@ -108,6 +134,7 @@ def main(argv):
                 hyp = ""
                 print(f"{r['id']}: FAILED {e}", flush=True)
             f.write(json.dumps({"id": r["id"], "text": hyp}, ensure_ascii=False) + "\n")
+            f.flush()
             if i % 50 == 0:
                 print(f"{i}/{len(rows)} {time.perf_counter() - t0:.0f}s", flush=True)
     print(f"done {len(rows)} clips in {time.perf_counter() - t0:.0f}s -> {out_path}", flush=True)

@@ -20,6 +20,7 @@ import '../mutashabihat/mutashabihat_screen.dart';
 import '../review/review_session_screen.dart';
 import '../review/surah_test_screen.dart';
 import '../settings/settings_screen.dart';
+import '../tasmee/tasmee_screen.dart';
 
 /// Version shown in About; keep in step with pubspec.yaml.
 const String appVersion = '0.1.0';
@@ -157,6 +158,12 @@ class MoreScreen extends StatelessWidget {
                                 context,
                               ).push(HalaqaScreen.route(app)),
                         ),
+          ),
+          _MoreRow(
+            icon: AppIcons.microphone,
+            title: l.tasmeeTitle,
+            subtitle: l.tasmeeNotInstalledTitle,
+            onTap: () => Navigator.of(context).push(TasmeeScreen.route()),
           ),
           _MoreRow(
             icon: AppIcons.similar,
