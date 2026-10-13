@@ -214,7 +214,7 @@ class L10nEn extends L10n {
 
   @override
   String get onbWelcomeBody =>
-      'A calm daily review that keeps what you have memorized, and listens to your recitation on your phone, offline.';
+      'A calm daily plan to memorize new ayahs and review what you know, and it listens to your recitation on your phone, offline.';
 
   @override
   String get onbMemorizedTitle => 'What have you memorized?';
@@ -678,7 +678,7 @@ class L10nEn extends L10n {
   String get weakAyahReveal => 'Reveal the ayah';
 
   @override
-  String get newDoneAction => 'I\'ve memorized today\'s portion';
+  String get newDoneAction => 'I memorized it';
 
   @override
   String get newDoneToday => 'Today\'s portion is done';
@@ -1750,4 +1750,56 @@ class L10nEn extends L10n {
   @override
   String get onbReadyEmptyBody =>
       'Choose your first portion from the Today tab. Until then, nothing is due for review.';
+
+  @override
+  String get onbByPage => 'By page';
+
+  @override
+  String get onbStartTitle => 'What do you want to memorize first?';
+
+  @override
+  String get onbStartBody =>
+      'Pick the surah you start with. We add a short new memorization each day, then review it.';
+
+  @override
+  String get onbStartAction => 'Choose where to start';
+
+  @override
+  String get todayConfirmDoneTitle => 'Did you memorize today\'s portion?';
+
+  @override
+  String get todayConfirmDoneBody => 'Its review starts tomorrow.';
+
+  @override
+  String get todayConfirmYes => 'Yes, I memorized it';
+
+  @override
+  String get todayConfirmNot => 'Not yet';
+
+  @override
+  String get todayNoReviewTitle => 'No review yet';
+
+  @override
+  String get todayNoReviewBody =>
+      'Your review starts after you memorize today\'s portion below.';
+
+  @override
+  String get todayNoReviewDoneBody =>
+      'Today\'s portion is saved. Your review starts tomorrow.';
+
+  @override
+  String get moreTasmeeSub => 'Recite from memory, get a check for every ayah';
+
+  @override
+  String get onbNewWhereStart => 'Where do you start?';
+
+  @override
+  String get onbReadyStartBody =>
+      'Today\'s portion is waiting in the Today tab. Review starts after your first memorization.';
+
+  @override
+  String get onbStartMemorizing => 'Start memorizing';
+
+  @override
+  String get onbGoTodayTab => 'Open Today';
 }

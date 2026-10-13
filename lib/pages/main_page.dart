@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:quran_memorization_helper/app/home_shell.dart' show kNavReserve;
@@ -30,6 +31,7 @@ class MainPage extends StatefulWidget {
     required this.loaded,
     this.onChromeChanged,
     this.pageRequest,
+    this.highlight,
   });
 
   final ParaAyatModel model;
@@ -42,6 +44,9 @@ class MainPage extends StatefulWidget {
 
   /// Pages requested by other tabs (e.g. Today's "open").
   final ValueNotifier<int?>? pageRequest;
+
+  /// Ayahs to mark on the page (today's new portion).
+  final ValueListenable<List<int>>? highlight;
 
   @override
   State<MainPage> createState() => MainPageState();
@@ -332,13 +337,18 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
           bindings: _shortcutBindings(),
           child: Focus(
             autofocus: true,
-            child: ReadQuranWidget(
-              widget.model,
-              pageController: _pageController,
-              verticalScrollResetFn: _resetVerticalScrollToZero,
-              pageChangedCallback: _onPageChanged,
-              orientation: Orientation.landscape,
-              onTap: _toggleChrome,
+            child: ValueListenableBuilder<List<int>>(
+              valueListenable: widget.highlight ?? _noHighlight,
+              builder:
+                  (context, marked, _) => ReadQuranWidget(
+                    widget.model,
+                    pageController: _pageController,
+                    verticalScrollResetFn: _resetVerticalScrollToZero,
+                    pageChangedCallback: _onPageChanged,
+                    orientation: Orientation.landscape,
+                    onTap: _toggleChrome,
+                    ayahsToHighlight: marked,
+                  ),
             ),
           ),
         );
@@ -655,3 +665,6 @@ class _ReaderSkeleton extends StatelessWidget {
     );
   }
 }
+
+/// No ayahs to mark (a reader opened without a highlight source).
+final ValueListenable<List<int>> _noHighlight = ValueNotifier(const []);

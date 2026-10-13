@@ -112,7 +112,7 @@ class MoreScreen extends StatelessWidget {
           _MoreRow(
             icon: AppIcons.microphone,
             title: l.tasmeeTitle,
-            subtitle: l.tasmeeNotInstalledTitle,
+            subtitle: l.moreTasmeeSub,
             onTap: () => Navigator.of(context).push(TasmeeScreen.route()),
           ),
           _MoreRow(

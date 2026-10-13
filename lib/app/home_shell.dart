@@ -98,6 +98,7 @@ class _HomeShellState extends State<HomeShell> {
           model: app.model,
           loaded: app.loaded,
           pageRequest: app.pageRequest,
+          highlight: app.highlightAyahs,
           onChromeChanged: (v) => setState(() => _readerChrome = v),
         )
       else

@@ -57,10 +57,10 @@ abstract final class MemorizedPages {
   }
 }
 
-enum MemorizedMode { juz, surah }
+enum MemorizedMode { juz, surah, page }
 
-/// Chooses memorized portions by juz (30 tiles) or by surah (list), with a
-/// "whole Quran" shortcut (PLAN 4.3 step 2).
+/// Chooses memorized portions by juz (30 tiles), by surah (list) or by page
+/// (one tile per mushaf page), with a "whole Quran" shortcut (PLAN 4.3 step 2).
 class MemorizedSelector extends StatefulWidget {
   const MemorizedSelector({
     super.key,
@@ -79,6 +79,7 @@ class _MemorizedSelectorState extends State<MemorizedSelector> {
   MemorizedMode _mode = MemorizedMode.juz;
   late Set<int> _juz;
   late Set<int> _surahs;
+  late Set<int> _pages;
   Mushaf get _mushaf => Settings.instance.mushaf;
 
   @override
@@ -86,14 +87,35 @@ class _MemorizedSelectorState extends State<MemorizedSelector> {
     super.initState();
     _juz = MemorizedPages.fullJuz(widget.initialPages, _mushaf);
     _surahs = MemorizedPages.fullSurahs(widget.initialPages, _mushaf);
+    _pages = widget.initialPages.toSet();
   }
 
-  void _emit() {
-    final pages =
-        _mode == MemorizedMode.juz
-            ? MemorizedPages.forJuz(_juz, _mushaf)
-            : MemorizedPages.forSurahs(_surahs, _mushaf);
-    widget.onChanged(pages);
+  /// The memorized pages for [mode] as the current selection shows them.
+  List<int> _pagesFor(MemorizedMode mode) => switch (mode) {
+    MemorizedMode.juz => MemorizedPages.forJuz(_juz, _mushaf),
+    MemorizedMode.surah => MemorizedPages.forSurahs(_surahs, _mushaf),
+    MemorizedMode.page => _pages.toList()..sort(),
+  };
+
+  void _emit() => widget.onChanged(_pagesFor(_mode));
+
+  /// Switches the view; the other selections follow the pages chosen so far,
+  /// so nothing is lost when going back and forth.
+  void _switchMode(MemorizedMode m) {
+    final current = _pagesFor(_mode);
+    setState(() {
+      _pages = current.toSet();
+      _juz = MemorizedPages.fullJuz(current, _mushaf);
+      _surahs = MemorizedPages.fullSurahs(current, _mushaf);
+      _mode = m;
+    });
+    _emit();
+  }
+
+  void _togglePage(int p) {
+    AppHaptics.reveal();
+    setState(() => _pages.contains(p) ? _pages.remove(p) : _pages.add(p));
+    _emit();
   }
 
   void _toggleJuz(int j) {
@@ -109,17 +131,21 @@ class _MemorizedSelectorState extends State<MemorizedSelector> {
   }
 
   void _all() {
+    final total = pageCount(_mushaf);
     setState(() {
-      final everything =
-          _mode == MemorizedMode.juz
-              ? _juz.length == 30
-              : _surahs.length == 114;
+      final everything = switch (_mode) {
+        MemorizedMode.juz => _juz.length == 30,
+        MemorizedMode.surah => _surahs.length == 114,
+        MemorizedMode.page => _pages.length == total,
+      };
       if (everything) {
         _juz.clear();
         _surahs.clear();
+        _pages.clear();
       } else {
         _juz = {for (var j = 0; j < 30; j++) j};
         _surahs = {for (var s = 0; s < 114; s++) s};
+        _pages = {for (var p = 0; p < total; p++) p};
       }
     });
     _emit();
@@ -130,12 +156,16 @@ class _MemorizedSelectorState extends State<MemorizedSelector> {
     final l = context.l10n;
     final c = context.colors;
     final t = context.text;
-    final allSelected =
-        _mode == MemorizedMode.juz ? _juz.length == 30 : _surahs.length == 114;
-    final amount =
-        _mode == MemorizedMode.juz
-            ? context.juz(_juz.length)
-            : context.surahs(_surahs.length);
+    final allSelected = switch (_mode) {
+      MemorizedMode.juz => _juz.length == 30,
+      MemorizedMode.surah => _surahs.length == 114,
+      MemorizedMode.page => _pages.length == pageCount(_mushaf),
+    };
+    final amount = switch (_mode) {
+      MemorizedMode.juz => context.juz(_juz.length),
+      MemorizedMode.surah => context.surahs(_surahs.length),
+      MemorizedMode.page => context.pages(_pages.length),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -143,12 +173,10 @@ class _MemorizedSelectorState extends State<MemorizedSelector> {
           segments: [
             Segment(MemorizedMode.juz, l.onbByJuz),
             Segment(MemorizedMode.surah, l.onbBySurah),
+            Segment(MemorizedMode.page, l.onbByPage),
           ],
           selected: _mode,
-          onChanged: (m) {
-            setState(() => _mode = m);
-            _emit();
-          },
+          onChanged: _switchMode,
         ),
         const Gap(AppSpace.s12),
         Row(
@@ -168,10 +196,18 @@ class _MemorizedSelectorState extends State<MemorizedSelector> {
         ),
         const Gap(AppSpace.s12),
         Expanded(
-          child:
-              _mode == MemorizedMode.juz
-                  ? _JuzGrid(selected: _juz, onTap: _toggleJuz)
-                  : _SurahList(selected: _surahs, onTap: _toggleSurah),
+          child: switch (_mode) {
+            MemorizedMode.juz => _JuzGrid(selected: _juz, onTap: _toggleJuz),
+            MemorizedMode.surah => _SurahList(
+              selected: _surahs,
+              onTap: _toggleSurah,
+            ),
+            MemorizedMode.page => _PageGrid(
+              selected: _pages,
+              count: pageCount(_mushaf),
+              onTap: _togglePage,
+            ),
+          },
         ),
       ],
     );
@@ -297,6 +333,64 @@ class _SurahList extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// One tile per mushaf page: tap to mark the page as memorized.
+class _PageGrid extends StatelessWidget {
+  const _PageGrid({
+    required this.selected,
+    required this.count,
+    required this.onTap,
+  });
+
+  final Set<int> selected;
+  final int count;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.text;
+    return GridView.builder(
+      padding: EdgeInsets.zero,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 6,
+        mainAxisSpacing: AppSpace.s8,
+        crossAxisSpacing: AppSpace.s8,
+      ),
+      itemCount: count,
+      itemBuilder: (context, p) {
+        final on = selected.contains(p);
+        return Semantics(
+          selected: on,
+          button: true,
+          label: context.num(p + 1),
+          excludeSemantics: true,
+          child: AnimatedContainer(
+            duration: AppMotion.of(context, AppMotion.micro),
+            decoration: BoxDecoration(
+              color: on ? c.primary : c.surface,
+              borderRadius: AppRadius.chipAll,
+              border: Border.all(color: on ? c.primary : c.hairline),
+            ),
+            child: Pressable(
+              borderRadius: AppRadius.chipAll,
+              onTap: () => onTap(p),
+              child: Center(
+                child: Text(
+                  context.num(p + 1),
+                  style: t.label.copyWith(
+                    color: on ? c.onPrimary : c.ink,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

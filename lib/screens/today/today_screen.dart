@@ -4,6 +4,8 @@ import '../../app/app_state.dart';
 import '../../app/dates.dart';
 import '../../app/l10n.dart';
 import '../../models/settings.dart';
+import '../../quran_data/pages.dart';
+import '../../quran_data/para_bounds.dart' show ayahsOnLines;
 import '../../quran_data/surahs.dart';
 import '../../review/review_store.dart';
 import '../../review/session_builder.dart';
@@ -64,7 +66,7 @@ class _TodayBody extends StatelessWidget {
           const Gap(AppSpace.s24),
           if (!ready)
             const _SessionSkeleton()
-          else if (memorized.isEmpty)
+          else if (memorized.isEmpty && !settings.learningNew)
             const _NothingMemorized()
           else
             _SessionSection(
@@ -73,6 +75,7 @@ class _TodayBody extends StatelessWidget {
                 memorized: memorized,
                 dailyMinutes: settings.dailyMinutes,
               ),
+              doneToday: settings.learningNew && store.newDoneToday(now),
             ),
           const Gap(AppSpace.s16),
           Row(
@@ -152,9 +155,12 @@ class _Header extends StatelessWidget {
 }
 
 class _SessionSection extends StatelessWidget {
-  const _SessionSection({required this.session});
+  const _SessionSection({required this.session, required this.doneToday});
 
   final TodaySession session;
+
+  /// Today's new portion is marked as memorized already.
+  final bool doneToday;
 
   void _start(BuildContext context) {
     final app = AppScope.read(context);
@@ -172,6 +178,9 @@ class _SessionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (session.isEmpty && Settings.instance.learningNew) {
+      return _NoReviewYet(doneToday: doneToday);
+    }
     if (session.isComplete || session.isEmpty) {
       return _DoneCard(session: session);
     }
@@ -203,6 +212,34 @@ class _SessionSection extends StatelessWidget {
 }
 
 /// Done state: ornament bloom, a short blessing, optional extra review.
+/// Learning something new but nothing to review yet: say so plainly.
+class _NoReviewYet extends StatelessWidget {
+  const _NoReviewYet({required this.doneToday});
+
+  final bool doneToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.text;
+    final l = context.l10n;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.s24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.todayNoReviewTitle, style: t.title),
+          const Gap(AppSpace.s8),
+          Text(
+            doneToday ? l.todayNoReviewDoneBody : l.todayNoReviewBody,
+            style: t.body.copyWith(color: c.inkMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DoneCard extends StatelessWidget {
   const _DoneCard({required this.session});
 
@@ -258,8 +295,37 @@ class _DoneCard extends StatelessWidget {
   }
 }
 
+/// Nothing memorized yet: first ask what to memorize. Picking a surah starts
+/// the new memorization (and from then on the plan adds it every day).
 class _NothingMemorized extends StatelessWidget {
   const _NothingMemorized();
+
+  Future<void> _start(BuildContext context) async {
+    final l = context.l10n;
+    final arabic = AppNumbers.isArabicScript(context);
+    final picked = await AppBottomSheet.show<int>(
+      context,
+      SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.7,
+        child: AppBottomSheet(
+          title: l.onbNewWhere,
+          child: ListView.builder(
+            itemCount: 114,
+            itemBuilder:
+                (context, s) => ListTileRow(
+                  title:
+                      '${context.num(s + 1)}. ${surahDataForIdx(s, arabic: arabic).name}',
+                  onTap: () => Navigator.of(context).pop(s),
+                ),
+          ),
+        ),
+      ),
+    );
+    if (picked == null) return;
+    final s = Settings.instance;
+    s.newPosition = surahStartPage(picked, s.mushaf);
+    s.learningNew = true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -271,11 +337,16 @@ class _NothingMemorized extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.todayEmptyTitle, style: t.title),
+          Text(l.onbStartTitle, style: t.title),
           const Gap(AppSpace.s8),
-          Text(l.todayEmptyBody, style: t.body.copyWith(color: c.inkMuted)),
+          Text(l.onbStartBody, style: t.body.copyWith(color: c.inkMuted)),
           const Gap(AppSpace.s20),
           PrimaryButton(
+            label: l.onbStartAction,
+            onPressed: () => _start(context),
+          ),
+          const Gap(AppSpace.s8),
+          SecondaryButton(
             label: l.todayEmptyAction,
             onPressed:
                 () => Navigator.of(context).push(
@@ -298,6 +369,25 @@ class _NewMemorizationCard extends StatelessWidget {
 
   Future<void> _done(BuildContext context) async {
     final l = context.l10n;
+    final yes = await AppBottomSheet.show<bool>(
+      context,
+      AppBottomSheet(
+        title: l.todayConfirmDoneTitle,
+        subtitle: l.todayConfirmDoneBody,
+        actions: [
+          PrimaryButton(
+            label: l.todayConfirmYes,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+          GhostButton(
+            label: l.todayConfirmNot,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+        ],
+        child: const SizedBox.shrink(),
+      ),
+    );
+    if (yes != true || !context.mounted) return;
     final finished = await ReviewStore.instance.completeNewLines(
       AppState.clock(),
     );
@@ -347,7 +437,18 @@ class _NewMemorizationCard extends StatelessWidget {
       ],
     );
     return AppCard(
-      onTap: () => AppScope.read(context).openMushafAt(page),
+      onTap: () {
+        final st = Settings.instance;
+        AppScope.read(context).openMushafAt(
+          page,
+          highlight: ayahsOnLines(
+            page,
+            st.newLine,
+            st.newLinesPerDay,
+            st.mushaf,
+          ),
+        );
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

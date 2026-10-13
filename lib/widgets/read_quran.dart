@@ -782,14 +782,10 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       return const SizedBox.shrink();
     }
 
-    List<int>? ayahsToHighlight;
-    if (widget.ayahsToHighlight.isNotEmpty) {
-      ayahsToHighlight =
-          _pages[index].lines
-              .where((line) => widget.ayahsToHighlight.contains(line.ayahIdx))
-              .map((line) => line.ayahIdx)
-              .toList();
-    }
+    // Every marked ayah, not only those that start a line: an ayah that
+    // began on the previous line is still part of the marked portion.
+    final List<int>? ayahsToHighlight =
+        widget.ayahsToHighlight.isEmpty ? null : widget.ayahsToHighlight;
 
     return PageWidget(
       index,

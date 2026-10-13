@@ -118,8 +118,12 @@ class AppState extends ChangeNotifier {
   /// A page the reader should show next (0-based); consumed by the reader.
   final ValueNotifier<int?> pageRequest = ValueNotifier(null);
 
-  /// Opens the Mushaf tab at [page].
-  void openMushafAt(int page) {
+  /// Ayahs the reader marks (today's new portion); empty for none.
+  final ValueNotifier<List<int>> highlightAyahs = ValueNotifier(const []);
+
+  /// Opens the Mushaf tab at [page], marking [highlight] (absolute ayahs).
+  void openMushafAt(int page, {List<int> highlight = const []}) {
+    highlightAyahs.value = highlight;
     pageRequest.value = page;
     tab = tabMushaf;
   }
@@ -128,6 +132,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _reminderTimer?.cancel();
     pageRequest.dispose();
+    highlightAyahs.dispose();
     super.dispose();
   }
 }

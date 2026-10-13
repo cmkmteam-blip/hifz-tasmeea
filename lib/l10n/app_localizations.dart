@@ -396,7 +396,7 @@ abstract class L10n {
   /// No description provided for @onbWelcomeBody.
   ///
   /// In ar, this message translates to:
-  /// **'خطة مراجعة يومية هادئة تحفظ ما حفظت، وتسمع تلاوتك على هاتفك دون إنترنت.'**
+  /// **'خطة يومية هادئة لحفظ جديد ومراجعة ما حفظت، وتسمع تلاوتك على هاتفك دون إنترنت.'**
   String get onbWelcomeBody;
 
   /// No description provided for @onbMemorizedTitle.
@@ -3110,6 +3110,102 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اختر أول جزء تحفظه من تبويب اليوم. إلى أن تفعل، لا توجد مراجعة مستحقة.'**
   String get onbReadyEmptyBody;
+
+  /// No description provided for @onbByPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالصفحة'**
+  String get onbByPage;
+
+  /// No description provided for @onbStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تريد أن تحفظ أولًا؟'**
+  String get onbStartTitle;
+
+  /// No description provided for @onbStartBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السورة التي تبدأ بها. نضيف لك حفظًا جديدًا قصيرًا كل يوم، ثم مراجعة له.'**
+  String get onbStartBody;
+
+  /// No description provided for @onbStartAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد أين تبدأ'**
+  String get onbStartAction;
+
+  /// No description provided for @todayConfirmDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل حفظت ورد اليوم؟'**
+  String get todayConfirmDoneTitle;
+
+  /// No description provided for @todayConfirmDoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ مراجعتها غدًا.'**
+  String get todayConfirmDoneBody;
+
+  /// No description provided for @todayConfirmYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، حفظتها'**
+  String get todayConfirmYes;
+
+  /// No description provided for @todayConfirmNot.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس بعد'**
+  String get todayConfirmNot;
+
+  /// No description provided for @todayNoReviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مراجعة بعد'**
+  String get todayNoReviewTitle;
+
+  /// No description provided for @todayNoReviewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ المراجعة بعد أن تحفظ ورد اليوم أدناه.'**
+  String get todayNoReviewBody;
+
+  /// No description provided for @todayNoReviewDoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ ورد اليوم. تبدأ المراجعة غدًا.'**
+  String get todayNoReviewDoneBody;
+
+  /// No description provided for @moreTasmeeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع من حفظك واحصل على تقييم لكل آية'**
+  String get moreTasmeeSub;
+
+  /// No description provided for @onbNewWhereStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أين تبدأ؟'**
+  String get onbNewWhereStart;
+
+  /// No description provided for @onbReadyStartBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم ينتظرك في تبويب اليوم. تبدأ المراجعة بعد أول حفظ.'**
+  String get onbReadyStartBody;
+
+  /// No description provided for @onbStartMemorizing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الحفظ'**
+  String get onbStartMemorizing;
+
+  /// No description provided for @onbGoTodayTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تبويب اليوم'**
+  String get onbGoTodayTab;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

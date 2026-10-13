@@ -42,7 +42,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
   void _next() {
     if (_step < 3) {
-      setState(() => _step++);
+      setState(() {
+        // Nothing memorized yet: this user is here to memorize.
+        if (_step == 1 && _pages.isEmpty) _learningNew = true;
+        _step++;
+      });
     } else {
       setState(() => _summary = true);
     }
@@ -134,6 +138,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           message: l.onbNewBody,
           skip: skip,
           content: _NewMemorization(
+            starting: _pages.isEmpty,
             learning: _learningNew,
             page: _newPage,
             lines: _newLines,
@@ -247,6 +252,7 @@ class _MinutesChoice extends StatelessWidget {
 
 class _NewMemorization extends StatelessWidget {
   const _NewMemorization({
+    required this.starting,
     required this.learning,
     required this.page,
     required this.lines,
@@ -255,6 +261,8 @@ class _NewMemorization extends StatelessWidget {
     required this.onLines,
   });
 
+  /// Nothing memorized yet: ask where to start, not where they are.
+  final bool starting;
   final bool learning;
   final int page;
   final int lines;
@@ -314,7 +322,7 @@ class _NewMemorization extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          l.onbNewWhere,
+                          starting ? l.onbNewWhereStart : l.onbNewWhere,
                           style: t.label.copyWith(color: c.inkMuted),
                         ),
                         const Gap(AppSpace.s8),
@@ -455,7 +463,9 @@ class _Summary extends StatelessWidget {
           ),
           const Gap(AppSpace.s8),
           Text(
-            pages.isEmpty ? l.onbReadyEmptyBody : l.onbReadyBody,
+            pages.isEmpty
+                ? (learningNew ? l.onbReadyStartBody : l.onbReadyEmptyBody)
+                : l.onbReadyBody,
             style: t.body.copyWith(color: c.inkMuted),
             textAlign: TextAlign.center,
           ),
@@ -480,7 +490,13 @@ class _Summary extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          PrimaryButton(label: l.onbGoToday, onPressed: onDone),
+          PrimaryButton(
+            label:
+                pages.isEmpty
+                    ? (learningNew ? l.onbStartMemorizing : l.onbGoTodayTab)
+                    : l.onbGoToday,
+            onPressed: onDone,
+          ),
         ],
       ),
     );

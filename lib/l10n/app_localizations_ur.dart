@@ -1746,4 +1746,54 @@ class L10nUr extends L10n {
   @override
   String get onbReadyEmptyBody =>
       'اختر أول جزء تحفظه من تبويب اليوم. إلى أن تفعل، لا توجد مراجعة مستحقة.';
+
+  @override
+  String get onbByPage => 'بالصفحة';
+
+  @override
+  String get onbStartTitle => 'ماذا تريد أن تحفظ أولًا؟';
+
+  @override
+  String get onbStartBody =>
+      'اختر السورة التي تبدأ بها. نضيف لك حفظًا جديدًا قصيرًا كل يوم، ثم مراجعة له.';
+
+  @override
+  String get onbStartAction => 'حدّد أين تبدأ';
+
+  @override
+  String get todayConfirmDoneTitle => 'هل حفظت ورد اليوم؟';
+
+  @override
+  String get todayConfirmDoneBody => 'تبدأ مراجعتها غدًا.';
+
+  @override
+  String get todayConfirmYes => 'نعم، حفظتها';
+
+  @override
+  String get todayConfirmNot => 'ليس بعد';
+
+  @override
+  String get todayNoReviewTitle => 'لا مراجعة بعد';
+
+  @override
+  String get todayNoReviewBody => 'تبدأ المراجعة بعد أن تحفظ ورد اليوم أدناه.';
+
+  @override
+  String get todayNoReviewDoneBody => 'حُفظ ورد اليوم. تبدأ المراجعة غدًا.';
+
+  @override
+  String get moreTasmeeSub => 'سمّع من حفظك واحصل على تقييم لكل آية';
+
+  @override
+  String get onbNewWhereStart => 'من أين تبدأ؟';
+
+  @override
+  String get onbReadyStartBody =>
+      'ورد اليوم ينتظرك في تبويب اليوم. تبدأ المراجعة بعد أول حفظ.';
+
+  @override
+  String get onbStartMemorizing => 'ابدأ الحفظ';
+
+  @override
+  String get onbGoTodayTab => 'افتح تبويب اليوم';
 }

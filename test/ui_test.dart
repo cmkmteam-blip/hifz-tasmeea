@@ -45,7 +45,8 @@ void main() {
       await tester.pumpWidget(MyApp());
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(HomeShell), findsOneWidget);
-      await tester.tap(find.text('Mushaf'));
+      // The nav shows a label only on the selected tab; tap by its semantics.
+      await tester.tap(find.bySemanticsLabel('Mushaf'));
       await tester.pump(const Duration(milliseconds: 300));
 
       final mainPageFinder = find.byType(MainPage);

@@ -6,6 +6,7 @@ import 'fifteen_line_uthmani_layout.dart';
 import 'sixteen_line_indopak_layout.dart';
 import 'fifteen_line_indopak_layout.dart';
 import 'thirteen_line_indopak_layout.dart';
+import 'page_layout_types.dart';
 
 const String ayahSeparator = " ۞ ";
 
@@ -216,3 +217,53 @@ final Uint32List _paraAyahOffset = Uint32List.fromList(<int>[
   5241, // 29
   5672, // 30
 ]);
+
+/// The line layout of every page of [mushaf].
+List<Page> pageLayouts(Mushaf mushaf) => switch (mushaf) {
+  Mushaf.Indopak16Line => pages16Indopak,
+  Mushaf.Uthmani15Line => pages15Uthmani,
+  Mushaf.Indopak15Line => pages15Indopak,
+  Mushaf.Indopak13Line => pages13Indopak,
+};
+
+/// The absolute ayahs shown on [count] lines of [page] from [firstLine]
+/// (0-based, header lines included, as the new-memorization position counts
+/// them). An ayah cut by the last line is included whole. Empty when the
+/// lines hold no ayah.
+List<int> ayahsOnLines(int page, int firstLine, int count, Mushaf mushaf) {
+  final pages = pageLayouts(mushaf);
+  if (page < 0 || page >= pages.length || count <= 0) return const [];
+  final lines = pages[page].lines;
+  final end = (firstLine + count).clamp(0, lines.length);
+  int? first;
+  for (var i = firstLine.clamp(0, lines.length); i < end; i++) {
+    if (lines[i].ayahIdx >= 0) {
+      first = lines[i].ayahIdx;
+      break;
+    }
+  }
+  if (first == null) return const [];
+  // The first line after the portion (on this page or the next) tells where
+  // the portion stops: before an ayah that starts there, or inside one.
+  Line? next;
+  for (var i = end; i < lines.length; i++) {
+    if (lines[i].ayahIdx >= 0) {
+      next = lines[i];
+      break;
+    }
+  }
+  if (next == null && page + 1 < pages.length) {
+    for (final l in pages[page + 1].lines) {
+      if (l.ayahIdx >= 0) {
+        next = l;
+        break;
+      }
+    }
+  }
+  final last =
+      next == null
+          ? 6235
+          : (next.wordStartInAyahIdx == 0 ? next.ayahIdx - 1 : next.ayahIdx);
+  if (last < first) return [first];
+  return [for (var a = first; a <= last; a++) a];
+}
