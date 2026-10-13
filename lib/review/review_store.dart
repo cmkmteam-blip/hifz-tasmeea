@@ -162,10 +162,15 @@ class ReviewStore extends ChangeNotifier {
 
   /// Today's review, built once per day and rebuilt if the memorized set
   /// no longer contains a page in it.
+  /// Order the plan was last built with; a new order rebuilds the plan
+  /// (done items are kept).
+  ReviewOrder _planOrder = ReviewOrder.weakest;
+
   TodaySession today({
     required DateTime now,
     required List<int> memorized,
     required int dailyMinutes,
+    ReviewOrder order = ReviewOrder.weakest,
   }) {
     final key = dateKey(now);
     final mpp = minutesPerPage;
@@ -173,6 +178,7 @@ class ReviewStore extends ChangeNotifier {
     final set = memorized.toSet();
     if (plan != null &&
         plan.date == key &&
+        _planOrder == order &&
         plan.items.whereType<PageItem>().every(
           (p) => _done.contains(p.key) || set.contains(p.page),
         )) {
@@ -194,7 +200,9 @@ class ReviewStore extends ChangeNotifier {
       dailyMinutes: dailyMinutes,
       minutesPerPage: mpp,
       scheduler: scheduler,
+      order: order,
     );
+    _planOrder = order;
     final keys = {for (final i in keep) i.key};
     _plan = SessionPlan(
       date: key,

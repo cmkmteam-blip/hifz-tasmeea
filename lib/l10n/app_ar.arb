@@ -540,6 +540,38 @@
   "setReminderStop": "أوقف التذكير",
   "@setReminderStop": {},
   "setReminderTime": "غيّر الوقت",
+  "setReviewOrder": "ترتيب المراجعة",
+  "setReviewOrderHelp": "كيف تُرتَّب الصفحات المستحقة في تبويب اليوم.",
+  "orderWeakest": "الأضعف أولًا",
+  "orderHardest": "الأصعب أولًا",
+  "orderEasiest": "الأسهل أولًا",
+    "progressDayQualityTitle": "جودة كل يوم هذا الشهر",
+  "dayQualityExcellent": "ممتاز",
+  "dayQualityGood": "جيد",
+  "dayQualityFair": "مقبول",
+  "dayQualityNeedsWork": "يحتاج تمرينًا",
+    "progressCycleTitle": "الدورات",
+    "progressCycleStatus": "أكملت {completed} دورة · الدورة الحالية {percent}",
+  "@progressCycleStatus": {"placeholders": {"completed": {"type": "String"}, "percent": {"type": "String"}}},
+    "progressAchievements": "الإنجازات",
+    "achFirstPage": "أول صفحة",
+    "achTenPages": "١٠ صفحات",
+    "achFiftyPages": "٥٠ صفحة",
+    "achHundredPages": "١٠٠ صفحة",
+    "achWeek": "سلسلة ٧ أيام",
+    "achMonth": "سلسلة ٣٠ يومًا",
+    "achFirstCycle": "أول دورة كاملة",
+  "mistakeLogTitle": "أخطاؤك في هذه المجموعة",
+  "mistakeLogEmpty": "لم تسجّل أخطاء هنا بعد.",
+  "mistakeLogAction": "سجّل خطأً في هذه الآية",
+  "mistakeLogAyah": "الآية {number}",
+  "@mistakeLogAyah": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "setReminderSlot1": "الوقت الأول",
   "setReminderSlot2": "الوقت الثاني",
   "setReminderAdd": "أضف وقتًا ثانيًا",
@@ -1340,6 +1372,7 @@
   },
   "tasmeeEvaluationTitle": "التقييم",
   "@tasmeeEvaluationTitle": {},
+  "tasmeeOpenAyah": "افتح في المصحف",
   "tasmeeAyahHeader": "الآية {n}",
   "@tasmeeAyahHeader": {
     "placeholders": {

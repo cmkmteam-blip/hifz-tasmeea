@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback, rootBundle;
 import 'package:path_provider/path_provider.dart';
 
+import '../../app/app_state.dart';
 import '../../app/l10n.dart';
+import '../../models/settings.dart';
+import '../../quran_data/para_bounds.dart' show getPageForAyah;
 import '../../quran_data/surahs.dart';
 import '../../tasmee/ayah_check.dart';
 import '../../tasmee/ayah_recorder.dart';
@@ -462,6 +465,14 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
     ];
   }
 
+  /// Opens [ayah] (1-based, in the chosen surah) in the Mushaf, marked.
+  void _openInMushaf(BuildContext context, int ayah) {
+    final abs = toAbsoluteAyahOffset(_surah, ayah - 1);
+    final page = getPageForAyah(abs, Settings.instance.mushaf);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    AppScope.read(context).openMushafAt(page, highlight: [abs]);
+  }
+
   /// The evaluation after the recitation: each ayah with its words, marked
   /// correct, missing or wrong. The text of an ayah appears only here.
   Widget _evaluation(L10n l, RangeCheck r) {
@@ -479,7 +490,20 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
           ),
           for (final ayah in r.ayahs) ...[
             const Gap(AppSpace.s16),
-            Text(l.tasmeeAyahHeader('$ayah'), style: context.text.bodyStrong),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.tasmeeAyahHeader('$ayah'),
+                    style: context.text.bodyStrong,
+                  ),
+                ),
+                GhostButton(
+                  label: l.tasmeeOpenAyah,
+                  onPressed: () => _openInMushaf(context, ayah),
+                ),
+              ],
+            ),
             const Gap(AppSpace.s8),
             Wrap(
               spacing: AppSpace.s8,

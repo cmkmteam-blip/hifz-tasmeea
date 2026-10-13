@@ -56,6 +56,7 @@ class AppState extends ChangeNotifier {
                 now: now,
                 memorized: s.memorizedPages,
                 dailyMinutes: s.dailyMinutes,
+                order: s.reviewOrder,
               )
               .isComplete,
       predict:

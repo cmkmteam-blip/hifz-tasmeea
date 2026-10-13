@@ -605,6 +605,83 @@ class L10nEn extends L10n {
   String get setReminderTime => 'Change the time';
 
   @override
+  String get setReviewOrder => 'Review order';
+
+  @override
+  String get setReviewOrderHelp =>
+      'How due pages are ordered in the Today tab.';
+
+  @override
+  String get orderWeakest => 'Weakest first';
+
+  @override
+  String get orderHardest => 'Hardest first';
+
+  @override
+  String get orderEasiest => 'Easiest first';
+
+  @override
+  String get progressDayQualityTitle => 'Daily quality this month';
+
+  @override
+  String get dayQualityExcellent => 'Excellent';
+
+  @override
+  String get dayQualityGood => 'Good';
+
+  @override
+  String get dayQualityFair => 'Fair';
+
+  @override
+  String get dayQualityNeedsWork => 'Needs practice';
+
+  @override
+  String get progressCycleTitle => 'Cycles';
+
+  @override
+  String progressCycleStatus(String completed, String percent) {
+    return '$completed completed · $percent of this cycle';
+  }
+
+  @override
+  String get progressAchievements => 'Milestones';
+
+  @override
+  String get achFirstPage => 'First page';
+
+  @override
+  String get achTenPages => '10 pages';
+
+  @override
+  String get achFiftyPages => '50 pages';
+
+  @override
+  String get achHundredPages => '100 pages';
+
+  @override
+  String get achWeek => '7-day streak';
+
+  @override
+  String get achMonth => '30-day streak';
+
+  @override
+  String get achFirstCycle => 'First full cycle';
+
+  @override
+  String get mistakeLogTitle => 'Your mistakes in this group';
+
+  @override
+  String get mistakeLogEmpty => 'No mistakes logged here yet.';
+
+  @override
+  String get mistakeLogAction => 'Log a mistake in this ayah';
+
+  @override
+  String mistakeLogAyah(String number) {
+    return 'Ayah $number';
+  }
+
+  @override
   String get setReminderSlot1 => 'First time';
 
   @override
@@ -1601,6 +1678,9 @@ class L10nEn extends L10n {
 
   @override
   String get tasmeeEvaluationTitle => 'Evaluation';
+
+  @override
+  String get tasmeeOpenAyah => 'Open in the Mushaf';
 
   @override
   String tasmeeAyahHeader(String n) {

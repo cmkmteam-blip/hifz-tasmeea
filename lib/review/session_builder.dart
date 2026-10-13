@@ -42,6 +42,22 @@ class MutGroupState {
   final ReviewCard? card;
 }
 
+/// How due pages are ordered in today's review (PLAN 11d).
+enum ReviewOrder {
+  /// Lowest predicted recall first (the default).
+  weakest,
+
+  /// Highest FSRS difficulty first.
+  hardest,
+
+  /// Lowest FSRS difficulty first.
+  easiest;
+
+  /// Stored name; anything unknown falls back to [weakest].
+  static ReviewOrder fromName(String? name) =>
+      ReviewOrder.values.asNameMap()[name] ?? ReviewOrder.weakest;
+}
+
 /// Why a page is in today's review.
 enum PageReason {
   /// Memorized in the last [SessionBuilder.recentDays] days.
@@ -203,6 +219,7 @@ abstract final class SessionBuilder {
     required int dailyMinutes,
     required double minutesPerPage,
     required ReviewScheduler scheduler,
+    ReviewOrder order = ReviewOrder.weakest,
   }) {
     final endOfDay = DateTime(now.year, now.month, now.day + 1);
     final cap = capacity(dailyMinutes, minutesPerPage);
@@ -223,9 +240,15 @@ abstract final class SessionBuilder {
     final r = {
       for (final p in due) p.page: scheduler.retrievability(p.card!, now),
     };
-    // Weakest first; ties by mushaf order.
+    // Default: weakest first. Hardest / easiest use the FSRS difficulty.
+    // Ties keep mushaf order.
+    double diff(PageState p) => p.card!.difficulty ?? 0;
     due.sort((a, b) {
-      final c = r[a.page]!.compareTo(r[b.page]!);
+      final c = switch (order) {
+        ReviewOrder.weakest => r[a.page]!.compareTo(r[b.page]!),
+        ReviewOrder.hardest => diff(b).compareTo(diff(a)),
+        ReviewOrder.easiest => diff(a).compareTo(diff(b)),
+      };
       return c != 0 ? c : a.page.compareTo(b.page);
     });
 

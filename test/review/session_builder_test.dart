@@ -157,6 +157,57 @@ void main() {
     expect(SessionItem.fromKey('p:1:nope'), isNull);
   });
 
+  group('review order', () {
+    PageState rating(int page, ReviewRating r) {
+      final at = _now.subtract(const Duration(days: 20));
+      final card = _s.rate(ReviewCard.fresh(page + 1, at), r, at);
+      return PageState(page, card: card, lastReviewAt: at);
+    }
+
+    SessionPlan ordered(List<PageState> pages, ReviewOrder order) =>
+        SessionBuilder.build(
+          now: _now,
+          pages: pages,
+          dailyMinutes: 60,
+          minutesPerPage: 2.5,
+          scheduler: _s,
+          order: order,
+        );
+
+    test('hardest and easiest use the FSRS difficulty, mushaf order breaks ties', () {
+      final hard = rating(7, ReviewRating.again);
+      final easy = rating(3, ReviewRating.easy);
+      // The premise: forgetting raises difficulty, an easy rating lowers it.
+      expect(hard.card!.difficulty!, greaterThan(easy.card!.difficulty!));
+
+      final pages = [easy, hard];
+      expect(pagesOf(ordered(pages, ReviewOrder.hardest)), [7, 3]);
+      expect(pagesOf(ordered(pages, ReviewOrder.easiest)), [3, 7]);
+    });
+
+    test('the default order is unchanged: weakest first', () {
+      final pages = [rated(4, daysAgo: 3), rated(9, daysAgo: 30)];
+      expect(
+        pagesOf(ordered(pages, ReviewOrder.weakest)),
+        pagesOf(
+          SessionBuilder.build(
+            now: _now,
+            pages: pages,
+            dailyMinutes: 60,
+            minutesPerPage: 2.5,
+            scheduler: _s,
+          ),
+        ),
+      );
+    });
+
+    test('unknown stored names fall back to weakest', () {
+      expect(ReviewOrder.fromName('nonsense'), ReviewOrder.weakest);
+      expect(ReviewOrder.fromName(null), ReviewOrder.weakest);
+      expect(ReviewOrder.fromName('hardest'), ReviewOrder.hardest);
+    });
+  });
+
   group('review tiers', () {
     test('pagesFor counts sabqi (recent) and manzil (due) separately', () {
       const plan = SessionPlan(

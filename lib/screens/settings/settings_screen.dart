@@ -14,6 +14,7 @@ import '../../models/settings.dart';
 import '../../quran_data/quran_text.dart';
 import '../../ui/components/components.dart';
 import '../../review/recall.dart';
+import '../../review/session_builder.dart' show ReviewOrder;
 import '../onboarding/memorized_selector.dart';
 import '../review/review_session_screen.dart' show recallModeLabel;
 import '../onboarding/onboarding_flow.dart';
@@ -238,6 +239,23 @@ class SettingsScreen extends StatelessWidget {
                           (r, AppNumbers.percent(context, r)),
                       ],
                       onSelected: (r) => s.desiredRetention = r,
+                    ),
+              ),
+              SettingsRow(
+                icon: AppIcons.target,
+                title: l.setReviewOrder,
+                value: reviewOrderLabel(l, s.reviewOrder),
+                onTap:
+                    () => _choose<ReviewOrder>(
+                      context,
+                      title: l.setReviewOrder,
+                      subtitle: l.setReviewOrderHelp,
+                      current: s.reviewOrder,
+                      options: [
+                        for (final o in ReviewOrder.values)
+                          (o, reviewOrderLabel(l, o)),
+                      ],
+                      onSelected: (o) => s.reviewOrder = o,
                     ),
               ),
               SettingsRow(
@@ -737,3 +755,10 @@ class _TranslationSheetState extends State<_TranslationSheet> {
     );
   }
 }
+
+/// Localized name of a review order.
+String reviewOrderLabel(L10n l, ReviewOrder o) => switch (o) {
+  ReviewOrder.weakest => l.orderWeakest,
+  ReviewOrder.hardest => l.orderHardest,
+  ReviewOrder.easiest => l.orderEasiest,
+};

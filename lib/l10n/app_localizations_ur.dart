@@ -607,6 +607,83 @@ class L10nUr extends L10n {
   String get setReminderTime => 'وقت تبدیل کریں';
 
   @override
+  String get setReviewOrder => 'ترتيب المراجعة';
+
+  @override
+  String get setReviewOrderHelp =>
+      'كيف تُرتَّب الصفحات المستحقة في تبويب اليوم.';
+
+  @override
+  String get orderWeakest => 'الأضعف أولًا';
+
+  @override
+  String get orderHardest => 'الأصعب أولًا';
+
+  @override
+  String get orderEasiest => 'الأسهل أولًا';
+
+  @override
+  String get progressDayQualityTitle => 'جودة كل يوم هذا الشهر';
+
+  @override
+  String get dayQualityExcellent => 'ممتاز';
+
+  @override
+  String get dayQualityGood => 'جيد';
+
+  @override
+  String get dayQualityFair => 'مقبول';
+
+  @override
+  String get dayQualityNeedsWork => 'يحتاج تمرينًا';
+
+  @override
+  String get progressCycleTitle => 'الدورات';
+
+  @override
+  String progressCycleStatus(String completed, String percent) {
+    return 'أكملت $completed دورة · الدورة الحالية $percent';
+  }
+
+  @override
+  String get progressAchievements => 'الإنجازات';
+
+  @override
+  String get achFirstPage => 'أول صفحة';
+
+  @override
+  String get achTenPages => '١٠ صفحات';
+
+  @override
+  String get achFiftyPages => '٥٠ صفحة';
+
+  @override
+  String get achHundredPages => '١٠٠ صفحة';
+
+  @override
+  String get achWeek => 'سلسلة ٧ أيام';
+
+  @override
+  String get achMonth => 'سلسلة ٣٠ يومًا';
+
+  @override
+  String get achFirstCycle => 'أول دورة كاملة';
+
+  @override
+  String get mistakeLogTitle => 'أخطاؤك في هذه المجموعة';
+
+  @override
+  String get mistakeLogEmpty => 'لم تسجّل أخطاء هنا بعد.';
+
+  @override
+  String get mistakeLogAction => 'سجّل خطأً في هذه الآية';
+
+  @override
+  String mistakeLogAyah(String number) {
+    return 'الآية $number';
+  }
+
+  @override
   String get setReminderSlot1 => 'الوقت الأول';
 
   @override
@@ -1600,6 +1677,9 @@ class L10nUr extends L10n {
 
   @override
   String get tasmeeEvaluationTitle => 'التقييم';
+
+  @override
+  String get tasmeeOpenAyah => 'افتح في المصحف';
 
   @override
   String tasmeeAyahHeader(String n) {

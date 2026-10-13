@@ -8,9 +8,12 @@ import '../../data/database.dart' show Mistake, ReviewLog;
 import '../../data/hifz_store.dart';
 import '../../quran_data/para_bounds.dart' show getPageForAyah;
 import '../../halaqa/halaqa.dart' show Student;
+import '../../review/day_quality.dart';
+import '../../review/milestones.dart';
 import '../../review/review_store.dart';
 import '../../review/stats.dart';
 import '../../ui/components/components.dart';
+import 'day_quality_calendar.dart';
 
 /// Progress (PLAN 4.2; charts in M7). Each memorized juz is toned by the
 /// predicted recall of its pages.
@@ -85,6 +88,8 @@ class ProgressScreen extends StatelessWidget {
         final settings = Settings.instance;
         final memorized = student?.memorized ?? settings.memorizedPages;
         final at = now ?? AppState.clock();
+        final cycle = cycleStatus(store.logs, memorized.toSet());
+        final streak = store.streak(at);
         final values = juzValues(
           memorized: memorized,
           retention: store.pageRetention(at),
@@ -138,6 +143,50 @@ class ProgressScreen extends StatelessWidget {
                         value: context.num(store.streak(at)),
                         label: l.statStreak,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const Gap(AppSpace.s24),
+              Text(l.progressDayQualityTitle, style: t.heading),
+              const Gap(AppSpace.s12),
+              AppCard(
+                child: DayQualityCalendar(
+                  month: at,
+                  qualities: dayQualities(store.logs),
+                ),
+              ),
+              const Gap(AppSpace.s24),
+              Text(l.progressCycleTitle, style: t.heading),
+              const Gap(AppSpace.s12),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l.progressCycleStatus(
+                        context.num(cycle.completed),
+                        AppNumbers.percent(context, cycle.progress),
+                      ),
+                      style: t.body,
+                    ),
+                    const Gap(AppSpace.s16),
+                    Text(l.progressAchievements, style: t.bodyStrong),
+                    const Gap(AppSpace.s8),
+                    Wrap(
+                      spacing: AppSpace.s8,
+                      runSpacing: AppSpace.s8,
+                      children: [
+                        for (final a in Achievement.values)
+                          AppChip(
+                            label: achievementLabel(l, a),
+                            selected: a.unlockedBy(
+                              pages: memorized.length,
+                              streak: streak,
+                              cycles: cycle.completed,
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -362,3 +411,14 @@ class _Legend extends StatelessWidget {
     );
   }
 }
+
+/// Localized name of a milestone.
+String achievementLabel(L10n l, Achievement a) => switch (a) {
+  Achievement.firstPage => l.achFirstPage,
+  Achievement.tenPages => l.achTenPages,
+  Achievement.fiftyPages => l.achFiftyPages,
+  Achievement.hundredPages => l.achHundredPages,
+  Achievement.week => l.achWeek,
+  Achievement.month => l.achMonth,
+  Achievement.firstCycle => l.achFirstCycle,
+};

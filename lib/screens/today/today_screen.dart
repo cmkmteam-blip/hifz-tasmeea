@@ -74,6 +74,7 @@ class _TodayBody extends StatelessWidget {
                 now: now,
                 memorized: memorized,
                 dailyMinutes: settings.dailyMinutes,
+                order: settings.reviewOrder,
               ),
               doneToday: settings.learningNew && store.newDoneToday(now),
             ),

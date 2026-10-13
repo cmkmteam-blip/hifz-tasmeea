@@ -328,21 +328,28 @@ Only ideas, no code or assets copied. Status is updated as each item lands.
 
 - [x] **Streak recovery:** one missed day is forgiven per rolling week
       (`SessionBuilder.streakWithRecovery`, used by `ReviewStore.streak`).
-- [ ] **Hardest first / easiest first** sorting of the review list (needs a
-      difficulty score per item from the scheduler).
+- [x] **Hardest first / easiest first** sorting of the review list. Setting
+      `reviewOrder` (weakest by default, hardest, easiest) uses the FSRS
+      difficulty; changing it rebuilds today's plan and keeps the done items.
 - [ ] **Surah splitting:** review half a surah instead of the whole surah
       (needs a split point per surah in the data).
-- [ ] **Cycle tracker:** count how many full passes over the memorized pages
-      the user has finished.
-- [ ] **Achievements and an all-time pages counter** (kept small, no pressure).
-- [ ] **Daily calendar colored by session quality** (four levels, from the
-      rating of that day's reviews).
+- [x] **Cycle tracker:** a cycle completes once every memorized page was
+      reviewed at least once (`cycleStatus`, tested). Progress shows the
+      completed cycles and the share of the current one. Pending: a history
+      of past cycles.
+- [x] **Achievements and an all-time pages counter** (kept small, no pressure).
+      Seven milestones (1, 10, 50, 100 pages; 7 and 30-day streaks; first full
+      cycle), shown as chips in Progress; none expires. The pages counter is the
+      existing "pages memorized" tile.
+- [x] **Daily calendar colored by session quality** (four levels from the
+      day's rated reviews: `dayQualityOf`, tested; shown in Progress for the
+      current month). Pending: browsing other months.
 - [x] **One or two fixed daily reminder times** chosen by the user (no prayer-
       time calculation in the app). The sheet suggests right after Fajr or
       after Maghrib. `reminderTime` + `reminderTime2`; the second time only
       exists next to the first; equal times count once.
-- [ ] **Optional backup** (`local_backup.dart` already exists; expose it as a
-      setting, never required).
+- [x] **Optional backup:** already in Settings as manual "Back up" and
+      "Restore a backup" (a file the user saves; never required).
 
 Rules: nothing here may break the existing data (section 1). Each item gets
 unit tests for its pure logic before its UI.
@@ -356,14 +363,21 @@ Priority 1 (high):
       pages per new page (shown as a suggestion, never enforced).
       Done: the Today detail line shows the page count for sabqi and manzil
       (`SessionPlan.pagesFor`). Pending: per-item labels, and the ratio hint.
-- [ ] **Mutashabihat error notebook:** per similar-verse group, log each
+- [~] **Mutashabihat error notebook:** per similar-verse group, log each
       mistake with date, the two ayahs, and the wrong word. Shows repeat
       offenders over time. Compare-side-by-side view for each group.
+      Done: `MistakeNotebook` (pure, tested: per group, repeat offenders,
+      JSON with bad-row skipping), saved in the key-value table, and the group
+      sheet logs a mistake for the ayah shown and lists the last three.
+      Pending: the repeat-offender list on screen, the wrong word (today the
+      entry has the ayah only), and a per-group note.
 
 Priority 2 (medium):
 - [ ] **Loop practice:** repeat a chosen range N times in the reader, without
       marking the rewind as a mistake.
-- [ ] **Tap a recognized ayah to jump** to its place in the Mushaf.
+- [x] **Tap a recognized ayah to jump** to its place in the Mushaf: the
+      recitation result has an "Open in the Mushaf" button per ayah (the
+      ayah is marked there).
 - [ ] **Meaning under the ayah** (translation, optional, off by default).
 - [x] **Fixed reminder times** (done in 11d; no prayer-time calculation).
 

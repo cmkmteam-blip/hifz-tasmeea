@@ -1053,6 +1053,150 @@ abstract class L10n {
   /// **'غيّر الوقت'**
   String get setReminderTime;
 
+  /// No description provided for @setReviewOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب المراجعة'**
+  String get setReviewOrder;
+
+  /// No description provided for @setReviewOrderHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تُرتَّب الصفحات المستحقة في تبويب اليوم.'**
+  String get setReviewOrderHelp;
+
+  /// No description provided for @orderWeakest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأضعف أولًا'**
+  String get orderWeakest;
+
+  /// No description provided for @orderHardest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصعب أولًا'**
+  String get orderHardest;
+
+  /// No description provided for @orderEasiest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسهل أولًا'**
+  String get orderEasiest;
+
+  /// No description provided for @progressDayQualityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جودة كل يوم هذا الشهر'**
+  String get progressDayQualityTitle;
+
+  /// No description provided for @dayQualityExcellent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتاز'**
+  String get dayQualityExcellent;
+
+  /// No description provided for @dayQualityGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيد'**
+  String get dayQualityGood;
+
+  /// No description provided for @dayQualityFair.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get dayQualityFair;
+
+  /// No description provided for @dayQualityNeedsWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج تمرينًا'**
+  String get dayQualityNeedsWork;
+
+  /// No description provided for @progressCycleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورات'**
+  String get progressCycleTitle;
+
+  /// No description provided for @progressCycleStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكملت {completed} دورة · الدورة الحالية {percent}'**
+  String progressCycleStatus(String completed, String percent);
+
+  /// No description provided for @progressAchievements.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجازات'**
+  String get progressAchievements;
+
+  /// No description provided for @achFirstPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول صفحة'**
+  String get achFirstPage;
+
+  /// No description provided for @achTenPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٠ صفحات'**
+  String get achTenPages;
+
+  /// No description provided for @achFiftyPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥٠ صفحة'**
+  String get achFiftyPages;
+
+  /// No description provided for @achHundredPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٠٠ صفحة'**
+  String get achHundredPages;
+
+  /// No description provided for @achWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة ٧ أيام'**
+  String get achWeek;
+
+  /// No description provided for @achMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة ٣٠ يومًا'**
+  String get achMonth;
+
+  /// No description provided for @achFirstCycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول دورة كاملة'**
+  String get achFirstCycle;
+
+  /// No description provided for @mistakeLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاؤك في هذه المجموعة'**
+  String get mistakeLogTitle;
+
+  /// No description provided for @mistakeLogEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تسجّل أخطاء هنا بعد.'**
+  String get mistakeLogEmpty;
+
+  /// No description provided for @mistakeLogAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل خطأً في هذه الآية'**
+  String get mistakeLogAction;
+
+  /// No description provided for @mistakeLogAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {number}'**
+  String mistakeLogAyah(String number);
+
   /// No description provided for @setReminderSlot1.
   ///
   /// In ar, this message translates to:
@@ -2834,6 +2978,12 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'التقييم'**
   String get tasmeeEvaluationTitle;
+
+  /// No description provided for @tasmeeOpenAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح في المصحف'**
+  String get tasmeeOpenAyah;
 
   /// No description provided for @tasmeeAyahHeader.
   ///

@@ -168,6 +168,38 @@
   "setReminderOn": "Turn on",
   "setReminderStop": "Turn off",
   "setReminderTime": "Change the time",
+  "setReviewOrder": "Review order",
+  "setReviewOrderHelp": "How due pages are ordered in the Today tab.",
+  "orderWeakest": "Weakest first",
+  "orderHardest": "Hardest first",
+  "orderEasiest": "Easiest first",
+    "progressDayQualityTitle": "Daily quality this month",
+  "dayQualityExcellent": "Excellent",
+  "dayQualityGood": "Good",
+  "dayQualityFair": "Fair",
+  "dayQualityNeedsWork": "Needs practice",
+    "progressCycleTitle": "Cycles",
+    "progressCycleStatus": "{completed} completed · {percent} of this cycle",
+  "@progressCycleStatus": {"placeholders": {"completed": {"type": "String"}, "percent": {"type": "String"}}},
+    "progressAchievements": "Milestones",
+    "achFirstPage": "First page",
+    "achTenPages": "10 pages",
+    "achFiftyPages": "50 pages",
+    "achHundredPages": "100 pages",
+    "achWeek": "7-day streak",
+    "achMonth": "30-day streak",
+    "achFirstCycle": "First full cycle",
+  "mistakeLogTitle": "Your mistakes in this group",
+  "mistakeLogEmpty": "No mistakes logged here yet.",
+  "mistakeLogAction": "Log a mistake in this ayah",
+  "mistakeLogAyah": "Ayah {number}",
+  "@mistakeLogAyah": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "setReminderSlot1": "First time",
   "setReminderSlot2": "Second time",
   "setReminderAdd": "Add a second time",
@@ -514,6 +546,7 @@
   },
   "tasmeeEvaluationTitle": "Evaluation",
   "@tasmeeEvaluationTitle": {},
+  "tasmeeOpenAyah": "Open in the Mushaf",
   "tasmeeAyahHeader": "Ayah {n}",
   "@tasmeeAyahHeader": {
     "placeholders": {

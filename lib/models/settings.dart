@@ -5,6 +5,7 @@ import 'package:quran_memorization_helper/app/languages.dart' as langs;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
 import 'package:quran_memorization_helper/utils/utils.dart';
+import '../review/session_builder.dart' show ReviewOrder;
 
 // ignore: constant_identifier_names
 enum Mushaf { Indopak16Line, Uthmani15Line, Indopak15Line, Indopak13Line }
@@ -67,6 +68,7 @@ class Settings extends ChangeNotifier {
   bool _reduceMotion = false;
   String? _reminderTime;
   String? _reminderTime2;
+  String _reviewOrder = 'weakest';
   String _recallMode = 'hide';
   String _hideUnit = 'line';
   double _gapRatio = 0.2;
@@ -151,6 +153,10 @@ class Settings extends ChangeNotifier {
 
   /// Optional second daily time, "HH:mm" (suggested: after Fajr or Maghrib).
   /// Only set when [reminderTime] is set.
+  /// Order of due pages in today's review (PLAN 11d).
+  ReviewOrder get reviewOrder => ReviewOrder.fromName(_reviewOrder);
+  set reviewOrder(ReviewOrder v) => _set(() => _reviewOrder = v.name);
+
   String? get reminderTime2 => _reminderTime2;
   set reminderTime2(String? v) => _set(() => _reminderTime2 = v);
 
@@ -284,6 +290,7 @@ class Settings extends ChangeNotifier {
       'reduceMotion': _reduceMotion,
       'reminderTime': _reminderTime,
       'reminderTime2': _reminderTime2,
+      'reviewOrder': _reviewOrder,
       'recallMode': _recallMode,
       'hideUnit': _hideUnit,
       'gapRatio': _gapRatio,
@@ -333,6 +340,7 @@ class Settings extends ChangeNotifier {
     _reduceMotion = json["reduceMotion"] ?? false;
     _reminderTime = json["reminderTime"];
     _reminderTime2 = json["reminderTime2"];
+    _reviewOrder = json['reviewOrder'] as String? ?? 'weakest';
     _recallMode = json["recallMode"] as String? ?? 'hide';
     _hideUnit = json["hideUnit"] as String? ?? 'line';
     _gapRatio = ((json["gapRatio"] as num?)?.toDouble() ?? 0.2).clamp(
