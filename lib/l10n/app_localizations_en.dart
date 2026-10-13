@@ -301,6 +301,11 @@ class L10nEn extends L10n {
       'Choose at least one juz, or skip this step.';
 
   @override
+  String todayTiers(String recent, String older) {
+    return 'Recent: $recent · Older: $older';
+  }
+
+  @override
   String todaySession(String pages) {
     return '$pages to review';
   }
@@ -598,6 +603,22 @@ class L10nEn extends L10n {
 
   @override
   String get setReminderTime => 'Change the time';
+
+  @override
+  String get setReminderSlot1 => 'First time';
+
+  @override
+  String get setReminderSlot2 => 'Second time';
+
+  @override
+  String get setReminderAdd => 'Add a second time';
+
+  @override
+  String get setReminderRemove => 'Remove the second time';
+
+  @override
+  String get setReminderAdvice =>
+      'Suggested: right after Fajr or after Maghrib.';
 
   @override
   String get setReminderDenied =>

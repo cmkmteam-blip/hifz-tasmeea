@@ -107,6 +107,49 @@ void main() {
       expect(p.first.minutes, 8);
     });
 
+    test('two daily times: both scheduled, in time order', () {
+      final now = DateTime(2026, 10, 11, 9);
+      final p = ReminderPlanner.plan(
+        now: now,
+        time: '19:00',
+        time2: '07:30',
+        todayComplete: false,
+        predict: busy,
+      );
+      // Today: 19:00 only (07:30 has passed). Then both times, six days.
+      expect(p.length, 1 + 6 * 2);
+      expect(p.first.at, DateTime(2026, 10, 11, 19));
+      expect(p[1].at, DateTime(2026, 10, 12, 7, 30));
+      expect(p[2].at, DateTime(2026, 10, 12, 19));
+      for (var i = 1; i < p.length; i++) {
+        expect(p[i].at.isAfter(p[i - 1].at), isTrue);
+      }
+    });
+
+    test('the same time twice counts once', () {
+      final p = ReminderPlanner.plan(
+        now: DateTime(2026, 10, 11, 9),
+        time: '07:30',
+        time2: '07:30',
+        todayComplete: false,
+        predict: busy,
+      );
+      expect(p.length, 6);
+    });
+
+    test('a second time alone schedules nothing', () {
+      expect(
+        ReminderPlanner.plan(
+          now: _now,
+          time: null,
+          time2: '19:00',
+          todayComplete: false,
+          predict: busy,
+        ),
+        isEmpty,
+      );
+    });
+
     test('off means nothing', () {
       expect(
         ReminderPlanner.plan(

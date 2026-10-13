@@ -321,6 +321,66 @@ Requested by the owner (2026-10-12): besides Arabic and English, **Indonesian (`
 5. Tests: every language builds every main screen without errors; screenshots in `design/screens/l10n/`.
 6. A native speaker reviews each translation (`copy/review/<lang>.csv`) before release (section 16.10).
 
+## 11d. Milestone 14 — Habit and review tools (from the competitor study)
+
+Source: public store pages of Al Muraja'ah and Murojaah Tracker (Oct 2026).
+Only ideas, no code or assets copied. Status is updated as each item lands.
+
+- [x] **Streak recovery:** one missed day is forgiven per rolling week
+      (`SessionBuilder.streakWithRecovery`, used by `ReviewStore.streak`).
+- [ ] **Hardest first / easiest first** sorting of the review list (needs a
+      difficulty score per item from the scheduler).
+- [ ] **Surah splitting:** review half a surah instead of the whole surah
+      (needs a split point per surah in the data).
+- [ ] **Cycle tracker:** count how many full passes over the memorized pages
+      the user has finished.
+- [ ] **Achievements and an all-time pages counter** (kept small, no pressure).
+- [ ] **Daily calendar colored by session quality** (four levels, from the
+      rating of that day's reviews).
+- [x] **One or two fixed daily reminder times** chosen by the user (no prayer-
+      time calculation in the app). The sheet suggests right after Fajr or
+      after Maghrib. `reminderTime` + `reminderTime2`; the second time only
+      exists next to the first; equal times count once.
+- [ ] **Optional backup** (`local_backup.dart` already exists; expose it as a
+      setting, never required).
+
+Rules: nothing here may break the existing data (section 1). Each item gets
+unit tests for its pure logic before its UI.
+
+### 11d.1 Review plan and error tools (priority from the user's research)
+
+Priority 1 (high):
+- [~] **Three-tier review labels in Today:** *sabaq* (new), *sabqi* (recent,
+      about the last few days), *manzil* (older). The screen says exactly what
+      to review today, not just "you have a review". Ratio hint: about 5 review
+      pages per new page (shown as a suggestion, never enforced).
+      Done: the Today detail line shows the page count for sabqi and manzil
+      (`SessionPlan.pagesFor`). Pending: per-item labels, and the ratio hint.
+- [ ] **Mutashabihat error notebook:** per similar-verse group, log each
+      mistake with date, the two ayahs, and the wrong word. Shows repeat
+      offenders over time. Compare-side-by-side view for each group.
+
+Priority 2 (medium):
+- [ ] **Loop practice:** repeat a chosen range N times in the reader, without
+      marking the rewind as a mistake.
+- [ ] **Tap a recognized ayah to jump** to its place in the Mushaf.
+- [ ] **Meaning under the ayah** (translation, optional, off by default).
+- [x] **Fixed reminder times** (done in 11d; no prayer-time calculation).
+
+Priority 3 (later):
+- [ ] **Reciter choice** for listening (only reciters whose license allows
+      offline use).
+- [ ] **Archive of past recitation recordings** (kept on the phone only, the
+      user can delete any of them).
+
+Protection from complaints (applies to the recitation checker, section 11):
+- [ ] **"Doubt" instead of "error"** when the checker is unsure (weak match,
+      fast speech, mid-ayah start). The user must confirm before a mistake is
+      recorded.
+- [ ] **No paywall on the core checker.**
+
+---
+
 ## 12. Milestone 10 — Tajweed feedback (stretch; do last)
 
 Port the text-analysis part of the model's `tajweed/` engine to Dart with tests; surface only reliable signals; experimental and off by default. If infeasible, skip and document.

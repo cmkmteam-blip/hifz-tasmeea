@@ -200,7 +200,8 @@ class _SessionSection extends StatelessWidget {
                 context.pages(pages),
                 context.ayahs(ayahs),
               ),
-      detail: l.todayAbout(context.minutes(session.remainingMinutes)),
+      detail:
+          '${l.todayAbout(context.minutes(session.remainingMinutes))} · ${l.todayTiers(context.num(session.plan.pagesFor(PageReason.recent)), context.num(session.plan.pagesFor(PageReason.due)))}',
       note: backlog > 0 ? l.todayBacklog(context.days(backlog)) : null,
       progress: session.progress,
       progressLabel:

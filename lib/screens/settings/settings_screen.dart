@@ -539,10 +539,14 @@ class SettingsScreen extends StatelessWidget {
 class _ReminderSheet extends StatelessWidget {
   const _ReminderSheet();
 
-  Future<void> _pick(BuildContext context) async {
+  /// Picks the first (default Fajr-ish 7:00) or second (default Maghrib-ish
+  /// 19:00) daily time. The app suggests Fajr and Maghrib, the user chooses.
+  Future<void> _pick(BuildContext context, {required bool second}) async {
     final s = Settings.instance;
     final l = context.l10n;
-    final current = ReminderPlanner.parseTime(s.reminderTime) ?? (7, 0);
+    final stored = second ? s.reminderTime2 : s.reminderTime;
+    final current =
+        ReminderPlanner.parseTime(stored) ?? (second ? (19, 0) : (7, 0));
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: current.$1, minute: current.$2),
@@ -556,48 +560,80 @@ class _ReminderSheet extends StatelessWidget {
       return;
     }
     String two(int n) => n.toString().padLeft(2, '0');
-    s.reminderTime = '${two(picked.hour)}:${two(picked.minute)}';
+    final value = '${two(picked.hour)}:${two(picked.minute)}';
+    if (second) {
+      s.reminderTime2 = value;
+    } else {
+      s.reminderTime = value;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final t = context.text;
+    final c = context.colors;
     return ListenableBuilder(
       listenable: Settings.instance,
       builder: (context, _) {
-        final time = Settings.instance.reminderTime;
+        final s = Settings.instance;
+        final arabic = AppNumbers.isArabic(context);
+        final first = s.reminderTime;
+        final second = s.reminderTime2;
         return AppBottomSheet(
           title: l.setReminder,
           subtitle: l.setReminderBody,
           actions: [
-            if (time == null)
+            if (first == null)
               PrimaryButton(
                 label: l.setReminderOn,
                 icon: AppIcons.bell,
-                onPressed: () => _pick(context),
+                onPressed: () => _pick(context, second: false),
               )
             else ...[
-              SecondaryButton(
-                label: l.setReminderTime,
-                onPressed: () => _pick(context),
-              ),
+              if (second == null)
+                SecondaryButton(
+                  label: l.setReminderAdd,
+                  onPressed: () => _pick(context, second: true),
+                )
+              else
+                SecondaryButton(
+                  label: l.setReminderRemove,
+                  onPressed: () => s.reminderTime2 = null,
+                ),
               GhostButton(
                 label: l.setReminderStop,
-                onPressed: () => Settings.instance.reminderTime = null,
+                onPressed: () {
+                  s.reminderTime = null;
+                  s.reminderTime2 = null;
+                },
               ),
             ],
           ],
-          child: Center(
-            child: Text(
-              time == null
-                  ? l.setReminderOff
-                  : AppNumbers.digits(
-                    time,
-                    arabic: AppNumbers.isArabic(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (first == null)
+                Center(child: Text(l.setReminderOff, style: t.display))
+              else ...[
+                ListTileRow(
+                  title:
+                      '${l.setReminderSlot1}: ${AppNumbers.digits(first, arabic: arabic)}',
+                  onTap: () => _pick(context, second: false),
+                ),
+                if (second != null)
+                  ListTileRow(
+                    title:
+                        '${l.setReminderSlot2}: ${AppNumbers.digits(second, arabic: arabic)}',
+                    onTap: () => _pick(context, second: true),
                   ),
-              style: t.display,
-            ),
+                const Gap(AppSpace.s12),
+                Text(
+                  l.setReminderAdvice,
+                  style: t.caption.copyWith(color: c.inkMuted),
+                ),
+              ],
+            ],
           ),
         );
       },

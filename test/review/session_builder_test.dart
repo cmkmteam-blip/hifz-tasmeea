@@ -157,6 +157,24 @@ void main() {
     expect(SessionItem.fromKey('p:1:nope'), isNull);
   });
 
+  group('review tiers', () {
+    test('pagesFor counts sabqi (recent) and manzil (due) separately', () {
+      const plan = SessionPlan(
+        date: '2026-10-11',
+        items: [
+          PageItem(1, PageReason.recent),
+          PageItem(2, PageReason.due),
+          PageItem(3, PageReason.due),
+          PageItem(4, PageReason.rotation),
+          WeakAyahItem(2, 255),
+        ],
+      );
+      expect(plan.pagesFor(PageReason.recent), 1);
+      expect(plan.pagesFor(PageReason.due), 2);
+      expect(plan.pagesFor(PageReason.rotation), 1);
+    });
+  });
+
   group('streak', () {
     final today = DateTime(2026, 10, 11);
     test('counts back from today or yesterday', () {
@@ -171,6 +189,54 @@ void main() {
       expect(SessionBuilder.streak({'2026-10-10', '2026-10-09'}, today), 2);
       expect(SessionBuilder.streak({'2026-10-11', '2026-10-09'}, today), 1);
       expect(SessionBuilder.streak({'2026-10-08'}, today), 0);
+    });
+
+    test('recovery: one missed day inside a week is forgiven', () {
+      // 10-10 missed, but 10-11 and 10-09 are done: the streak survives.
+      expect(
+        SessionBuilder.streakWithRecovery({
+          '2026-10-11',
+          '2026-10-09',
+          '2026-10-08',
+        }, today),
+        3,
+      );
+    });
+
+    test('recovery: a second miss within a week breaks the streak', () {
+      expect(
+        SessionBuilder.streakWithRecovery({
+          '2026-10-11',
+          '2026-10-09',
+          '2026-10-07',
+        }, today),
+        // 10-10 forgiven, 10-08 missed again within 7 days: stop.
+        2,
+      );
+    });
+
+    test('recovery: a miss before any completed day counts for nothing', () {
+      expect(SessionBuilder.streakWithRecovery({'2026-10-08'}, today), 0);
+      expect(SessionBuilder.streakWithRecovery(const {}, today), 0);
+    });
+
+    test('recovery: a miss more than a week after the last one is forgiven', () {
+      expect(
+        SessionBuilder.streakWithRecovery({
+          '2026-10-11',
+          '2026-10-09',
+          '2026-10-08',
+          '2026-10-07',
+          '2026-10-06',
+          '2026-10-05',
+          '2026-10-04',
+          '2026-10-02',
+          '2026-10-01',
+        }, today),
+        // 10-10 forgiven (offset 1), 10-03 forgiven again (offset 8, more
+        // than a week later), so all 9 completed days count.
+        9,
+      );
     });
 
     test('across a month and a DST change', () {

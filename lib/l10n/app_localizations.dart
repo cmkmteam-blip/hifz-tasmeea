@@ -549,6 +549,12 @@ abstract class L10n {
   /// **'اختر جزءًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.'**
   String get onbNothingSelected;
 
+  /// No description provided for @todayTiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبقي: {recent} · منزل: {older}'**
+  String todayTiers(String recent, String older);
+
   /// No description provided for @todaySession.
   ///
   /// In ar, this message translates to:
@@ -1046,6 +1052,36 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'غيّر الوقت'**
   String get setReminderTime;
+
+  /// No description provided for @setReminderSlot1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت الأول'**
+  String get setReminderSlot1;
+
+  /// No description provided for @setReminderSlot2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت الثاني'**
+  String get setReminderSlot2;
+
+  /// No description provided for @setReminderAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف وقتًا ثانيًا'**
+  String get setReminderAdd;
+
+  /// No description provided for @setReminderRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الوقت الثاني'**
+  String get setReminderRemove;
+
+  /// No description provided for @setReminderAdvice.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقترح: بعد صلاة الفجر أو بعد المغرب.'**
+  String get setReminderAdvice;
 
   /// No description provided for @setReminderDenied.
   ///

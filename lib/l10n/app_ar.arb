@@ -247,6 +247,17 @@
   "@onbGoToday": {},
   "onbNothingSelected": "اختر جزءًا واحدًا على الأقل، أو تخطَّ هذه الخطوة.",
   "@onbNothingSelected": {},
+  "todayTiers": "سبقي: {recent} · منزل: {older}",
+  "@todayTiers": {
+    "placeholders": {
+      "recent": {
+        "type": "String"
+      },
+      "older": {
+        "type": "String"
+      }
+    }
+  },
   "todaySession": "{pages} للمراجعة",
   "@todaySession": {
     "placeholders": {
@@ -529,6 +540,11 @@
   "setReminderStop": "أوقف التذكير",
   "@setReminderStop": {},
   "setReminderTime": "غيّر الوقت",
+  "setReminderSlot1": "الوقت الأول",
+  "setReminderSlot2": "الوقت الثاني",
+  "setReminderAdd": "أضف وقتًا ثانيًا",
+  "setReminderRemove": "احذف الوقت الثاني",
+  "setReminderAdvice": "المقترح: بعد صلاة الفجر أو بعد المغرب.",
   "@setReminderTime": {},
   "setReminderDenied": "لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات الهاتف.",
   "@setReminderDenied": {},

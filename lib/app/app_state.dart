@@ -49,6 +49,7 @@ class AppState extends ChangeNotifier {
     final planned = ReminderPlanner.plan(
       now: now,
       time: s.reminderTime,
+      time2: s.reminderTime2,
       todayComplete:
           store
               .today(

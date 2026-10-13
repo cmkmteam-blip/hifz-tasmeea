@@ -296,6 +296,11 @@ class L10nId extends L10n {
       'Pilih setidaknya satu juz, atau lewati langkah ini.';
 
   @override
+  String todayTiers(String recent, String older) {
+    return 'سبقي: $recent · منزل: $older';
+  }
+
+  @override
   String todaySession(String pages) {
     return '$pages untuk dimurajaah';
   }
@@ -592,6 +597,21 @@ class L10nId extends L10n {
 
   @override
   String get setReminderTime => 'Ubah waktu';
+
+  @override
+  String get setReminderSlot1 => 'الوقت الأول';
+
+  @override
+  String get setReminderSlot2 => 'الوقت الثاني';
+
+  @override
+  String get setReminderAdd => 'أضف وقتًا ثانيًا';
+
+  @override
+  String get setReminderRemove => 'احذف الوقت الثاني';
+
+  @override
+  String get setReminderAdvice => 'المقترح: بعد صلاة الفجر أو بعد المغرب.';
 
   @override
   String get setReminderDenied =>

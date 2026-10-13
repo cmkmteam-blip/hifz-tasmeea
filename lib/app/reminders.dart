@@ -45,24 +45,36 @@ abstract final class ReminderPlanner {
     return (h, m);
   }
 
-  /// [predict] gives (items, pages, minutes) expected on a day.
+  /// Most times a user can set per day.
+  static const maxTimesPerDay = 2;
+
+  /// [predict] gives (items, pages, minutes) expected on a day. Up to two
+  /// daily times ([time] and [time2]); the same time twice counts once.
   static List<PlannedReminder> plan({
     required DateTime now,
     required String? time,
+    String? time2,
     required bool todayComplete,
     required (int, int, int) Function(DateTime day) predict,
   }) {
-    final t = parseTime(time);
-    if (t == null) return const [];
+    // The second time only exists next to the first.
+    final first = parseTime(time);
+    if (first == null) return const [];
+    final times = <(int, int)>{first};
+    final second = parseTime(time2);
+    if (second != null) times.add(second);
     final out = <PlannedReminder>[];
     for (var d = 0; d < horizonDays; d++) {
-      final at = DateTime(now.year, now.month, now.day + d, t.$1, t.$2);
-      if (!at.isAfter(now)) continue;
-      if (d == 0 && todayComplete) continue;
-      final (items, pages, minutes) = predict(at);
-      if (items <= 0) continue;
-      out.add(PlannedReminder(at, items, pages, minutes));
+      for (final t in times) {
+        final at = DateTime(now.year, now.month, now.day + d, t.$1, t.$2);
+        if (!at.isAfter(now)) continue;
+        if (d == 0 && todayComplete) continue;
+        final (items, pages, minutes) = predict(at);
+        if (items <= 0) continue;
+        out.add(PlannedReminder(at, items, pages, minutes));
+      }
     }
+    out.sort((a, b) => a.at.compareTo(b.at));
     return out;
   }
 }
@@ -122,7 +134,8 @@ class Reminders {
       final l = lookupL10n(Locale(language));
       final arabic = language == 'ar';
       String n(int v) => AppNumbers.digits('$v', arabic: arabic);
-      for (var i = 0; i < ReminderPlanner.horizonDays; i++) {
+      const slots = ReminderPlanner.horizonDays * ReminderPlanner.maxTimesPerDay;
+      for (var i = 0; i < slots; i++) {
         await _plugin.cancel(id: _firstId + i);
       }
       for (final (i, r) in planned.indexed) {

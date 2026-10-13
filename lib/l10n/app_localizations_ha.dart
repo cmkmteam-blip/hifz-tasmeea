@@ -303,6 +303,11 @@ class L10nHa extends L10n {
       'Zaɓi aƙalla juz\'i ɗaya, ko ka tsallake wannan matakin.';
 
   @override
+  String todayTiers(String recent, String older) {
+    return 'سبقي: $recent · منزل: $older';
+  }
+
+  @override
   String todaySession(String pages) {
     return '$pages don bita';
   }
@@ -601,6 +606,21 @@ class L10nHa extends L10n {
 
   @override
   String get setReminderTime => 'Canza lokaci';
+
+  @override
+  String get setReminderSlot1 => 'الوقت الأول';
+
+  @override
+  String get setReminderSlot2 => 'الوقت الثاني';
+
+  @override
+  String get setReminderAdd => 'أضف وقتًا ثانيًا';
+
+  @override
+  String get setReminderRemove => 'احذف الوقت الثاني';
+
+  @override
+  String get setReminderAdvice => 'المقترح: بعد صلاة الفجر أو بعد المغرب.';
 
   @override
   String get setReminderDenied =>

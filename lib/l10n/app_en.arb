@@ -74,6 +74,17 @@
   "onbPerDay": "{amount} a day",
   "onbGoToday": "Open today's review",
   "onbNothingSelected": "Choose at least one juz, or skip this step.",
+  "todayTiers": "Recent: {recent} · Older: {older}",
+  "@todayTiers": {
+    "placeholders": {
+      "recent": {
+        "type": "String"
+      },
+      "older": {
+        "type": "String"
+      }
+    }
+  },
   "todaySession": "{pages} to review",
   "todayAbout": "About {minutes}",
   "todayStart": "Start today's review",
@@ -157,6 +168,11 @@
   "setReminderOn": "Turn on",
   "setReminderStop": "Turn off",
   "setReminderTime": "Change the time",
+  "setReminderSlot1": "First time",
+  "setReminderSlot2": "Second time",
+  "setReminderAdd": "Add a second time",
+  "setReminderRemove": "Remove the second time",
+  "setReminderAdvice": "Suggested: right after Fajr or after Maghrib.",
   "setReminderDenied": "Notifications aren't allowed. You can allow them in your phone's settings.",
   "progressDailyTitle": "Last 30 days",
   "progressDailyCaption": "About {pages} a day",

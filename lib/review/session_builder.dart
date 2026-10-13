@@ -145,6 +145,11 @@ class SessionPlan {
   final String date;
   final List<SessionItem> items;
 
+  /// Pages in today's plan for one reason (sabqi = [PageReason.recent],
+  /// manzil = [PageReason.due]).
+  int pagesFor(PageReason reason) =>
+      items.whereType<PageItem>().where((p) => p.reason == reason).length;
+
   /// When more pages are due than fit today: over how many days (including
   /// today) they are being spread. 0 when everything fits.
   final int backlogDays;
@@ -311,6 +316,30 @@ abstract final class SessionBuilder {
       items: items,
       backlogDays: backlogDays,
     );
+  }
+
+  /// Streak with recovery: one missed day is forgiven per rolling week, so a
+  /// single bad day does not wipe the streak. A miss before the first
+  /// completed day never counts (there is no streak to protect yet).
+  static int streakWithRecovery(Set<String> completedDates, DateTime today) {
+    var day = DateTime(today.year, today.month, today.day);
+    if (!completedDates.contains(dateKey(day))) {
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
+    var n = 0;
+    int? lastForgiven;
+    for (var offset = 0; offset < 3650; offset++) {
+      if (completedDates.contains(dateKey(day))) {
+        n++;
+      } else {
+        final forgivenRecently =
+            lastForgiven != null && offset - lastForgiven < 7;
+        if (n == 0 || forgivenRecently) break;
+        lastForgiven = offset;
+      }
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
+    return n;
   }
 
   /// Consecutive days with a completed review, ending today or yesterday.

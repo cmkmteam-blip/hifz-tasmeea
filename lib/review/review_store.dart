@@ -461,7 +461,7 @@ class ReviewStore extends ChangeNotifier {
         .catchError((Object e) => debugPrint('Plan not saved: $e'));
   }
 
-  int streak(DateTime now) => SessionBuilder.streak(_completed, now);
+  int streak(DateTime now) => SessionBuilder.streakWithRecovery(_completed, now);
 
   /// Mean predicted recall over rated memorized pages (PLAN 4.4), or null
   /// before the first rating.

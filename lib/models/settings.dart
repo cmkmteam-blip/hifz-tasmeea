@@ -66,6 +66,7 @@ class Settings extends ChangeNotifier {
   bool _haptics = true;
   bool _reduceMotion = false;
   String? _reminderTime;
+  String? _reminderTime2;
   String _recallMode = 'hide';
   String _hideUnit = 'line';
   double _gapRatio = 0.2;
@@ -147,6 +148,11 @@ class Settings extends ChangeNotifier {
   /// "HH:mm" or null when reminders are off (M7).
   String? get reminderTime => _reminderTime;
   set reminderTime(String? v) => _set(() => _reminderTime = v);
+
+  /// Optional second daily time, "HH:mm" (suggested: after Fajr or Maghrib).
+  /// Only set when [reminderTime] is set.
+  String? get reminderTime2 => _reminderTime2;
+  set reminderTime2(String? v) => _set(() => _reminderTime2 = v);
 
   void _set(void Function() change) {
     change();
@@ -277,6 +283,7 @@ class Settings extends ChangeNotifier {
       'haptics': _haptics,
       'reduceMotion': _reduceMotion,
       'reminderTime': _reminderTime,
+      'reminderTime2': _reminderTime2,
       'recallMode': _recallMode,
       'hideUnit': _hideUnit,
       'gapRatio': _gapRatio,
@@ -325,6 +332,7 @@ class Settings extends ChangeNotifier {
     _haptics = json["haptics"] ?? true;
     _reduceMotion = json["reduceMotion"] ?? false;
     _reminderTime = json["reminderTime"];
+    _reminderTime2 = json["reminderTime2"];
     _recallMode = json["recallMode"] as String? ?? 'hide';
     _hideUnit = json["hideUnit"] as String? ?? 'line';
     _gapRatio = ((json["gapRatio"] as num?)?.toDouble() ?? 0.2).clamp(
