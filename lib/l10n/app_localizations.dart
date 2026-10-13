@@ -1311,6 +1311,18 @@ abstract class L10n {
   /// **'سجّل خطأً في هذه الآية'**
   String get mistakeLogAction;
 
+  /// No description provided for @mistakeRepeatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تكررت فيها أخطاؤك'**
+  String get mistakeRepeatTitle;
+
+  /// No description provided for @mistakeRepeatItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'{ref} · {count} أخطاء'**
+  String mistakeRepeatItem(String ref, String count);
+
   /// No description provided for @mistakeLogAyah.
   ///
   /// In ar, this message translates to:

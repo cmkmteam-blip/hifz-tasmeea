@@ -4,6 +4,7 @@ import '../../app/app_state.dart';
 import '../../app/l10n.dart';
 import '../../models/settings.dart';
 import '../../mutashabihat/groups.dart';
+import '../../mutashabihat/mistake_notebook.dart';
 import '../../quran_data/surahs.dart';
 import '../../review/review_store.dart';
 import '../../review/session_builder.dart';
@@ -127,6 +128,7 @@ class MutashabihatScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const _RepeatOffenders(),
                       for (final surah in surahs) ...[
                         SectionHeader(context.surahName(surah)),
                         for (final g in bySurah[surah]!)
@@ -146,6 +148,58 @@ class MutashabihatScreen extends StatelessWidget {
                       ],
                     ],
                   ),
+        );
+      },
+    );
+  }
+}
+
+/// The ayahs the user keeps getting wrong (PLAN 11d.1), from the mistake
+/// notebook. Hidden until one ayah has at least two logged mistakes.
+class _RepeatOffenders extends StatefulWidget {
+  const _RepeatOffenders();
+
+  @override
+  State<_RepeatOffenders> createState() => _RepeatOffendersState();
+}
+
+class _RepeatOffendersState extends State<_RepeatOffenders> {
+  late final Future<MistakeNotebook> _book = MistakeNotebookStore.load(
+    ReviewStore.instance.store,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final t = context.text;
+    return FutureBuilder<MistakeNotebook>(
+      future: _book,
+      builder: (context, snap) {
+        final offenders = snap.data?.repeatOffenders() ?? const [];
+        if (offenders.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: AppSpace.screen.copyWith(bottom: AppSpace.s8),
+          child: AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.mistakeRepeatTitle, style: t.bodyStrong),
+                const Gap(AppSpace.s8),
+                for (final (ayah, count) in offenders)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.s4),
+                    child: Text(
+                      l.mistakeRepeatItem(
+                        context.surahAyah(ayah),
+                        context.num(count),
+                      ),
+                      style: t.caption.copyWith(color: c.inkMuted),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         );
       },
     );

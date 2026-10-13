@@ -746,6 +746,14 @@ class L10nEn extends L10n {
   String get mistakeLogAction => 'Log a mistake in this ayah';
 
   @override
+  String get mistakeRepeatTitle => 'Ayahs you keep slipping on';
+
+  @override
+  String mistakeRepeatItem(String ref, String count) {
+    return '$ref · $count mistakes';
+  }
+
+  @override
   String mistakeLogAyah(String number) {
     return 'Ayah $number';
   }

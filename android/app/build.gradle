@@ -64,6 +64,11 @@ android {
        }
    }
 
+    // Opus audio is already compressed: store it as is (faster builds and installs).
+    androidResources {
+        noCompress 'opus'
+    }
+
     buildTypes {
         release {
            signingConfig signingConfigs.release

@@ -586,6 +586,18 @@
   "mistakeLogTitle": "أخطاؤك في هذه المجموعة",
   "mistakeLogEmpty": "لم تسجّل أخطاء هنا بعد.",
   "mistakeLogAction": "سجّل خطأً في هذه الآية",
+  "mistakeRepeatTitle": "آيات تكررت فيها أخطاؤك",
+  "mistakeRepeatItem": "{ref} · {count} أخطاء",
+  "@mistakeRepeatItem": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "mistakeLogAyah": "الآية {number}",
   "@mistakeLogAyah": {
     "placeholders": {

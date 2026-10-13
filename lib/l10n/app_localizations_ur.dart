@@ -747,6 +747,14 @@ class L10nUr extends L10n {
   String get mistakeLogAction => 'سجّل خطأً في هذه الآية';
 
   @override
+  String get mistakeRepeatTitle => 'آيات تكررت فيها أخطاؤك';
+
+  @override
+  String mistakeRepeatItem(String ref, String count) {
+    return '$ref · $count أخطاء';
+  }
+
+  @override
   String mistakeLogAyah(String number) {
     return 'الآية $number';
   }

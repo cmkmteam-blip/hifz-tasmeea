@@ -214,6 +214,18 @@
   "mistakeLogTitle": "Your mistakes in this group",
   "mistakeLogEmpty": "No mistakes logged here yet.",
   "mistakeLogAction": "Log a mistake in this ayah",
+  "mistakeRepeatTitle": "Ayahs you keep slipping on",
+  "mistakeRepeatItem": "{ref} · {count} mistakes",
+  "@mistakeRepeatItem": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "mistakeLogAyah": "Ayah {number}",
   "@mistakeLogAyah": {
     "placeholders": {

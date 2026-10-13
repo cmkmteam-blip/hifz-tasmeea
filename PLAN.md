@@ -313,6 +313,11 @@ More → listen and repeat). Done: the splitter, `AudioLibrary` (import from
 ZIP in an isolate, streamed; tested), `listenPlan` (tested), `ListenPlayer`
 (`just_audio`, local files only), the listen screen. Pending: a "listen"
 action on the ayah in the Mushaf, and playback on the phone (not tested yet).
+Update 2026-10-14: the "listen" action is in the word's mistake sheet (long
+press a word, then "Listen"), and it plays the ayah from the bundled reciter.
+The owner tested playback on the phone and confirmed it works. The bundled
+audio (162 MB, `assets/audio/ghamdi/`) is still inside the APK; it must move
+to a Play asset pack before release.
 Licenses and obligations are in THIRD_PARTY_NOTICES.md.
 
 Start only when the human has placed one reciter's audio in `tools/audio_source/` and confirmed in `NOTES.md` that its license allows redistribution in a free app (section 16.9). Otherwise skip and log it.
@@ -394,9 +399,13 @@ Priority 2 (medium):
 - [x] **Tap a recognized ayah to jump** to its place in the Mushaf: the
       recitation result has an "Open in the Mushaf" button per ayah (the
       ayah is marked there).
-- [ ] **Meaning under the ayah** (translation, optional, off by default).
-      Blocked: the only translation in the repo is Urdu (`ur.junagarhi.txt`),
-      and an English one needs a license check. Needs the owner's choice.
+- [x] **Meaning under the ayah** (translation, shown in the ayah sheet).
+      Done 2026-10-14: one translation per interface language, chosen by the
+      app language (`lib/quran_data/bundled_translations.dart`): Al-Muyassar
+      (ar), Arberry (en), Diyanet (tr), Indonesian Ministry (id), Gumi (ha),
+      Junagarhi (ur). All from Tanzil, non-commercial terms, recorded in
+      THIRD_PARTY_NOTICES.md. Owner confirmed the app is free with no ads or
+      purchases. Any change to that needs new permission before release.
 - [x] **Fixed reminder times** (done in 11d; no prayer-time calculation).
 
 Priority 3 (later):
