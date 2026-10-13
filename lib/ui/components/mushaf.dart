@@ -14,6 +14,9 @@ enum WordState {
   asrCorrect,
   asrMissing,
   asrSubstituted,
+  /// A near miss the recognizer may have got wrong; not a mistake until
+  /// the student confirms it (PLAN 11d.1).
+  asrDoubt,
 }
 
 /// Mistake types (PLAN 7).
@@ -237,6 +240,17 @@ class _WordTokenState extends State<WordToken>
             decoration: TextDecoration.underline,
             decorationColor: c.mistake,
             decorationStyle: TextDecorationStyle.wavy,
+            decorationThickness: 1.5,
+          ),
+        );
+      case WordState.asrDoubt:
+        word = Text(
+          widget.word,
+          style: base.copyWith(
+            color: c.hesitation,
+            decoration: TextDecoration.underline,
+            decorationColor: c.hesitation,
+            decorationStyle: TextDecorationStyle.dotted,
             decorationThickness: 1.5,
           ),
         );

@@ -1173,6 +1173,126 @@ abstract class L10n {
   /// **'أول دورة كاملة'**
   String get achFirstCycle;
 
+  /// No description provided for @moreListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترديد من القارئ'**
+  String get moreListen;
+
+  /// No description provided for @moreListenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمع الآية وكررها، ثم ردّدها من الذاكرة'**
+  String get moreListenSub;
+
+  /// No description provided for @audioListenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترديد من القارئ'**
+  String get audioListenTitle;
+
+  /// No description provided for @listenIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'استورد ملفات القارئ (ملف مضغوط فيه ملف لكل آية)، واختر المقطع، ثم استمع وردّد.'**
+  String get listenIntro;
+
+  /// No description provided for @listenNoAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ملفات قارئ بعد. استورد ملف ZIP فيه ملفات الآيات (مثل 002255.mp3).'**
+  String get listenNoAudio;
+
+  /// No description provided for @listenImport.
+  ///
+  /// In ar, this message translates to:
+  /// **'استورد ملف القارئ'**
+  String get listenImport;
+
+  /// No description provided for @listenReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ'**
+  String get listenReciter;
+
+  /// No description provided for @listenFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية'**
+  String get listenFrom;
+
+  /// No description provided for @listenTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الآية'**
+  String get listenTo;
+
+  /// No description provided for @listenEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل آية تتكرر'**
+  String get listenEach;
+
+  /// No description provided for @listenRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع كله يتكرر'**
+  String get listenRange;
+
+  /// No description provided for @listenNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن: الآية {ayah}'**
+  String listenNow(String ayah);
+
+  /// No description provided for @listenRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الآية {ayah} من الذاكرة'**
+  String listenRecite(String ayah);
+
+  /// No description provided for @listenMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض الآيات في المقطع غير موجودة في ملفات هذا القارئ.'**
+  String get listenMissing;
+
+  /// No description provided for @listenPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get listenPlay;
+
+  /// No description provided for @listenStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقف'**
+  String get listenStop;
+
+  /// No description provided for @mushafListenAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع'**
+  String get mushafListenAyah;
+
+  /// No description provided for @listenCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ: سعد الغامدي (ملكية عامة حسب مصدر الملفات). التوقيت: Qur\'anic Universal Audio، رخصة CC BY 4.0.'**
+  String get listenCredit;
+
+  /// No description provided for @listenImportEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أجد ملفات آيات في الملف المختار.'**
+  String get listenImportEmpty;
+
+  /// No description provided for @listenBundledName.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعد الغامدي (مع التطبيق)'**
+  String get listenBundledName;
+
   /// No description provided for @mistakeLogTitle.
   ///
   /// In ar, this message translates to:
@@ -2978,6 +3098,18 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'التقييم'**
   String get tasmeeEvaluationTitle;
+
+  /// No description provided for @tasmeeDoubtNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات المميزة بـ«شك» لا تُحسب خطأ إلا إذا أكّدتها بالضغط عليها.'**
+  String get tasmeeDoubtNote;
+
+  /// No description provided for @tasmeeRepeatsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كررت المقطع {count} مرات متتالية، وتم فحص المرة الأولى فقط.'**
+  String tasmeeRepeatsNote(String count);
 
   /// No description provided for @tasmeeOpenAyah.
   ///

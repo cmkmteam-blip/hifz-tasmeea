@@ -668,6 +668,75 @@ class L10nEn extends L10n {
   String get achFirstCycle => 'First full cycle';
 
   @override
+  String get moreListen => 'Listen and repeat';
+
+  @override
+  String get moreListenSub =>
+      'Hear each ayah, repeat it, then recite it from memory';
+
+  @override
+  String get audioListenTitle => 'Listen and repeat';
+
+  @override
+  String get listenIntro =>
+      'Import a reciter\'s files (a ZIP with one file per ayah), pick a range, then listen and repeat.';
+
+  @override
+  String get listenNoAudio =>
+      'No reciter files yet. Import a ZIP with per-ayah files (such as 002255.mp3).';
+
+  @override
+  String get listenImport => 'Import reciter files';
+
+  @override
+  String get listenReciter => 'Reciter';
+
+  @override
+  String get listenFrom => 'From ayah';
+
+  @override
+  String get listenTo => 'To ayah';
+
+  @override
+  String get listenEach => 'Each ayah repeats';
+
+  @override
+  String get listenRange => 'The range repeats';
+
+  @override
+  String listenNow(String ayah) {
+    return 'Now: ayah $ayah';
+  }
+
+  @override
+  String listenRecite(String ayah) {
+    return 'Recite ayah $ayah from memory';
+  }
+
+  @override
+  String get listenMissing =>
+      'Some ayahs in this range are not in this reciter\'s files.';
+
+  @override
+  String get listenPlay => 'Play';
+
+  @override
+  String get listenStop => 'Stop';
+
+  @override
+  String get mushafListenAyah => 'Listen';
+
+  @override
+  String get listenCredit =>
+      'Reciter: Saad Al-Ghamdi (public domain per the source). Timings: Qur\'anic Universal Audio, CC BY 4.0.';
+
+  @override
+  String get listenImportEmpty => 'No ayah files found in the chosen ZIP.';
+
+  @override
+  String get listenBundledName => 'Saad Al-Ghamdi (in the app)';
+
+  @override
   String get mistakeLogTitle => 'Your mistakes in this group';
 
   @override
@@ -1678,6 +1747,15 @@ class L10nEn extends L10n {
 
   @override
   String get tasmeeEvaluationTitle => 'Evaluation';
+
+  @override
+  String get tasmeeDoubtNote =>
+      'Words marked “doubt” are not counted as mistakes until you tap them to confirm.';
+
+  @override
+  String tasmeeRepeatsNote(String count) {
+    return 'You recited the range $count times in a row; only the first pass was checked.';
+  }
 
   @override
   String get tasmeeOpenAyah => 'Open in the Mushaf';

@@ -302,6 +302,19 @@ Per-ayah result < 3 s on a mid-range phone (4 GB RAM, 2021 chipset). Log measure
 
 ## 11b. Milestone 9b — Listen and repeat (optional; only after the human confirms the audio license)
 
+**Status (2026-10-13):** built with the owner's choice of Saad Al-Ghamdi,
+Internet Archive item `Quran-MP3-Ghamdi`, marked public domain (the owner's
+decision). Timings: QUD v3.2.0 `saad_al_ghamdi_tarteel`, CC BY 4.0, credited
+on the listen screen. The 6,236 per-ayah files were cut from the surah files
+by `tools/audio/split_by_ayah.py` (all 114 surahs pass its checks, 6,236
+files, all decode). The files are git-ignored under `tools/audio_source/`
+and are **not** bundled: the student imports them as a ZIP (Listen screen,
+More → listen and repeat). Done: the splitter, `AudioLibrary` (import from
+ZIP in an isolate, streamed; tested), `listenPlan` (tested), `ListenPlayer`
+(`just_audio`, local files only), the listen screen. Pending: a "listen"
+action on the ayah in the Mushaf, and playback on the phone (not tested yet).
+Licenses and obligations are in THIRD_PARTY_NOTICES.md.
+
 Start only when the human has placed one reciter's audio in `tools/audio_source/` and confirmed in `NOTES.md` that its license allows redistribution in a free app (section 16.9). Otherwise skip and log it.
 
 1. Audio: one reciter, per-ayah files, bundled through a Google Play asset pack (on-demand, like 11.3) or sideloaded via file picker; never streamed or downloaded by the app. Record size, format and license in `NOTES.md` and `THIRD_PARTY_NOTICES.md`.
@@ -373,25 +386,33 @@ Priority 1 (high):
       entry has the ayah only), and a per-group note.
 
 Priority 2 (medium):
-- [ ] **Loop practice:** repeat a chosen range N times in the reader, without
-      marking the rewind as a mistake.
+- [~] **Loop practice:** the checker skips extra full passes of a range
+      recited in a row (`collapseRepeats`, tested) and says how many. The
+      listen-and-repeat order (each ayah N times, range M times, pause after
+      each ayah) is `listenPlan` (tested). Playback waits for the reciter's
+      audio (see 11b).
 - [x] **Tap a recognized ayah to jump** to its place in the Mushaf: the
       recitation result has an "Open in the Mushaf" button per ayah (the
       ayah is marked there).
 - [ ] **Meaning under the ayah** (translation, optional, off by default).
+      Blocked: the only translation in the repo is Urdu (`ur.junagarhi.txt`),
+      and an English one needs a license check. Needs the owner's choice.
 - [x] **Fixed reminder times** (done in 11d; no prayer-time calculation).
 
 Priority 3 (later):
-- [ ] **Reciter choice** for listening (only reciters whose license allows
-      offline use).
-- [ ] **Archive of past recitation recordings** (kept on the phone only, the
-      user can delete any of them).
+- [ ] **Reciter choice** for listening: blocked on the audio files and the
+      license (section 11b and section 16.9). The app does not stream or
+      download audio.
+- [ ] **Archive of past recitation recordings:** not built. The recitation
+      screen promises the audio is not saved, so keeping recordings would
+      contradict that promise. Needs the owner's decision first.
 
 Protection from complaints (applies to the recitation checker, section 11):
-- [ ] **"Doubt" instead of "error"** when the checker is unsure (weak match,
-      fast speech, mid-ayah start). The user must confirm before a mistake is
-      recorded.
-- [ ] **No paywall on the core checker.**
+- [x] **"Doubt" instead of "error"**: a word one letter away from the
+      expected word is a doubt (`isNearMiss`, `RangeCheck.doubts`). It is not
+      a mistake until the student taps it to confirm. Tested.
+- [x] **No paywall on the core checker:** the app has no paywall; the checker
+      is not gated.
 
 ---
 

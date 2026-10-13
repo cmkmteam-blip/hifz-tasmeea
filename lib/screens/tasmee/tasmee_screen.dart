@@ -71,6 +71,9 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
 
   LiveMistake? _alert;
   RangeCheck? _result;
+
+  /// Doubts the student confirmed as real mistakes (reference indices).
+  final Set<int> _confirmedDoubts = {};
   String? _error;
 
   @override
@@ -251,6 +254,7 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       setState(() {
         _state = RecordState.idle;
         _alert = null;
+        _confirmedDoubts.clear();
         _result =
             text.isEmpty ? null : checkRange(ayahs: _rangeAyahs, transcript: text);
         if (text.isEmpty) _error = l.tasmeeEmptyTranscript;
@@ -476,8 +480,9 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   /// The evaluation after the recitation: each ayah with its words, marked
   /// correct, missing or wrong. The text of an ayah appears only here.
   Widget _evaluation(L10n l, RangeCheck r) {
-    final statuses = r.statuses;
-    final per = r.perAyah();
+    final confirmed = _confirmedDoubts;
+    final statuses = r.statusesWith(confirmed: confirmed);
+    final per = r.perAyahWith(confirmed: confirmed);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,7 +490,7 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
           Text(l.tasmeeEvaluationTitle, style: context.text.heading),
           const Gap(AppSpace.s8),
           Text(
-            l.tasmeeAccuracy('${(r.accuracy * 100).round()}'),
+            l.tasmeeAccuracy('${(r.accuracyWith(confirmed: confirmed) * 100).round()}'),
             style: context.text.numeric,
           ),
           for (final ayah in r.ayahs) ...[
@@ -513,11 +518,21 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
                   if (r.words[i].ayah == ayah)
                     WordToken(
                       word: r.words[i].word,
-                      state: switch (statuses[i]) {
-                        WordResult.correct => WordState.asrCorrect,
-                        WordResult.substituted => WordState.asrSubstituted,
-                        _ => WordState.asrMissing,
-                      },
+                      state:
+                          r.doubts.contains(i) && !confirmed.contains(i)
+                              ? WordState.asrDoubt
+                              : switch (statuses[i]) {
+                                WordResult.correct => WordState.asrCorrect,
+                                WordResult.substituted =>
+                                  WordState.asrSubstituted,
+                                _ => WordState.asrMissing,
+                              },
+                      onTap:
+                          r.doubts.contains(i)
+                              ? () => setState(() {
+                                if (!confirmed.remove(i)) confirmed.add(i);
+                              })
+                              : null,
                     ),
               ],
             ),
@@ -529,6 +544,17 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
               '${l.tasmeeCountAdded}: ${per[ayah]![WordResult.inserted]}',
               style: context.text.caption,
             ),
+          ],
+          if (r.repeats > 0) ...[
+            const Gap(AppSpace.s12),
+            Text(
+              l.tasmeeRepeatsNote(context.num(r.repeats + 1)),
+              style: context.text.caption,
+            ),
+          ],
+          if (r.doubts.isNotEmpty) ...[
+            const Gap(AppSpace.s12),
+            Text(l.tasmeeDoubtNote, style: context.text.caption),
           ],
           const Gap(AppSpace.s16),
           SecondaryButton(

@@ -13,6 +13,7 @@ import 'package:quran_memorization_helper/quran_data/pages.dart';
 import 'package:quran_memorization_helper/quran_data/quran_text.dart';
 import 'package:quran_memorization_helper/quran_data/salasa_nisf_ruba_data.dart';
 import 'package:quran_memorization_helper/quran_data/surahs.dart';
+import 'package:quran_memorization_helper/quran_data/bundled_translations.dart';
 import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
 import 'package:quran_memorization_helper/quran_data/ayat.dart';
 import 'package:quran_memorization_helper/quran_data/rukus.dart';
@@ -147,28 +148,30 @@ class Translation {
   /// The line offsets into the buffer
   final List<int> transLineOffsets;
 
-  /// Is this translation the builtin one?
-  final bool isBundledTranslation;
+  /// Urdu gets its own font. Bundled files are named by language code.
+  bool get isUrdu => fileName == "ur" || fileName.startsWith("ur.");
 
-  bool get isUrdu => isBundledTranslation || fileName.startsWith("ur.");
+  /// Arabic and Urdu read right to left.
+  bool get isRtl => isUrdu || fileName == "ar" || fileName.startsWith("ar.");
 
   Translation({
     required this.fileName,
     required this.transUtf8,
     required this.transLineOffsets,
-    required this.isBundledTranslation,
   });
 }
 
 class TranslationTile extends StatefulWidget {
   final String translation;
   final bool isUrduTranslation;
+  final bool isRtl;
   final bool hasNoMutashabihat;
   final int ayahIndex;
 
   const TranslationTile(
     this.translation,
     this.isUrduTranslation, {
+    required this.isRtl,
     required this.hasNoMutashabihat,
     required this.ayahIndex,
     super.key,
@@ -184,7 +187,7 @@ class _TranslationTileState extends State<TranslationTile> {
     final children = [
       Text(
         widget.translation.trim(),
-        textDirection: widget.isUrduTranslation ? TextDirection.rtl : null,
+        textDirection: widget.isRtl ? TextDirection.rtl : null,
         style:
             widget.isUrduTranslation
                 ? const TextStyle(
@@ -281,6 +284,7 @@ class _LongPressActionSheetState extends State<LongPressActionSheet> {
         final translationWidget = TranslationTile(
           translation,
           widget.translation.isUrdu,
+          isRtl: widget.translation.isRtl,
           ayahIndex: ayah,
           hasNoMutashabihat: dontShowMutashabih,
         );
@@ -529,11 +533,17 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
 
   static Future<Translation> _loadTranslation() async {
     ByteBuffer transUtf8;
-    final isBundledTranslation = Settings.instance.translationFile.isEmpty;
-    if (isBundledTranslation) {
-      transUtf8 = (await rootBundle.load("assets/ur.junagarhi.txt")).buffer;
+    final userFile = Settings.instance.translationFile;
+    // No file chosen: the bundled translation of the app language.
+    final fileName =
+        userFile.isEmpty
+            ? Settings.instance.language
+            : userFile;
+    if (userFile.isEmpty) {
+      final asset = bundledTranslationAsset(Settings.instance.language);
+      transUtf8 = (await rootBundle.load(asset)).buffer;
     } else {
-      final data = File(Settings.instance.translationFile).readAsBytesSync();
+      final data = File(userFile).readAsBytesSync();
       transUtf8 = data.buffer;
     }
 
@@ -550,10 +560,9 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     }
 
     return Translation(
-      fileName: Settings.instance.translationFile,
+      fileName: fileName,
       transUtf8: transUtf8,
       transLineOffsets: transLineOffsets,
-      isBundledTranslation: isBundledTranslation,
     );
   }
 
@@ -653,7 +662,12 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       widget.model.removeMarkedWordInAyat(ayahIdx, wordIdx);
       return;
     }
-    final type = await MistakeTypeSheet.show(context);
+    final surah = surahForAyah(ayahIdx);
+    final type = await MistakeTypeSheet.show(
+      context,
+      surah: surah + 1,
+      ayah: toSurahAyahOffset(surah, ayahIdx) + 1,
+    );
     if (type == null || !mounted) return;
     await widget.model.markWord(ayahIdx, wordIdx, type);
   }

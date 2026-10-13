@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/l10n.dart';
 import '../data/database.dart' show MistakeType;
 import '../ui/components/components.dart';
+import 'ayah_listen_button.dart';
 
 /// Labels and colors of mistake types (PLAN 7).
 extension MistakeTypeLook on MistakeType {
@@ -48,13 +49,24 @@ extension MistakeTypeLook on MistakeType {
 
 /// Long-press a word → what kind of mistake was it?
 class MistakeTypeSheet extends StatelessWidget {
-  const MistakeTypeSheet({super.key, this.word});
+  const MistakeTypeSheet({super.key, this.word, this.surah, this.ayah});
 
   /// The word, shown in the mushaf font above the choices.
   final Widget? word;
 
-  static Future<MistakeType?> show(BuildContext context, {Widget? word}) =>
-      AppBottomSheet.show<MistakeType>(context, MistakeTypeSheet(word: word));
+  /// The ayah of the word (1-based), to offer listening to it.
+  final int? surah;
+  final int? ayah;
+
+  static Future<MistakeType?> show(
+    BuildContext context, {
+    Widget? word,
+    int? surah,
+    int? ayah,
+  }) => AppBottomSheet.show<MistakeType>(
+    context,
+    MistakeTypeSheet(word: word, surah: surah, ayah: ayah),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +81,10 @@ class MistakeTypeSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (word != null) ...[Center(child: word!), const Gap(AppSpace.s8)],
+            if (surah != null && ayah != null) ...[
+              AyahListenButton(surah: surah!, ayah: ayah!),
+              const Gap(AppSpace.s8),
+            ],
             for (final t in MistakeTypeLook.choices)
               ListTileRow(
                 title: t.label(l),

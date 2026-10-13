@@ -693,6 +693,74 @@ class L10nAr extends L10n {
   String get achFirstCycle => 'أول دورة كاملة';
 
   @override
+  String get moreListen => 'الترديد من القارئ';
+
+  @override
+  String get moreListenSub => 'اسمع الآية وكررها، ثم ردّدها من الذاكرة';
+
+  @override
+  String get audioListenTitle => 'الترديد من القارئ';
+
+  @override
+  String get listenIntro =>
+      'استورد ملفات القارئ (ملف مضغوط فيه ملف لكل آية)، واختر المقطع، ثم استمع وردّد.';
+
+  @override
+  String get listenNoAudio =>
+      'لا توجد ملفات قارئ بعد. استورد ملف ZIP فيه ملفات الآيات (مثل 002255.mp3).';
+
+  @override
+  String get listenImport => 'استورد ملف القارئ';
+
+  @override
+  String get listenReciter => 'القارئ';
+
+  @override
+  String get listenFrom => 'من الآية';
+
+  @override
+  String get listenTo => 'إلى الآية';
+
+  @override
+  String get listenEach => 'كل آية تتكرر';
+
+  @override
+  String get listenRange => 'المقطع كله يتكرر';
+
+  @override
+  String listenNow(String ayah) {
+    return 'الآن: الآية $ayah';
+  }
+
+  @override
+  String listenRecite(String ayah) {
+    return 'ردّد الآية $ayah من الذاكرة';
+  }
+
+  @override
+  String get listenMissing =>
+      'بعض الآيات في المقطع غير موجودة في ملفات هذا القارئ.';
+
+  @override
+  String get listenPlay => 'ابدأ';
+
+  @override
+  String get listenStop => 'أوقف';
+
+  @override
+  String get mushafListenAyah => 'استمع';
+
+  @override
+  String get listenCredit =>
+      'القارئ: سعد الغامدي (ملكية عامة حسب مصدر الملفات). التوقيت: Qur\'anic Universal Audio، رخصة CC BY 4.0.';
+
+  @override
+  String get listenImportEmpty => 'لم أجد ملفات آيات في الملف المختار.';
+
+  @override
+  String get listenBundledName => 'سعد الغامدي (مع التطبيق)';
+
+  @override
   String get mistakeLogTitle => 'أخطاؤك في هذه المجموعة';
 
   @override
@@ -1699,6 +1767,15 @@ class L10nAr extends L10n {
 
   @override
   String get tasmeeEvaluationTitle => 'التقييم';
+
+  @override
+  String get tasmeeDoubtNote =>
+      'الكلمات المميزة بـ«شك» لا تُحسب خطأ إلا إذا أكّدتها بالضغط عليها.';
+
+  @override
+  String tasmeeRepeatsNote(String count) {
+    return 'كررت المقطع $count مرات متتالية، وتم فحص المرة الأولى فقط.';
+  }
 
   @override
   String get tasmeeOpenAyah => 'افتح في المصحف';

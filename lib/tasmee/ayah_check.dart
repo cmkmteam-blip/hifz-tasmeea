@@ -48,43 +48,141 @@ class RangeWord {
 /// A recitation of several ayahs checked as one stream of words (PLAN 11.6).
 /// The student recites a whole range without seeing it, so the words are
 /// aligned as one sequence and then reported per ayah.
+///
+/// Two checks on top of the alignment (PLAN 11d.1):
+/// - [repeats]: the student recited the whole range again in a row (a loop).
+///   Only the first pass is checked; the repeats are not mistakes.
+/// - [doubts]: a reference word recited as a near miss (one letter away).
+///   It is not counted as a mistake until the student confirms it.
 class RangeCheck {
-  const RangeCheck({required this.words, required this.ops});
+  const RangeCheck({
+    required this.words,
+    required this.ops,
+    this.repeats = 0,
+    this.doubts = const {},
+  });
 
   final List<RangeWord> words;
 
-  /// Word-level alignment against [words] (see [WordAlign]).
+  /// Word-level alignment against [words] (see [WordAlign]), before doubts.
   final List<WordOp> ops;
+
+  /// Extra full passes of the range that were skipped (0 for none).
+  final int repeats;
+
+  /// Reference indices recited as a near miss (see [isNearMiss]).
+  final Set<int> doubts;
+
+  /// The alignment with every doubt not in [confirmed] counted as correct.
+  List<WordOp> effectiveOps({Set<int> confirmed = const {}}) => [
+    for (final op in ops)
+      if (op.result == WordResult.substituted &&
+          doubts.contains(op.ref) &&
+          !confirmed.contains(op.ref))
+        WordOp(WordResult.correct, op.ref)
+      else
+        op,
+  ];
 
   /// Share of reference words recited correctly, 0–1 (insertions count
   /// against it, as in [WordAlign.accuracy]).
-  double get accuracy => WordAlign.accuracy(ops, words.length);
+  double accuracyWith({Set<int> confirmed = const {}}) =>
+      WordAlign.accuracy(effectiveOps(confirmed: confirmed), words.length);
+
+  double get accuracy => accuracyWith();
+
+  /// Mistakes that count (missing, substituted, inserted), doubts excluded
+  /// unless confirmed.
+  int mistakesWith({Set<int> confirmed = const {}}) =>
+      WordAlign.mistakes(effectiveOps(confirmed: confirmed));
+
+  int get mistakes => mistakesWith();
 
   /// Ayah numbers in the range, in order.
   List<int> get ayahs => {for (final w in words) w.ayah}.toList();
 
   /// Status of every reference word (insertions are not reference words).
-  List<WordResult?> get statuses {
+  List<WordResult?> statusesWith({Set<int> confirmed = const {}}) {
     final out = List<WordResult?>.filled(words.length, null);
-    for (final op in ops) {
+    for (final op in effectiveOps(confirmed: confirmed)) {
       if (op.result == WordResult.inserted) continue;
       if (op.ref < out.length) out[op.ref] = op.result;
     }
     return out;
   }
 
+  List<WordResult?> get statuses => statusesWith();
+
   /// Per ayah: counts of correct, missing, substituted and inserted words.
-  Map<int, Map<WordResult, int>> perAyah() {
+  Map<int, Map<WordResult, int>> perAyahWith({
+    Set<int> confirmed = const {},
+  }) {
     final out = <int, Map<WordResult, int>>{
       for (final a in ayahs) a: {for (final r in WordResult.values) r: 0},
     };
-    for (final op in ops) {
+    for (final op in effectiveOps(confirmed: confirmed)) {
       final at = op.ref < words.length ? op.ref : words.length - 1;
       if (at < 0) continue;
       out[words[at].ayah]![op.result] = out[words[at].ayah]![op.result]! + 1;
     }
     return out;
   }
+
+  Map<int, Map<WordResult, int>> perAyah() => perAyahWith();
+}
+
+/// Two words one letter apart (after [ArabicNormalize.skeleton]), each at
+/// least three letters long: the usual case of a recognizer slip, not a
+/// clearly different word. Short words are never doubts.
+bool isNearMiss(String reference, String heard) {
+  final a = ArabicNormalize.skeleton(reference);
+  final b = ArabicNormalize.skeleton(heard);
+  if (a.length < 3 || b.length < 3) return false;
+  return _editDistance(a, b) <= 1;
+}
+
+int _editDistance(String a, String b) {
+  var prev = [for (var j = 0; j <= b.length; j++) j];
+  for (var i = 1; i <= a.length; i++) {
+    final cur = List<int>.filled(b.length + 1, 0);
+    cur[0] = i;
+    for (var j = 1; j <= b.length; j++) {
+      final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+      cur[j] = [
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + cost,
+      ].reduce((x, y) => x < y ? x : y);
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/// Removes full extra passes of [ref] at the start of [heard]: if the
+/// student recited the range two or more times in a row, only one pass is
+/// kept. Returns the kept words and how many passes were skipped.
+(List<String>, int) collapseRepeats(List<String> ref, List<String> heard) {
+  final n = ref.length;
+  if (n == 0) return (heard, 0);
+  var passes = 0;
+  var pos = 0;
+  while (pos + n <= heard.length && _samePass(ref, heard, pos)) {
+    passes++;
+    pos += n;
+  }
+  if (passes <= 1) return (heard, 0);
+  return ([...heard.sublist(0, n), ...heard.sublist(pos)], passes - 1);
+}
+
+bool _samePass(List<String> ref, List<String> heard, int at) {
+  for (var k = 0; k < ref.length; k++) {
+    if (ArabicNormalize.skeleton(ref[k]) !=
+        ArabicNormalize.skeleton(heard[at + k])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /// Checks [transcript] against the words of [ayahs] (number and text each).
@@ -96,12 +194,26 @@ RangeCheck checkRange({
     for (final a in ayahs)
       for (final w in ArabicNormalize.words(a.text)) RangeWord(w, a.ayah),
   ];
+  final refWords = [for (final w in words) w.word];
   final heard = [
     for (final w in transcript.split(RegExp(r'\s+')))
       if (w.trim().isNotEmpty) w.trim(),
   ];
-  final ops = WordAlign.align([for (final w in words) w.word], heard);
-  return RangeCheck(words: words, ops: ops);
+  final collapsed = collapseRepeats(refWords, heard);
+  final ops = WordAlign.align(refWords, collapsed.$1);
+  final doubts = {
+    for (final op in ops)
+      if (op.result == WordResult.substituted &&
+          op.heard != null &&
+          isNearMiss(refWords[op.ref], op.heard!))
+        op.ref,
+  };
+  return RangeCheck(
+    words: words,
+    ops: ops,
+    repeats: collapsed.$2,
+    doubts: doubts,
+  );
 }
 
 /// A mistake that is safe to announce while the student is still reciting:

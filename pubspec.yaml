@@ -52,6 +52,10 @@ dependencies:
   record: ^7.1.2
   crypto: ^3.0.7
   onnxruntime: ^1.4.1
+  # Listen and repeat (M9b): plays the user's imported per-ayah files only.
+  just_audio: ^0.10.6
+  # Unpacks a user-imported ZIP of per-ayah MP3 files (M9b).
+  archive: 4.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -83,11 +87,19 @@ flutter:
   # Application Assets
   assets:
     - assets/ur.junagarhi.txt
+    - assets/translations/ar.muyassar.txt
+    - assets/translations/en.arberry.txt
+    - assets/translations/tr.diyanet.txt
+    - assets/translations/id.indonesian.txt
+    - assets/translations/ha.gumi.txt
     - assets/mutashabiha_data.json
     - assets/quran_simple.txt
     - assets/asr/tokens.txt
     - assets/asr/LICENSE-NPL-1.1.txt
     - assets/asr/model.q8.onnx
+    # Listen and repeat (PLAN 11b): one Opus file per ayah, built by
+    # tools/audio/encode_bundle.py (git-ignored; CI writes an empty index).
+    - assets/audio/ghamdi/
     - android/app/src/main/res/mipmap-hdpi/ic_launcher.png
 
   # An image asset can refer to one or more resolution-specific "variants", see

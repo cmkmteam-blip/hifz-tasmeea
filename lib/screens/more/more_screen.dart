@@ -11,6 +11,7 @@ import '../../ui/brand/brand_mark.dart';
 import '../../ui/components/components.dart';
 import '../../widgets/search_dialog.dart';
 import '../games/games_screen.dart';
+import '../listen/listen_screen.dart';
 import '../halaqa/halaqa_screen.dart';
 import '../mutashabihat/mutashabihat_screen.dart';
 import '../practice/practice_picker_screen.dart';
@@ -114,6 +115,12 @@ class MoreScreen extends StatelessWidget {
             title: l.tasmeeTitle,
             subtitle: l.moreTasmeeSub,
             onTap: () => Navigator.of(context).push(TasmeeScreen.route()),
+          ),
+          _MoreRow(
+            icon: AppIcons.microphone,
+            title: l.moreListen,
+            subtitle: l.moreListenSub,
+            onTap: () => Navigator.of(context).push(ListenScreen.route(app)),
           ),
           _MoreRow(
             icon: AppIcons.palette,

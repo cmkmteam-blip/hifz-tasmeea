@@ -21,6 +21,13 @@ AI Hifz & Tasmeea is a fork of **Quran Revision Companion** (quran_memorization_
 |---|---|---|
 | Quran text (search, `assets/quran_simple.txt`) | Tanzil Project, tanzil.net | Verbatim, with attribution to the Tanzil Project |
 | Urdu translation (`assets/ur.junagarhi.txt`) | Muhammad Junagarhi, via Tanzil | Non-commercial use with attribution |
+| Arabic tafsir, Al-Muyassar (`assets/translations/ar.muyassar.txt`) | King Fahad Quran Complex, via Tanzil (https://tanzil.net/trans/) | Non-commercial use only; other uses need permission from the publisher. Credited in the app. |
+| English translation, Arberry (`assets/translations/en.arberry.txt`) | A. J. Arberry, via Tanzil | Non-commercial use only; other uses need permission from the publisher. Credited in the app. |
+| Turkish translation, Diyanet (`assets/translations/tr.diyanet.txt`) | Diyanet İşleri Başkanlığı, via Tanzil | Non-commercial use only; other uses need permission from the publisher. Credited in the app. |
+| Indonesian translation (`assets/translations/id.indonesian.txt`) | Ministry of Religious Affairs, Indonesia, via Tanzil | Non-commercial use only; other uses need permission from the publisher. Credited in the app. |
+| Hausa translation (`assets/translations/ha.gumi.txt`) | Abubakar Mahmoud Gumi, via Tanzil | Non-commercial use only; other uses need permission from the publisher. Credited in the app. |
+
+Tanzil's terms for the translations (https://tanzil.net/trans/): for non-commercial purposes only; other uses need permission from the translator or publisher; more than three translations in an app need a link back to tanzil.net. The app is free, with no ads, purchases or subscriptions. Any change to that needs new permission before release.
 | Uthmani and IndoPak text and page layouts (`lib/quran_data/`) | Upstream; matches DigitalKhatt data | Source to be confirmed before release (NOTES.md) |
 | Mutashabihat list (`assets/mutashabiha_data.json`) | Upstream author | MIT |
 
@@ -36,6 +43,17 @@ AI Hifz & Tasmeea is a fork of **Quran Revision Companion** (quran_memorization_
 - `onnxruntime` 1.4.1 (MIT, © 2023 gtbluesky; bundles Microsoft ONNX Runtime, MIT): runs the recitation model on the phone.
 - `record` 7.1.2 (BSD-3-Clause-style licence, © 2022 openapi4j authors; see the package's LICENSE): records the recitation as 16 kHz mono audio, in memory only.
 - `crypto` 3.0.7 (BSD-3-Clause, © 2015 the Dart project authors): SHA-256 check of the imported model file.
+- `just_audio` 0.10.6 (MIT, © 2019–2025 Ryan Heise; bundles ExoPlayer, Apache-2.0): plays the imported per-ayah recitation files, local files only.
+- `archive` 4.3.0 (MIT, © 2013–2025 Brendan Duncan): unpacks the ZIP of per-ayah files the student imports.
+
+## Recitation audio (M9b, listen and repeat)
+
+The app never streams or downloads audio. The student imports a ZIP of per-ayah MP3 files (`001001.mp3` … `114006.mp3`); nothing is bundled in the app today.
+
+| Item | Source | License | Obligations |
+|---|---|---|---|
+| Recitation by Saad Al-Ghamdi (114 surah files) | Internet Archive item `Quran-MP3-Ghamdi` (https://archive.org/details/Quran-MP3-Ghamdi) | Marked **Public Domain** by the uploader (`licenseurl` http://creativecommons.org/licenses/publicdomain/). Declared by the uploader, not confirmed with the reciter or a publisher. Chosen by the owner on 2026-10-13. | None required; the reciter and the source are credited in the listen screen. |
+| Ayah timings used to cut the surah files into ayahs | Qur'anic Universal Audio (QUD) v3.2.0, `saad_al_ghamdi_tarteel` (https://github.com/QUD-Technologies/quranic-universal-audio), © Wider Community | **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/) | Credit, a link to the license, and a note of the changes: the timings were shifted and re-fitted to the Internet Archive recording, pause by pause (`tools/audio/split_by_ayah.py`). Shown in the listen screen. |
 
 ## Recitation model (M9)
 

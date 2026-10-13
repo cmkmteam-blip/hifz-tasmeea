@@ -19,6 +19,13 @@ jobs:
       - name: Placeholder for the git-ignored model asset
         run: mkdir -p assets/asr && touch assets/asr/model.q8.onnx
 
+      # The listen-and-repeat audio is git-ignored too (PLAN 11b). An empty
+      # index keeps the build working; the feature then shows no reciter.
+      - name: Placeholder for the git-ignored audio bundle
+        run: |
+          mkdir -p assets/audio/ghamdi
+          echo '{"ayahs":{}}' > assets/audio/ghamdi/index.json
+
       # Setup Java in the VM
       - name: Setup Java to compile the Android project
         uses: actions/setup-java@v2
