@@ -411,6 +411,14 @@ class L10nHa extends L10n {
   String get sessionRecent => 'An haddace a wannan makon';
 
   @override
+  String get sessionOlder => 'منزل';
+
+  @override
+  String todayRatioHint(String review, String fresh, String ratio) {
+    return 'اليوم $review صفحات مراجعة مقابل $fresh صفحة جديدة. الإيقاع المعتاد نحو $ratio صفحات مراجعة لكل صفحة جديدة، وهذا اقتراح فقط.';
+  }
+
+  @override
   String get sessionRate => 'Kimanta wannan shafin';
 
   @override

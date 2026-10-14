@@ -141,6 +141,7 @@ class ReviewStore extends ChangeNotifier {
                   SessionItem.fromKey(k),
               ].whereType<SessionItem>().toList(),
           backlogDays: today['backlogDays'] as int? ?? 0,
+          newToday: today['newToday'] as int? ?? 0,
         );
         _done.addAll((today['done'] as List).cast<String>());
       }
@@ -212,6 +213,7 @@ class ReviewStore extends ChangeNotifier {
           if (!keys.contains(i.key)) i,
       ],
       backlogDays: built.backlogDays,
+      newToday: built.newToday,
     );
     _done.removeWhere((k) => !keys.contains(k));
     _saveToday();
@@ -465,6 +467,7 @@ class ReviewStore extends ChangeNotifier {
           'items': [for (final i in plan.items) i.key],
           'done': _done.toList(),
           'backlogDays': plan.backlogDays,
+          'newToday': plan.newToday,
         })
         .catchError((Object e) => debugPrint('Plan not saved: $e'));
   }

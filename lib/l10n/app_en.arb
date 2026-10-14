@@ -111,6 +111,17 @@
   "statRetention": "retention",
   "sessionItemOf": "{x} of {n}",
   "sessionRecent": "Learned this week",
+  "@sessionRecent": {},
+  "sessionOlder": "Older",
+  "@sessionOlder": {},
+  "todayRatioHint": "Today: {review} review pages for {fresh} new. The usual pace is about {ratio} review pages for each new page. A suggestion only.",
+  "@todayRatioHint": {
+    "placeholders": {
+      "review": {"type": "String"},
+      "fresh": {"type": "String"},
+      "ratio": {"type": "String"}
+    }
+  },
   "sessionRate": "Rate this page",
   "sessionRateAyah": "Rate this ayah",
   "mistakeSheetTitle": "Mistake type",

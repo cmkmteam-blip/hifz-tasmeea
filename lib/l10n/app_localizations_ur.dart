@@ -410,6 +410,14 @@ class L10nUr extends L10n {
   String get sessionRecent => 'اس ہفتے یاد کیا';
 
   @override
+  String get sessionOlder => 'منزل';
+
+  @override
+  String todayRatioHint(String review, String fresh, String ratio) {
+    return 'اليوم $review صفحات مراجعة مقابل $fresh صفحة جديدة. الإيقاع المعتاد نحو $ratio صفحات مراجعة لكل صفحة جديدة، وهذا اقتراح فقط.';
+  }
+
+  @override
   String get sessionRate => 'اس صفحے کا جائزہ دیں';
 
   @override

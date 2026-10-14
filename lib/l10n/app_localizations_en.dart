@@ -408,6 +408,14 @@ class L10nEn extends L10n {
   String get sessionRecent => 'Learned this week';
 
   @override
+  String get sessionOlder => 'Older';
+
+  @override
+  String todayRatioHint(String review, String fresh, String ratio) {
+    return 'Today: $review review pages for $fresh new. The usual pace is about $ratio review pages for each new page. A suggestion only.';
+  }
+
+  @override
   String get sessionRate => 'Rate this page';
 
   @override

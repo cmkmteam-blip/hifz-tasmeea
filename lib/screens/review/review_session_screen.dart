@@ -365,7 +365,8 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
     final where = switch (item) {
       PageItem(:final page, reason: PageReason.recent) =>
         '${l.readerPage(context.num(page + 1))} · ${l.sessionRecent}',
-      PageItem(:final page) => l.readerPage(context.num(page + 1)),
+      PageItem(:final page) =>
+        '${l.readerPage(context.num(page + 1))} · ${l.sessionOlder}',
       WeakAyahItem(:final surah, :final ayah) => context.surahAyah(
         absoluteAyahOf(surah, ayah),
       ),

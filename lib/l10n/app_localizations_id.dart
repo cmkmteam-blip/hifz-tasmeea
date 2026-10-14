@@ -403,6 +403,14 @@ class L10nId extends L10n {
   String get sessionRecent => 'Dihafal pekan ini';
 
   @override
+  String get sessionOlder => 'منزل';
+
+  @override
+  String todayRatioHint(String review, String fresh, String ratio) {
+    return 'اليوم $review صفحات مراجعة مقابل $fresh صفحة جديدة. الإيقاع المعتاد نحو $ratio صفحات مراجعة لكل صفحة جديدة، وهذا اقتراح فقط.';
+  }
+
+  @override
   String get sessionRate => 'Nilai halaman ini';
 
   @override

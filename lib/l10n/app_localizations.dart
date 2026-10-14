@@ -711,6 +711,18 @@ abstract class L10n {
   /// **'حفظ هذا الأسبوع'**
   String get sessionRecent;
 
+  /// No description provided for @sessionOlder.
+  ///
+  /// In ar, this message translates to:
+  /// **'منزل'**
+  String get sessionOlder;
+
+  /// No description provided for @todayRatioHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {review} صفحات مراجعة مقابل {fresh} صفحة جديدة. الإيقاع المعتاد نحو {ratio} صفحات مراجعة لكل صفحة جديدة، وهذا اقتراح فقط.'**
+  String todayRatioHint(String review, String fresh, String ratio);
+
   /// No description provided for @sessionRate.
   ///
   /// In ar, this message translates to:

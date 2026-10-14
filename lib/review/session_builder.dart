@@ -156,10 +156,25 @@ class SessionPlan {
     required this.date,
     required this.items,
     this.backlogDays = 0,
+    this.newToday = 0,
   });
 
   final String date;
   final List<SessionItem> items;
+
+  /// Pages memorized today (sabaq) that are in this plan. Used for the review
+  /// ratio hint only; sabaq itself is not a review item.
+  final int newToday;
+
+  /// The usual pace: about this many review pages for each new page (PLAN 11d).
+  static const ratioPerNew = 5;
+
+  /// Review pages in today's plan, not counting the new ones.
+  int get reviewPageCount => math.max(0, pageCount - newToday);
+
+  /// A suggestion, never a rule: true when today's review is short of the pace.
+  bool get shortOfRatio =>
+      newToday > 0 && reviewPageCount < ratioPerNew * newToday;
 
   /// Pages in today's plan for one reason (sabqi = [PageReason.recent],
   /// manzil = [PageReason.due]).
@@ -334,10 +349,20 @@ abstract final class SessionBuilder {
     }
     items.addAll(weak.skip(wi));
 
+    final addedOn = {for (final p in pages) p.page: p.addedAt};
+    final newToday =
+        items.whereType<PageItem>().where((p) {
+          final added = addedOn[p.page];
+          return p.reason == PageReason.recent &&
+              added != null &&
+              dateKey(added) == dateKey(now);
+        }).length;
+
     return SessionPlan(
       date: dateKey(now),
       items: items,
       backlogDays: backlogDays,
+      newToday: newToday,
     );
   }
 

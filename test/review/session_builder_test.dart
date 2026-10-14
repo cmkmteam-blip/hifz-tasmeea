@@ -35,6 +35,44 @@ List<int> pagesOf(SessionPlan p) => [
 ];
 
 void main() {
+  group('new pages and the review ratio', () {
+    test('new pages added today are counted; older recent ones are not', () {
+      final added = [
+        PageState(0, addedAt: _now.subtract(const Duration(hours: 2))),
+        PageState(1, addedAt: _now.subtract(const Duration(days: 2))),
+      ];
+      final plan = build(added, minutes: 60);
+      expect(plan.newToday, 1);
+    });
+
+    test('a short review is flagged as a suggestion, not a rule', () {
+      final plan = SessionPlan(
+        date: '2026-10-11',
+        items: const [PageItem(0, PageReason.recent), PageItem(1, PageReason.due)],
+        newToday: 1,
+      );
+      expect(plan.reviewPageCount, 1);
+      expect(plan.shortOfRatio, isTrue);
+      final enough = SessionPlan(
+        date: '2026-10-11',
+        items: [
+          const PageItem(0, PageReason.recent),
+          for (var p = 1; p <= 5; p++) PageItem(p, PageReason.due),
+        ],
+        newToday: 1,
+      );
+      expect(enough.shortOfRatio, isFalse);
+    });
+
+    test('no new pages, no hint', () {
+      final plan = SessionPlan(
+        date: '2026-10-11',
+        items: const [PageItem(0, PageReason.due)],
+      );
+      expect(plan.shortOfRatio, isFalse);
+    });
+  });
+
   group('time', () {
     test('capacity from daily minutes', () {
       expect(SessionBuilder.capacity(20, 2.5), 8);

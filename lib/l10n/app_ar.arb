@@ -379,6 +379,16 @@
   },
   "sessionRecent": "حفظ هذا الأسبوع",
   "@sessionRecent": {},
+  "sessionOlder": "منزل",
+  "@sessionOlder": {},
+  "todayRatioHint": "اليوم {review} صفحات مراجعة مقابل {fresh} صفحة جديدة. الإيقاع المعتاد نحو {ratio} صفحات مراجعة لكل صفحة جديدة، وهذا اقتراح فقط.",
+  "@todayRatioHint": {
+    "placeholders": {
+      "review": {"type": "String"},
+      "fresh": {"type": "String"},
+      "ratio": {"type": "String"}
+    }
+  },
   "sessionRate": "قيّم الصفحة",
   "@sessionRate": {},
   "sessionRateAyah": "قيّم الآية",

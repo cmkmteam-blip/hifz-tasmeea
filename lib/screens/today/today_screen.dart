@@ -203,7 +203,16 @@ class _SessionSection extends StatelessWidget {
               ),
       detail:
           '${l.todayAbout(context.minutes(session.remainingMinutes))} · ${l.todayTiers(context.num(session.plan.pagesFor(PageReason.recent)), context.num(session.plan.pagesFor(PageReason.due)))}',
-      note: backlog > 0 ? l.todayBacklog(context.days(backlog)) : null,
+      note:
+          backlog > 0
+              ? l.todayBacklog(context.days(backlog))
+              : session.plan.shortOfRatio
+              ? l.todayRatioHint(
+                context.num(session.plan.reviewPageCount),
+                context.num(session.plan.newToday),
+                context.num(SessionPlan.ratioPerNew),
+              )
+              : null,
       progress: session.progress,
       progressLabel:
           '${context.num(session.doneCount)}/${context.num(session.items.length)}',
