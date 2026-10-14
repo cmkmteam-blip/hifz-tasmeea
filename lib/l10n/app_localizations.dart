@@ -2928,8 +2928,20 @@ abstract class L10n {
   /// No description provided for @tasmeeNotInstalledBody.
   ///
   /// In ar, this message translates to:
-  /// **'احفظ ملف النموذج على هاتفك ثم اختره هنا. يتحقق التطبيق من بصمة الملف قبل نسخه، ولا يحمّل شيئًا من الإنترنت.'**
+  /// **'يُحمَّل النموذج من متجر Google Play مرة واحدة، عندما تضغط الزر. يتحقق التطبيق من بصمة الملف قبل استخدامه، والتطبيق نفسه لا يتصل بالإنترنت.'**
   String get tasmeeNotInstalledBody;
+
+  /// No description provided for @tasmeeDownloadModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل النموذج (132 ميغابايت)'**
+  String get tasmeeDownloadModel;
+
+  /// No description provided for @listenDownloadAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل تلاوة سعد الغامدي (162 ميغابايت)'**
+  String get listenDownloadAudio;
 
   /// No description provided for @tasmeeImportModel.
   ///

@@ -11,6 +11,7 @@ import '../../app/l10n.dart';
 import '../../models/settings.dart';
 import '../../quran_data/para_bounds.dart' show getPageForAyah;
 import '../../quran_data/surahs.dart';
+import '../../tasmee/asset_packs.dart';
 import '../../tasmee/ayah_check.dart';
 import '../../tasmee/ayah_recorder.dart';
 import '../../tasmee/asr_model.dart';
@@ -90,24 +91,29 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
         );
     _store = AsrModelStore(root);
     _installed = await _store!.isInstalled();
-    if (!_installed) await _installBundled();
     if (_installed) await _loadText();
     if (!mounted) return;
     setState(() => _loading = false);
   }
 
-  /// The default path: the bundled model is copied in and checked (SHA-256)
-  /// the first time the screen opens. No file has to be chosen.
-  Future<void> _installBundled() async {
-    _installing = true;
-    try {
-      await _store!.installBundled();
-      _installed = true;
+  /// Downloads the model pack through Google Play when the student asks, then
+  /// copies the model in and checks it (SHA-256). Nothing is downloaded before.
+  Future<void> _downloadModel() async {
+    setState(() {
+      _installing = true;
       _installFailed = false;
+    });
+    try {
+      final folder = await AssetPacks.location(AssetPacks.modelPack) ??
+          await AssetPacks.fetch(AssetPacks.modelPack);
+      await _store!.installBundled(folder);
+      await _loadText();
+      _installed = true;
     } catch (_) {
       _installFailed = true;
     }
-    _installing = false;
+    if (!mounted) return;
+    setState(() => _installing = false);
   }
 
   /// The mushaf text, read only when the checker is shown.
@@ -335,6 +341,15 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
             Text(
               l.tasmeeFailed,
               style: context.text.body.copyWith(color: context.colors.mistake),
+            ),
+          ],
+          if (!_installing) ...[
+            const Gap(AppSpace.s16),
+            PrimaryButton(
+              label: l.tasmeeDownloadModel,
+              icon: AppIcons.import,
+              onPressed: _downloadModel,
+              expand: true,
             ),
           ],
           if (_sideloadOption) ...[

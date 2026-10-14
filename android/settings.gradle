@@ -23,3 +23,6 @@ plugins {
 }
 
 include ':app'
+// Play Asset Delivery packs (PLAN 11.3): downloaded by Google Play on demand.
+include ':model_pack'
+include ':audio_pack'

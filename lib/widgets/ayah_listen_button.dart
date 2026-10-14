@@ -47,7 +47,7 @@ class _AyahListenButtonState extends State<AyahListenButton> {
     final surah = widget.surah;
     await _player.play(
       listenPlan(ayahs: [widget.ayah], repeatEach: 1, repeatRange: 1),
-      (player, a) => player.setAsset(BundledAudio.assetFor(surah, a)),
+      (player, a) => player.setFilePath(BundledAudio.pathFor(surah, a)),
       pauseFactor: 0,
     );
   }

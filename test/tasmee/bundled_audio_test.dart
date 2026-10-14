@@ -1,31 +1,30 @@
-import 'package:flutter/services.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_memorization_helper/tasmee/bundled_audio.dart';
 
-class _Bundle extends CachingAssetBundle {
-  _Bundle(this.text);
-  final String text;
-
-  @override
-  Future<ByteData> load(String key) async => throw UnimplementedError(key);
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) async => text;
-}
-
 void main() {
-  test('asset names are zero-padded surah and ayah', () {
-    expect(BundledAudio.assetFor(2, 255), 'assets/audio/ghamdi/002255.opus');
-    expect(BundledAudio.assetFor(114, 6), 'assets/audio/ghamdi/114006.opus');
+  test('file names are zero-padded surah and ayah', () {
+    expect(BundledAudio.fileName(2, 255), '002255.opus');
+    expect(BundledAudio.fileName(114, 6), '114006.opus');
   });
 
   test('the index lists the ayahs present', () async {
-    final present = await BundledAudio.load(
-      bundle: _Bundle('{"codec":"opus","ayahs":{"001":[1,2],"002":[255]}}'),
+    final dir = Directory.systemTemp.createTempSync('ghamdi_test_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File('${dir.path}/index.json').writeAsStringSync(
+      '{"codec":"opus","ayahs":{"001":[1,2],"002":[255]}}',
     );
+    final present = await BundledAudio.load(folder: dir.path);
     expect(BundledAudio.has(present, 1, 2), isTrue);
     expect(BundledAudio.has(present, 2, 255), isTrue);
     expect(BundledAudio.has(present, 2, 254), isFalse);
     expect(BundledAudio.has(present, 3, 1), isFalse);
+    expect(BundledAudio.pathFor(2, 255), endsWith('002255.opus'));
+  });
+
+  test('without the pack the index is empty', () async {
+    final present = await BundledAudio.load(folder: '/nonexistent/pack/ghamdi');
+    expect(present, isEmpty);
   });
 }

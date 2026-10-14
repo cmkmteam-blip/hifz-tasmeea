@@ -1,0 +1,12 @@
+plugins {
+    id 'com.android.asset-pack'
+}
+
+// On-demand: Google Play downloads it only when the student asks (PLAN 11.3).
+// Files go in src/main/assets/ (git-ignored; see tools/prepare_asr_asset.sh).
+assetPack {
+    packName = "model_pack"
+    dynamicDelivery {
+        deliveryType = "on-demand"
+    }
+}

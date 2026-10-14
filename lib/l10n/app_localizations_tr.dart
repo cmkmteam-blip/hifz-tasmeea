@@ -1656,7 +1656,13 @@ class L10nTr extends L10n {
 
   @override
   String get tasmeeNotInstalledBody =>
-      'احفظ ملف النموذج على هاتفك ثم اختره هنا. يتحقق التطبيق من بصمة الملف قبل نسخه، ولا يحمّل شيئًا من الإنترنت.';
+      'يُحمَّل النموذج من متجر Google Play مرة واحدة، عندما تضغط الزر. يتحقق التطبيق من بصمة الملف قبل استخدامه، والتطبيق نفسه لا يتصل بالإنترنت.';
+
+  @override
+  String get tasmeeDownloadModel => 'تحميل النموذج (132 ميغابايت)';
+
+  @override
+  String get listenDownloadAudio => 'تحميل تلاوة سعد الغامدي (162 ميغابايت)';
 
   @override
   String get tasmeeImportModel => 'اختيار ملف النموذج';

@@ -61,6 +61,9 @@ tools/asr_eval/hyps_*.jsonl
 tools/asr_eval/bench/
 tools/asr_eval/raw/
 assets/asr/model.q8.onnx
+# Play on-demand asset packs (PLAN 11.3): filled by the build scripts, never committed.
+android/model_pack/src/main/assets/
+android/audio_pack/src/main/assets/
 
 # Recitation audio for listen and repeat (M9b): source files and the per-ayah
 # cut. Imported by the student; never committed.

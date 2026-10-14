@@ -685,3 +685,42 @@ Tests: `test/tasmee/range_check_test.dart` (7 tests: range as one stream, per-ay
 Notes for the next round:
 - A long range (for example 12 ayahs, about 60–90 s of audio) is decoded in one pass on the phone. The live check re-decodes the whole recording every 8 s, which gets slower as the recording grows. The phone timing is not measured yet.
 - Live alerts depend on the recognizer hearing the words; a word still in progress is not announced.
+
+## M9c: Play on-demand asset packs (2026-10-14)
+
+The recitation model (132 MB) and the reciter audio (162 MB) left the base app.
+Both are now Google Play **on-demand** asset packs, downloaded only when the
+student taps the button. The base app stays small, and the app keeps no INTERNET
+permission (Play does the download, not the app).
+
+### What changed
+- `android/settings.gradle`: includes `:model_pack` and `:audio_pack`.
+- `android/model_pack/build.gradle`, `android/audio_pack/build.gradle`: `com.android.asset-pack`, on-demand. Files go in `src/main/assets/` (git-ignored).
+- `android/app/build.gradle`: `assetPacks = [":model_pack", ":audio_pack"]`; dependency `com.google.android.play:asset-delivery:2.3.0`.
+- `MainActivity.kt`: MethodChannel `org.hifztasmeea.app/asset_packs` with `location` (pack folder or null) and `fetch` (download, then the folder). Cellular data confirmation is passed to Play's dialog.
+- `lib/tasmee/asset_packs.dart`: the Dart wrapper. Builds without Play (sideload, debug) get null / an exception, and the feature stays hidden or shows its download error.
+- `lib/tasmee/asr_model.dart`: `installBundled(packFolder)` copies the model from the pack, checks SHA-256, and deletes a bad copy. New error `notDownloaded`.
+- `lib/tasmee/bundled_audio.dart`: reads `ghamdi/index.json` from the pack; plays files with `setFilePath`.
+- `lib/screens/tasmee/tasmee_screen.dart`: a "Download the model (132 MB)" button; nothing downloads on open.
+- `lib/screens/listen/listen_screen.dart`: "Download Saad Al-Ghamdi's recitation (162 MB)" button when the pack is missing.
+- `pubspec.yaml`: the model and the audio are no longer Flutter assets. `assets/asr/tokens.txt` and the licence stay (small).
+- `tools/prepare_asr_asset.sh` now writes to `android/model_pack/src/main/assets/asr/`. `tools/audio/encode_bundle.py` output goes to `android/audio_pack/src/main/assets/ghamdi/`.
+- CI: the two placeholder steps are gone (nothing big is in the Flutter bundle any more).
+- Privacy: PRIVACY.md now says the two optional downloads come from Google Play, on tap.
+
+### Verified here (cloud container)
+- `flutter analyze`: no issues.
+- `flutter test test/tasmee test/screens`: all passed (model and audio tests skip without the real files; a new test checks the "no pack" refusal and the empty audio index).
+
+### Not verified (needs the owner's PC)
+- **Gradle / app bundle build.** The Android SDK and `dl.google.com` are not reachable here, so `flutter build appbundle` and the asset-pack Gradle setup have never run. First build on Windows may need a fix (for example the asset-delivery version or the AGP asset-pack DSL). Send me the error.
+- **Play delivery** itself: needs a real `.aab` uploaded to Play (internal testing) or bundletool local testing. Until then, `location` returns null on sideloaded builds.
+- **Golden screenshots:** the listen screen changed. On Windows run `flutter test --update-goldens` only if the listen golden fails.
+- **Audio rights** for the Ghamdi recordings are still unconfirmed (PLAN 16, step 9). Do not release the audio pack until they are.
+
+### Owner steps for the next build (Windows)
+1. Put the model at `tools/asr_candidates/muno459/sherpa/model.q8.sherpa.onnx` (as before).
+2. In Git Bash, from the project folder: `bash tools/prepare_asr_asset.sh`.
+3. Put the reciter audio files in `android/audio_pack/src/main/assets/ghamdi/` (the encoder writes there).
+4. `flutter build appbundle --release` (the `.aab` file is the one for Play, not the APK).
+5. Send me any error text it prints.

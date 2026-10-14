@@ -16,13 +16,13 @@ const asrLicenseFileName = 'LICENSE-NPL-1.1.txt';
 const asrModelSha256 =
     '87d25ba57f35192c55aaf5e7c15362afefc5f72dd74f0bf5088810e4190f3288';
 
-/// The bundled model (default path). Copied into the app by the build step
-/// (tools/prepare_asr_asset.sh); git ignores the file itself (PLAN 11.3).
-const asrModelAsset = 'assets/asr/model.q8.onnx';
+/// The model inside the on-demand model pack (PLAN 11.3). Copied into the app
+/// by tools/prepare_asr_asset.sh; git ignores the file itself.
+const asrModelPackPath = 'asr/model.q8.onnx';
 const asrTokensAsset = 'assets/asr/tokens.txt';
 const asrLicenseAsset = 'assets/asr/LICENSE-NPL-1.1.txt';
 
-enum AsrModelError { wrongFile, hashMismatch }
+enum AsrModelError { wrongFile, hashMismatch, notDownloaded }
 
 class AsrModelException implements Exception {
   const AsrModelException(this.error);
@@ -46,17 +46,18 @@ class AsrModelStore {
   Future<bool> isInstalled() async =>
       await model.exists() && await tokens.exists() && await license.exists();
 
-  /// The default path: copies the bundled model into [root], checks its
-  /// SHA-256 on the phone before it is used, then writes the tokens and
-  /// licence. A file that fails the check is deleted and never used.
-  Future<void> installBundled() async {
+  /// The default path: copies the model from the downloaded pack folder
+  /// [packFolder] into [root], checks its SHA-256 on the phone before it is
+  /// used, then writes the tokens and licence. A file that fails the check is
+  /// deleted and never used.
+  Future<void> installBundled(String packFolder) async {
+    final source = File('$packFolder/$asrModelPackPath');
+    if (!await source.exists()) {
+      throw const AsrModelException(AsrModelError.notDownloaded);
+    }
     await root.create(recursive: true);
-    final data = await rootBundle.load(asrModelAsset);
     final part = File('${model.path}.part');
-    await part.writeAsBytes(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      flush: true,
-    );
+    await source.copy(part.path);
     final digest = await sha256.bind(part.openRead()).first;
     if (digest.toString() != asrModelSha256) {
       await part.delete();
