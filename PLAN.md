@@ -409,12 +409,12 @@ Priority 2 (medium):
 - [x] **Fixed reminder times** (done in 11d; no prayer-time calculation).
 
 Priority 3 (later):
-- [ ] **Reciter choice** for listening: blocked on the audio files and the
-      license (section 11b and section 16.9). The app does not stream or
-      download audio.
-- [ ] **Archive of past recitation recordings:** not built. The recitation
-      screen promises the audio is not saved, so keeping recordings would
-      contradict that promise. Needs the owner's decision first.
+- [-] **Reciter choice** for listening: dropped by the owner (2026-10-14).
+      One reciter (Saad Al-Ghamdi) stays. The app does not stream or download
+      audio.
+- [-] **Archive of past recitation recordings:** dropped by the owner
+      (2026-10-14). Too hard to build, and the recitation screen promises the
+      audio is not saved.
 
 Protection from complaints (applies to the recitation checker, section 11):
 - [x] **"Doubt" instead of "error"**: a word one letter away from the
