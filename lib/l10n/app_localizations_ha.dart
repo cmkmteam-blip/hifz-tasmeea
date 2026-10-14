@@ -750,6 +750,15 @@ class L10nHa extends L10n {
   String get mistakeLogTitle => 'أخطاؤك في هذه المجموعة';
 
   @override
+  String get mistakeWordLabel => 'الكلمة الخاطئة';
+
+  @override
+  String get mistakeWordNone => 'لم أحدّد كلمة';
+
+  @override
+  String get mistakeGroupNote => 'ملاحظة على هذه المجموعة';
+
+  @override
   String get mistakeLogEmpty => 'لم تسجّل أخطاء هنا بعد.';
 
   @override

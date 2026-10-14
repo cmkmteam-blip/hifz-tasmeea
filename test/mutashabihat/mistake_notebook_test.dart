@@ -77,4 +77,24 @@ void main() {
     expect(MistakeNotebook.fromJson(null).entries, isEmpty);
     expect(MistakeNotebook.fromJson('oops').entries, isEmpty);
   });
+
+  test('the wrong word and the group note survive a save', () {
+    final book = MistakeNotebook([
+      MistakeEntry(at: t1, groupId: 7, ayah: 100, word: 3),
+    ]).withGroupNote(7, '  confuses the two endings  ');
+    final back = MistakeNotebook.fromJson(book.toJson());
+    expect(back.entries.single.word, 3);
+    expect(back.noteFor(7), 'confuses the two endings');
+    expect(back.withGroupNote(7, '  ').noteFor(7), '');
+  });
+
+  test('older books (a plain list) still load', () {
+    final old = [
+      {'at': t1.toIso8601String(), 'g': 7, 'a': 100, 'n': ''},
+    ];
+    final book = MistakeNotebook.fromJson(old);
+    expect(book.entries.length, 1);
+    expect(book.entries.single.word, isNull);
+    expect(book.groupNotes, isEmpty);
+  });
 }

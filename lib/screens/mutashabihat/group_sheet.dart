@@ -7,6 +7,7 @@ import '../../mutashabihat/groups.dart';
 import '../../mutashabihat/mistake_notebook.dart';
 import '../../mutashabihat/word_diff.dart';
 import '../../review/review_store.dart';
+import '../../quran_data/quran_text.dart';
 import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
 import '../review/review_session_screen.dart';
@@ -110,6 +111,8 @@ class _MistakeLog extends StatefulWidget {
 
 class _MistakeLogState extends State<_MistakeLog> {
   MistakeNotebook? _book;
+  int? _word;
+  late final _noteCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -117,9 +120,24 @@ class _MistakeLogState extends State<_MistakeLog> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final book = await MistakeNotebookStore.load(ReviewStore.instance.store);
-    if (mounted) setState(() => _book = book);
+    if (!mounted) return;
+    setState(() => _book = book);
+    _noteCtrl.text = book.noteFor(widget.groupId);
+  }
+
+  Future<void> _saveNote() async {
+    final current = _book ?? const MistakeNotebook();
+    final next = current.withGroupNote(widget.groupId, _noteCtrl.text);
+    setState(() => _book = next);
+    await MistakeNotebookStore.save(ReviewStore.instance.store, next);
   }
 
   Future<void> _log() async {
@@ -129,9 +147,13 @@ class _MistakeLogState extends State<_MistakeLog> {
         at: AppState.clock(),
         groupId: widget.groupId,
         ayah: widget.ayah,
+        word: _word,
       ),
     );
-    setState(() => _book = next);
+    setState(() {
+      _book = next;
+      _word = null;
+    });
     AppHaptics.reveal();
     await MistakeNotebookStore.save(ReviewStore.instance.store, next);
   }
@@ -142,10 +164,22 @@ class _MistakeLogState extends State<_MistakeLog> {
     final c = context.colors;
     final t = context.text;
     final mine = (_book ?? const MistakeNotebook()).forGroup(widget.groupId);
+    final words = wordsOfText(QuranText.instance.ayahText(widget.ayah));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.mistakeLogTitle, style: t.bodyStrong),
+        const Gap(AppSpace.s8),
+        DropdownButtonFormField<int?>(
+          initialValue: _word,
+          decoration: InputDecoration(labelText: l.mistakeWordLabel),
+          items: [
+            DropdownMenuItem<int?>(value: null, child: Text(l.mistakeWordNone)),
+            for (var i = 0; i < words.length; i++)
+              DropdownMenuItem<int?>(value: i, child: Text(words[i])),
+          ],
+          onChanged: (v) => setState(() => _word = v),
+        ),
         const Gap(AppSpace.s8),
         if (mine.isEmpty)
           Text(
@@ -157,12 +191,21 @@ class _MistakeLogState extends State<_MistakeLog> {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.s4),
               child: Text(
-                '${AppDates.gregorian(context, e.at)} · ${l.mistakeLogAyah(context.num(e.ayah + 1))}',
+                '${AppDates.gregorian(context, e.at)} · ${l.mistakeLogAyah(context.num(e.ayah + 1))}${e.word != null && e.word! < words.length ? ' · ${words[e.word!]}' : ''}',
                 style: t.caption.copyWith(color: c.inkMuted),
               ),
             ),
         const Gap(AppSpace.s8),
         SecondaryButton(label: l.mistakeLogAction, onPressed: _log),
+        const Gap(AppSpace.s16),
+        TextField(
+          controller: _noteCtrl,
+          minLines: 1,
+          maxLines: 3,
+          decoration: InputDecoration(labelText: l.mistakeGroupNote),
+          onEditingComplete: _saveNote,
+          onTapOutside: (_) => _saveNote(),
+        ),
       ],
     );
   }

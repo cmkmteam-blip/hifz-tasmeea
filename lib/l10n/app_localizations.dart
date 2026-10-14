@@ -1311,6 +1311,24 @@ abstract class L10n {
   /// **'أخطاؤك في هذه المجموعة'**
   String get mistakeLogTitle;
 
+  /// No description provided for @mistakeWordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمة الخاطئة'**
+  String get mistakeWordLabel;
+
+  /// No description provided for @mistakeWordNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أحدّد كلمة'**
+  String get mistakeWordNone;
+
+  /// No description provided for @mistakeGroupNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة على هذه المجموعة'**
+  String get mistakeGroupNote;
+
   /// No description provided for @mistakeLogEmpty.
   ///
   /// In ar, this message translates to:

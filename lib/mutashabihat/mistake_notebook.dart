@@ -11,6 +11,7 @@ class MistakeEntry {
     required this.groupId,
     required this.ayah,
     this.note = '',
+    this.word,
   });
 
   final DateTime at;
@@ -24,11 +25,15 @@ class MistakeEntry {
   /// Free text from the user; may be empty.
   final String note;
 
+  /// The wrong word: its 0-based index in the ayah, or null when not said.
+  final int? word;
+
   Map<String, Object?> toJson() => {
     'at': at.toIso8601String(),
     'g': groupId,
     'a': ayah,
     'n': note,
+    if (word != null) 'w': word,
   };
 
   /// Null for anything malformed, so one bad row never hides the rest.
@@ -38,11 +43,13 @@ class MistakeEntry {
     final g = raw['g'];
     final a = raw['a'];
     if (at == null || g is! int || a is! int) return null;
+    final w = raw['w'];
     return MistakeEntry(
       at: at,
       groupId: g,
       ayah: a,
       note: raw['n'] as String? ?? '',
+      word: w is int ? w : null,
     );
   }
 }
@@ -51,13 +58,31 @@ class MistakeEntry {
 /// [MistakeNotebookStore].
 @immutable
 class MistakeNotebook {
-  const MistakeNotebook([this.entries = const []]);
+  const MistakeNotebook([this.entries = const [], this.groupNotes = const {}]);
 
   final List<MistakeEntry> entries;
 
+  /// One free-text note per similar-verse group (keyed by group id).
+  final Map<int, String> groupNotes;
+
   /// A new notebook with [entry] added at the end.
   MistakeNotebook add(MistakeEntry entry) =>
-      MistakeNotebook([...entries, entry]);
+      MistakeNotebook([...entries, entry], groupNotes);
+
+  /// The note for [groupId]; empty when there is none.
+  String noteFor(int groupId) => groupNotes[groupId] ?? '';
+
+  /// A new notebook with the note of [groupId] set (empty text clears it).
+  MistakeNotebook withGroupNote(int groupId, String text) {
+    final next = {...groupNotes};
+    final t = text.trim();
+    if (t.isEmpty) {
+      next.remove(groupId);
+    } else {
+      next[groupId] = t;
+    }
+    return MistakeNotebook(entries, next);
+  }
 
   /// Mistakes in one group, newest first.
   List<MistakeEntry> forGroup(int groupId) => [
@@ -83,16 +108,34 @@ class MistakeNotebook {
     return list.take(top).toList();
   }
 
-  List<Map<String, Object?>> toJson() => [for (final e in entries) e.toJson()];
+  Map<String, Object?> toJson() => {
+    'entries': [for (final e in entries) e.toJson()],
+    'notes': {for (final e in groupNotes.entries) '${e.key}': e.value},
+  };
 
-  /// Reads a stored value; anything that is not a list gives an empty book.
+  /// Reads a stored value. Older books are a plain list of entries; anything
+  /// unreadable gives an empty book.
   static MistakeNotebook fromJson(Object? raw) {
-    if (raw is! List) return const MistakeNotebook();
-    return MistakeNotebook([
+    if (raw is List) return MistakeNotebook(_entries(raw));
+    if (raw is! Map) return const MistakeNotebook();
+    final notes = <int, String>{};
+    final rawNotes = raw['notes'];
+    if (rawNotes is Map) {
+      for (final e in rawNotes.entries) {
+        final g = int.tryParse('${e.key}');
+        if (g != null && e.value is String && (e.value as String).isNotEmpty) {
+          notes[g] = e.value as String;
+        }
+      }
+    }
+    return MistakeNotebook(_entries(raw['entries']), notes);
+  }
+
+  static List<MistakeEntry> _entries(Object? raw) => [
+    if (raw is List)
       for (final row in raw)
         if (MistakeEntry.fromJson(row) case final e?) e,
-    ]);
-  }
+  ];
 }
 
 /// Saves the notebook through [HifzStore]'s key-value table (no schema

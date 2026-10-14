@@ -748,6 +748,15 @@ class L10nEn extends L10n {
   String get mistakeLogTitle => 'Your mistakes in this group';
 
   @override
+  String get mistakeWordLabel => 'Wrong word';
+
+  @override
+  String get mistakeWordNone => 'No word chosen';
+
+  @override
+  String get mistakeGroupNote => 'Note on this group';
+
+  @override
   String get mistakeLogEmpty => 'No mistakes logged here yet.';
 
   @override
