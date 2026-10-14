@@ -1693,6 +1693,28 @@ class L10nEn extends L10n {
   String get tasmeeDownloadModel => 'Download the model (132 MB)';
 
   @override
+  String get randomRecitationButton => 'Random recitation (Saad Al-Ghamdi)';
+
+  @override
+  String get randomRecitationTitle => 'Random recitation';
+
+  @override
+  String get randomRecitationPlay => 'Play';
+
+  @override
+  String get randomRecitationStop => 'Stop';
+
+  @override
+  String get randomRecitationNext => 'Another surah';
+
+  @override
+  String get randomRecitationNoAudio =>
+      'The recitation is not downloaded yet. Download it from the listen screen, then come back.';
+
+  @override
+  String get randomRecitationOpenListen => 'Open the listen screen';
+
+  @override
   String get listenDownloadAudio =>
       'Download Saad Al-Ghamdi\'s recitation (162 MB)';
 

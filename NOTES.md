@@ -743,3 +743,11 @@ The audio source is not in the cloud. The owner builds the pack on the PC:
 4. Run `python tools/audio/encode_bundle.py C:\Projects\audio\ayahs android\audio_pack\src\main\assets\ghamdi` from the project folder. This writes the Opus files and `index.json`.
 5. Build the bundle: `flutter build appbundle --release`.
 
+
+## Random recitation on Today (2026-10-14)
+
+- Button on the Today screen: "تلاوة عشوائية (سعد الغامدي)". It plays a random surah from the reciter's audio pack, one surah after another, until stopped. "سورة أخرى" skips to another random surah.
+- If the audio pack is not downloaded, the screen says so and opens the listen screen (the download button is there).
+- Logic: `lib/tasmee/random_recitation.dart` (tested). Screen: `lib/screens/listen/random_recitation_screen.dart`.
+- Goldens: the Today screen has a new button. On Windows run `flutter test --update-goldens` if the Today golden fails.
+- Not tested on a phone yet.

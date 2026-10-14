@@ -11,6 +11,7 @@ import '../../review/review_store.dart';
 import '../../review/session_builder.dart';
 import '../../ui/components/components.dart';
 import '../onboarding/onboarding_flow.dart';
+import '../listen/random_recitation_screen.dart';
 import '../practice/practice_picker_screen.dart';
 import '../review/review_session_screen.dart';
 
@@ -63,6 +64,15 @@ class _TodayBody extends StatelessWidget {
         ),
         children: [
           _Header(now: now),
+          const Gap(AppSpace.s16),
+          SecondaryButton(
+            label: context.l10n.randomRecitationButton,
+            icon: AppIcons.play,
+            onPressed:
+                () => Navigator.of(context).push(
+                  RandomRecitationScreen.route(AppScope.read(context)),
+                ),
+          ),
           const Gap(AppSpace.s24),
           if (!ready)
             const _SessionSkeleton()

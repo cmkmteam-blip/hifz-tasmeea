@@ -2997,6 +2997,48 @@ abstract class L10n {
   /// **'تحميل النموذج (132 ميغابايت)'**
   String get tasmeeDownloadModel;
 
+  /// No description provided for @randomRecitationButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة عشوائية (سعد الغامدي)'**
+  String get randomRecitationButton;
+
+  /// No description provided for @randomRecitationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة عشوائية'**
+  String get randomRecitationTitle;
+
+  /// No description provided for @randomRecitationPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get randomRecitationPlay;
+
+  /// No description provided for @randomRecitationStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get randomRecitationStop;
+
+  /// No description provided for @randomRecitationNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة أخرى'**
+  String get randomRecitationNext;
+
+  /// No description provided for @randomRecitationNoAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحمَّل التلاوة بعد. حمّلها من شاشة الاستماع، ثم ارجع هنا.'**
+  String get randomRecitationNoAudio;
+
+  /// No description provided for @randomRecitationOpenListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح شاشة الاستماع'**
+  String get randomRecitationOpenListen;
+
   /// No description provided for @listenDownloadAudio.
   ///
   /// In ar, this message translates to:

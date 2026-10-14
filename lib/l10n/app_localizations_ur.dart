@@ -1692,6 +1692,28 @@ class L10nUr extends L10n {
   String get tasmeeDownloadModel => 'تحميل النموذج (132 ميغابايت)';
 
   @override
+  String get randomRecitationButton => 'تلاوة عشوائية (سعد الغامدي)';
+
+  @override
+  String get randomRecitationTitle => 'تلاوة عشوائية';
+
+  @override
+  String get randomRecitationPlay => 'تشغيل';
+
+  @override
+  String get randomRecitationStop => 'إيقاف';
+
+  @override
+  String get randomRecitationNext => 'سورة أخرى';
+
+  @override
+  String get randomRecitationNoAudio =>
+      'لم تُحمَّل التلاوة بعد. حمّلها من شاشة الاستماع، ثم ارجع هنا.';
+
+  @override
+  String get randomRecitationOpenListen => 'افتح شاشة الاستماع';
+
+  @override
   String get listenDownloadAudio => 'تحميل تلاوة سعد الغامدي (162 ميغابايت)';
 
   @override
