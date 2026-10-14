@@ -49,24 +49,41 @@ void main() {
 }
 
 void bundledTests() {
-  // Needs assets/asr/model.q8.onnx (made by tools/prepare_asr_asset.sh).
-  // The real file is 131,801,910 bytes; CI puts an empty placeholder here.
-  final assetFile = File('assets/asr/model.q8.onnx');
+  // The model pack folder (made by tools/prepare_asr_asset.sh). The real file is
+  // 131,801,910 bytes; without it the test is skipped (CI has no model).
+  const packFolder = 'android/model_pack/src/main/assets';
+  final assetFile = File('$packFolder/$asrModelPackPath');
   final assetReady =
       assetFile.existsSync() && assetFile.lengthSync() == 131801910;
   test(
-    'the bundled model is copied in and passes the SHA-256 check',
+    'the downloaded model is copied in and passes the SHA-256 check',
     () async {
       final tmp = Directory.systemTemp.createTempSync('asr_bundled_');
       addTearDown(() => tmp.deleteSync(recursive: true));
       final store = AsrModelStore(Directory('${tmp.path}/m'));
-      await store.installBundled();
+      await store.installBundled(packFolder);
       expect(await store.isInstalled(), isTrue);
       expect(store.model.lengthSync(), 131801910);
-      expect(store.model.existsSync(), isTrue);
       expect(File('${store.model.path}.part').existsSync(), isFalse);
     },
-    skip: assetReady ? false : 'assets/asr/model.q8.onnx not copied in',
+    skip: assetReady ? false : 'model pack file not copied in',
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  test('without the pack the install is refused', () async {
+    final tmp = Directory.systemTemp.createTempSync('asr_nopack_');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final store = AsrModelStore(Directory('${tmp.path}/m'));
+    await expectLater(
+      store.installBundled('${tmp.path}/no-pack'),
+      throwsA(
+        isA<AsrModelException>().having(
+          (e) => e.error,
+          'error',
+          AsrModelError.notDownloaded,
+        ),
+      ),
+    );
+    expect(await store.isInstalled(), isFalse);
+  });
 }

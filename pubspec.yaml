@@ -96,10 +96,8 @@ flutter:
     - assets/quran_simple.txt
     - assets/asr/tokens.txt
     - assets/asr/LICENSE-NPL-1.1.txt
-    - assets/asr/model.q8.onnx
-    # Listen and repeat (PLAN 11b): one Opus file per ayah, built by
-    # tools/audio/encode_bundle.py (git-ignored; CI writes an empty index).
-    - assets/audio/ghamdi/
+    # The recitation model and the reciter audio are NOT here: they are Play
+    # on-demand asset packs (android/model_pack, android/audio_pack; PLAN 11.3).
     - android/app/src/main/res/mipmap-hdpi/ic_launcher.png
 
   # An image asset can refer to one or more resolution-specific "variants", see

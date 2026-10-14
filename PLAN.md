@@ -274,9 +274,9 @@ UX polish: smooth cross-fade between modes; session bar shows page X of N, elaps
 4. `make_golden.py` → reference log-mel features, token ids, text for the 3 demo clips as JSON fixtures.
 
 ### 11.3 Delivery without servers
-- Google Play **on-demand asset pack** `asr_model` (Play hosts it free; the app still has no INTERNET permission).
-- Sideload fallback: Settings → "Import model file" via file picker; verify SHA-256.
-- If on-demand delivery from Flutter is impractical, use an install-time asset pack and log the size impact.
+- Google Play **on-demand asset packs** (done in code, M9c): `android/model_pack` (the model, 132 MB) and `android/audio_pack` (the reciter, 162 MB). The student taps a button; Play downloads the pack; the app reads it from the pack folder (`MainActivity.kt` channel `org.hifztasmeea.app/asset_packs`, `lib/tasmee/asset_packs.dart`). The base app stays under the 200 MB base limit, and the app keeps no INTERNET permission.
+- Build: `bash tools/prepare_asr_asset.sh`, then `flutter build appbundle`. Packs exist only in Play-delivered builds (see NOTES.md, M9c, for local testing with bundletool).
+- Sideload fallback (code kept, hidden in the UI): Settings → "Import model file" via file picker; verify SHA-256.
 
 ### 11.4 Runtime inference (evaluate in order, record choice)
 1. `sherpa_onnx` Flutter package (supports NeMo CTC + feature extraction); add required metadata to the ONNX in `tools/asr/`.

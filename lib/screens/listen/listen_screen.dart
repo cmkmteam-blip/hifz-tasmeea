@@ -77,7 +77,7 @@ class _ListenScreenState extends State<ListenScreen> {
     final r = _reciter!;
     final s = _surah + 1;
     if (r == BundledAudio.reciterId) {
-      return (player, a) => player.setAsset(BundledAudio.assetFor(s, a));
+      return (player, a) => player.setFilePath(BundledAudio.pathFor(s, a));
     }
     final lib = _lib!;
     return (player, a) => player.setFilePath(lib.fileFor(r, s, a).path);
@@ -88,6 +88,27 @@ class _ListenScreenState extends State<ListenScreen> {
     for (var a = _from; a <= _to; a++)
       if (_has(a)) a,
   ];
+
+  /// Downloads the bundled reciter's pack through Google Play (PLAN 11b),
+  /// only when the student asks.
+  Future<void> _downloadBundled() async {
+    final lib = _lib;
+    if (lib == null) return;
+    setState(() => _busy = true);
+    Set<int> bundled = const {};
+    try {
+      bundled = await BundledAudio.download();
+    } catch (_) {
+      // Play could not deliver the pack; the message below stays as it is.
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _bundled = bundled;
+      _reciters = _listReciters(lib);
+      _reciter = _reciters.isEmpty ? null : _reciters.first;
+    });
+  }
 
   Future<void> _import() async {
     final lib = _lib;
@@ -150,6 +171,11 @@ class _ListenScreenState extends State<ListenScreen> {
           const Gap(AppSpace.s16),
           if (!hasAudio) ...[
             Text(l.listenNoAudio, style: t.body),
+            const Gap(AppSpace.s12),
+            PrimaryButton(
+              label: l.listenDownloadAudio,
+              onPressed: _busy ? null : _downloadBundled,
+            ),
             const Gap(AppSpace.s12),
             PrimaryButton(
               label: l.listenImport,

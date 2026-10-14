@@ -3,7 +3,8 @@
 
 Input: a folder of SSSAAA.mp3 files (from split_by_ayah.py).
 Output: OUT_DIR/SSSAAA.opus (mono, 16 kHz, Opus in Ogg) and OUT_DIR/index.json
-listing the ayahs present, plus the settings used.
+listing the ayahs present, plus the settings used. For the app, OUT_DIR is
+android/audio_pack/src/main/assets/ghamdi (git-ignored; PLAN 11.3).
 
 Opus is much better than MP3 at the same bitrate for speech. Level 0.97 in
 libsndfile gives about 14 kbps with a waveform SNR of about 11.6 dB against

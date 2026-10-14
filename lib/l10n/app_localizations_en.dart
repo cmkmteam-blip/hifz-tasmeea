@@ -1655,7 +1655,14 @@ class L10nEn extends L10n {
 
   @override
   String get tasmeeNotInstalledBody =>
-      'Save the model file on this phone, then choose it here. The app checks the file\'s fingerprint before copying it, and never downloads anything.';
+      'The model is downloaded once from Google Play when you tap the button. The app checks the file\'s fingerprint before using it. The app itself never connects to the internet.';
+
+  @override
+  String get tasmeeDownloadModel => 'Download the model (132 MB)';
+
+  @override
+  String get listenDownloadAudio =>
+      'Download Saad Al-Ghamdi\'s recitation (162 MB)';
 
   @override
   String get tasmeeImportModel => 'Choose the model file';
