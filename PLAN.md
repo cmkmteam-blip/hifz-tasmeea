@@ -430,6 +430,8 @@ Protection from complaints (applies to the recitation checker, section 11):
 
 Port the text-analysis part of the model's `tajweed/` engine to Dart with tests; surface only reliable signals; experimental and off by default. If infeasible, skip and document.
 
+**Status (2026-10-14): skipped, as this section allows.** The tajweed engine source is not in the repository. The only candidate with usable weights (Tilawa, NPL-1.2, share-alike) needs a Dart port of its TypeScript tracker and a licence decision first; the obadx model is too large. Details in NOTES.md (M10).
+
 ## 13. Milestone 11 — Final design polish pass
 
 1. Walk through every flow end-to-end on a real-size emulator and record a screen video per flow into `design/flows/` for the human to watch.
