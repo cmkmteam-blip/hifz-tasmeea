@@ -468,5 +468,5 @@ Protection from complaints (applies to the recitation checker, section 11):
 6. Test on a real Android phone (USB debugging), especially the recitation checker.
 7. Google Play Console (US$25 one-time), identity verification, closed test with ≥12 testers for 14 continuous days, then apply for production.
 8. Enable GitHub Pages for the privacy policy URL.
-9. (Optional, Milestone 9b) Choose one reciter, confirm that its license allows redistribution in a free app, and place its per-ayah audio files in `tools/audio_source/`.
+9. (Optional, Milestone 9b) **Rights confirmed by the owner (2026-10-14).** Remaining: build the audio pack on Windows (see NOTES.md, M9c, and the audio steps below). Keep the owner's permission record with the project.
 10. Find a native speaker for each added language (Indonesian, Urdu, Turkish, Hausa) to review `copy/review/<lang>.csv`.

@@ -716,7 +716,7 @@ permission (Play does the download, not the app).
 - **Gradle / app bundle build.** The Android SDK and `dl.google.com` are not reachable here, so `flutter build appbundle` and the asset-pack Gradle setup have never run. First build on Windows may need a fix (for example the asset-delivery version or the AGP asset-pack DSL). Send me the error.
 - **Play delivery** itself: needs a real `.aab` uploaded to Play (internal testing) or bundletool local testing. Until then, `location` returns null on sideloaded builds.
 - **Golden screenshots:** the listen screen changed. On Windows run `flutter test --update-goldens` only if the listen golden fails.
-- **Audio rights** for the Ghamdi recordings are still unconfirmed (PLAN 16, step 9). Do not release the audio pack until they are.
+- **Audio rights** for the Ghamdi recordings: approved by the owner on 2026-10-14. Keep the permission record (the owner's written confirmation) with the project; THIRD_PARTY_NOTICES.md still says the source is a public-domain declaration by the uploader, so the owner's permission should be recorded there too.
 
 ### Owner steps for the next build (Windows)
 1. Put the model at `tools/asr_candidates/muno459/sherpa/model.q8.sherpa.onnx` (as before).
@@ -733,4 +733,13 @@ Cancelled by the owner: the app is for memorization and recall, not tajweed. Ear
 - obadx muaalem (606M params, 1.2 GB fp16) is far over the size budget.
 
 Not planned.
+
+## M9b audio pack: owner steps (Windows, 2026-10-14)
+
+The audio source is not in the cloud. The owner builds the pack on the PC:
+1. Download the 114 surah files (`001.mp3` … `114.mp3`) from the Internet Archive item `Quran-MP3-Ghamdi` into one folder, e.g. `C:\Projects\audio\surahs`.
+2. Download the QUD timing file `saad_al_ghamdi_tarteel.zip` (CC BY 4.0) from https://github.com/QUD-Technologies/quranic-universal-audio into the same parent folder.
+3. Run `python tools/audio/split_by_ayah.py C:\Projects\audio\surahs C:\Projects\audio\saad_al_ghamdi_tarteel.zip C:\Projects\audio\ayahs --dry-run` first. It checks and writes nothing. Then run it again without `--dry-run`. It refuses any surah it cannot verify, and says which.
+4. Run `python tools/audio/encode_bundle.py C:\Projects\audio\ayahs android\audio_pack\src\main\assets\ghamdi` from the project folder. This writes the Opus files and `index.json`.
+5. Build the bundle: `flutter build appbundle --release`.
 
