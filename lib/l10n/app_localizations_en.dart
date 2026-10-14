@@ -1611,6 +1611,18 @@ class L10nEn extends L10n {
   String get surahTestCount => 'Number of ayahs';
 
   @override
+  String get surahTestPart => 'Part of the surah';
+
+  @override
+  String get surahTestWhole => 'Whole surah';
+
+  @override
+  String get surahTestFirstHalf => 'First half';
+
+  @override
+  String get surahTestSecondHalf => 'Second half';
+
+  @override
   String get surahTestStart => 'Start the test';
 
   @override

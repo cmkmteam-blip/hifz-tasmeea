@@ -1615,6 +1615,18 @@ class L10nHa extends L10n {
   String get surahTestCount => 'Yawan ayoyi';
 
   @override
+  String get surahTestPart => 'الجزء من السورة';
+
+  @override
+  String get surahTestWhole => 'السورة كاملة';
+
+  @override
+  String get surahTestFirstHalf => 'النصف الأول';
+
+  @override
+  String get surahTestSecondHalf => 'النصف الثاني';
+
+  @override
   String get surahTestStart => 'Fara gwaji';
 
   @override
