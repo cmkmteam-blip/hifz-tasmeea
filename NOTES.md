@@ -725,12 +725,12 @@ permission (Play does the download, not the app).
 4. `flutter build appbundle --release` (the `.aab` file is the one for Play, not the APK).
 5. Send me any error text it prints.
 
-## M10 (tajweed): skipped (2026-10-14)
+## M10 (tajweed): cancelled (2026-10-14)
 
-Skipped under PLAN 12 ("if infeasible, skip and document"). Reasons:
+Cancelled by the owner: the app is for memorization and recall, not tajweed. Earlier analysis, kept for reference. Reasons it was also hard:
 - No tajweed engine code is in this repository, and this container has no model weights for it (gated and large models were not downloaded).
 - The only candidate with a usable size is Tilawa (`a0w-ep1-a0.5`, 69 MB int8). Its licence is NPL-1.2 (share-alike), which the owner has not approved. Its word tracker is TypeScript and would need a full Dart port with tests.
 - obadx muaalem (606M params, 1.2 GB fp16) is far over the size budget.
 
-To revisit: the owner decides whether NPL-1.2 is acceptable; then a Dart port of the Tilawa tracker and a golden test on the 3 demo clips.
+Not planned.
 
