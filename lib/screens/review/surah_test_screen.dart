@@ -35,6 +35,7 @@ class _SurahTestScreenState extends State<SurahTestScreen> {
   late int? _surah = widget.initialSurah;
   SurahTestCue _cue = SurahTestCue.firstWord;
   int _count = 10;
+  SurahPart _part = SurahPart.whole;
 
   List<int>? _ayahs;
   int _index = 0;
@@ -63,7 +64,7 @@ class _SurahTestScreenState extends State<SurahTestScreen> {
   void _start() {
     final s = _surah;
     if (s == null) return;
-    setState(() => _begin(SurahTest.pick(s, _count)));
+    setState(() => _begin(SurahTest.pick(s, _count, part: _part)));
   }
 
   Future<void> _answer(SurahTestAnswer a) async {
@@ -201,6 +202,18 @@ class _SurahTestScreenState extends State<SurahTestScreen> {
                   ],
                   selected: _count,
                   onChanged: (v) => setState(() => _count = v),
+                ),
+                const Gap(AppSpace.s16),
+                Text(l.surahTestPart, style: t.label),
+                const Gap(AppSpace.s8),
+                SegmentedControl<SurahPart>(
+                  segments: [
+                    Segment(SurahPart.whole, l.surahTestWhole),
+                    Segment(SurahPart.firstHalf, l.surahTestFirstHalf),
+                    Segment(SurahPart.secondHalf, l.surahTestSecondHalf),
+                  ],
+                  selected: _part,
+                  onChanged: (v) => setState(() => _part = v),
                 ),
               ],
             ),

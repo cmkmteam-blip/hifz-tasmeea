@@ -349,8 +349,9 @@ Only ideas, no code or assets copied. Status is updated as each item lands.
 - [x] **Hardest first / easiest first** sorting of the review list. Setting
       `reviewOrder` (weakest by default, hardest, easiest) uses the FSRS
       difficulty; changing it rebuilds today's plan and keeps the done items.
-- [ ] **Surah splitting:** review half a surah instead of the whole surah
-      (needs a split point per surah in the data).
+- [x] **Surah splitting:** review half a surah instead of the whole surah.
+      Done 2026-10-14: the surah test has "whole / first half / second half"
+      (halves split the ayah count, `SurahTest.rangeOf`, tested).
 - [x] **Cycle tracker:** a cycle completes once every memorized page was
       reviewed at least once (`cycleStatus`, tested). Progress shows the
       completed cycles and the share of the current one. Pending: a history
@@ -386,9 +387,10 @@ Priority 1 (high):
       offenders over time. Compare-side-by-side view for each group.
       Done: `MistakeNotebook` (pure, tested: per group, repeat offenders,
       JSON with bad-row skipping), saved in the key-value table, and the group
-      sheet logs a mistake for the ayah shown and lists the last three.
-      Pending: the repeat-offender list on screen, the wrong word (today the
-      entry has the ayah only), and a per-group note.
+      sheet logs a mistake for the ayah shown and lists the last three. The
+      repeat-offender card is on the Mutashabihat hub (451064f).
+      Pending: the wrong word (today the entry has the ayah only), and a
+      per-group note.
 
 Priority 2 (medium):
 - [~] **Loop practice:** the checker skips extra full passes of a range

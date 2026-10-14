@@ -2847,6 +2847,30 @@ abstract class L10n {
   /// **'عدد الآيات'**
   String get surahTestCount;
 
+  /// No description provided for @surahTestPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء من السورة'**
+  String get surahTestPart;
+
+  /// No description provided for @surahTestWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة كاملة'**
+  String get surahTestWhole;
+
+  /// No description provided for @surahTestFirstHalf.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصف الأول'**
+  String get surahTestFirstHalf;
+
+  /// No description provided for @surahTestSecondHalf.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصف الثاني'**
+  String get surahTestSecondHalf;
+
   /// No description provided for @surahTestStart.
   ///
   /// In ar, this message translates to:
