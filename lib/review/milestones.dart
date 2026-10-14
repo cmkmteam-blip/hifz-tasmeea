@@ -9,10 +9,14 @@ class CycleStatus {
     required this.completed,
     required this.seen,
     required this.total,
+    this.completedOn = const [],
   });
 
   /// Full cycles finished so far.
   final int completed;
+
+  /// The day each finished cycle was completed (its last review), oldest first.
+  final List<DateTime> completedOn;
 
   /// Memorized pages reviewed in the current (unfinished) cycle.
   final int seen;
@@ -32,20 +36,21 @@ CycleStatus cycleStatus(Iterable<ReviewLog> logs, Set<int> memorized) {
   }
   final ordered = [...logs]
     ..sort((a, b) => a.reviewedAt.compareTo(b.reviewedAt));
-  var completed = 0;
+  final completedOn = <DateTime>[];
   var seen = <int>{};
   for (final l in ordered) {
     if (!memorized.contains(l.unitPage)) continue;
     seen.add(l.unitPage);
     if (seen.length == memorized.length) {
-      completed++;
+      completedOn.add(l.reviewedAt);
       seen = <int>{};
     }
   }
   return CycleStatus(
-    completed: completed,
+    completed: completedOn.length,
     seen: seen.length,
     total: memorized.length,
+    completedOn: completedOn,
   );
 }
 

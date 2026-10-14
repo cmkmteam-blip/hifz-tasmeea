@@ -1131,6 +1131,12 @@ abstract class L10n {
   /// **'الدورات'**
   String get progressCycleTitle;
 
+  /// No description provided for @progressCycleHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدورات المكتملة'**
+  String get progressCycleHistory;
+
   /// No description provided for @progressCycleStatus.
   ///
   /// In ar, this message translates to:

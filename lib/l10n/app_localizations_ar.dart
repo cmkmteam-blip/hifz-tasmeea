@@ -672,6 +672,9 @@ class L10nAr extends L10n {
   String get progressCycleTitle => 'الدورات';
 
   @override
+  String get progressCycleHistory => 'تاريخ الدورات المكتملة';
+
+  @override
   String progressCycleStatus(String completed, String percent) {
     return 'أكملت $completed دورة · الدورة الحالية $percent';
   }

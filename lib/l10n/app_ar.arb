@@ -561,6 +561,8 @@
   "dayQualityFair": "مقبول",
   "dayQualityNeedsWork": "يحتاج تمرينًا",
     "progressCycleTitle": "الدورات",
+    "progressCycleHistory": "تاريخ الدورات المكتملة",
+  "@progressCycleHistory": {},
     "progressCycleStatus": "أكملت {completed} دورة · الدورة الحالية {percent}",
   "@progressCycleStatus": {"placeholders": {"completed": {"type": "String"}, "percent": {"type": "String"}}},
     "progressAchievements": "الإنجازات",

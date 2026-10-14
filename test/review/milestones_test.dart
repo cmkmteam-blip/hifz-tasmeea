@@ -17,6 +17,20 @@ void main() {
   DateTime day(int d) => t.add(Duration(days: d));
 
   group('cycles', () {
+    test('each finished cycle keeps the day it was completed', () {
+      final logs = [
+        review(1, day(0), 1),
+        review(2, day(1), 2),
+        review(3, day(2), 3), // cycle 1 done on day 2
+        review(1, day(5), 4),
+        review(2, day(6), 5),
+        review(3, day(9), 6), // cycle 2 done on day 9
+      ];
+      final s = cycleStatus(logs, {1, 2, 3});
+      expect(s.completedOn, [day(2), day(9)]);
+      expect(s.completed, 2);
+    });
+
     test('nothing memorized: no cycle', () {
       final s = cycleStatus([review(1, t)], const {});
       expect(s.total, 0);

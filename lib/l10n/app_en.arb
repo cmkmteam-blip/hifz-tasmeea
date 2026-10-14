@@ -190,6 +190,8 @@
   "dayQualityFair": "Fair",
   "dayQualityNeedsWork": "Needs practice",
     "progressCycleTitle": "Cycles",
+    "progressCycleHistory": "Completed cycles, by date",
+  "@progressCycleHistory": {},
     "progressCycleStatus": "{completed} completed · {percent} of this cycle",
   "@progressCycleStatus": {"placeholders": {"completed": {"type": "String"}, "percent": {"type": "String"}}},
     "progressAchievements": "Milestones",

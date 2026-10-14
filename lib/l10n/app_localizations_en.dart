@@ -647,6 +647,9 @@ class L10nEn extends L10n {
   String get progressCycleTitle => 'Cycles';
 
   @override
+  String get progressCycleHistory => 'Completed cycles, by date';
+
+  @override
   String progressCycleStatus(String completed, String percent) {
     return '$completed completed · $percent of this cycle';
   }

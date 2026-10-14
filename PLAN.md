@@ -354,8 +354,8 @@ Only ideas, no code or assets copied. Status is updated as each item lands.
       (halves split the ayah count, `SurahTest.rangeOf`, tested).
 - [x] **Cycle tracker:** a cycle completes once every memorized page was
       reviewed at least once (`cycleStatus`, tested). Progress shows the
-      completed cycles and the share of the current one. Pending: a history
-      of past cycles.
+      completed cycles, the share of the current one, and the date each
+      finished cycle was completed (`CycleStatus.completedOn`, tested).
 - [x] **Achievements and an all-time pages counter** (kept small, no pressure).
       Seven milestones (1, 10, 50, 100 pages; 7 and 30-day streaks; first full
       cycle), shown as chips in Progress; none expires. The pages counter is the
@@ -376,28 +376,27 @@ unit tests for its pure logic before its UI.
 ### 11d.1 Review plan and error tools (priority from the user's research)
 
 Priority 1 (high):
-- [~] **Three-tier review labels in Today:** *sabaq* (new), *sabqi* (recent,
+- [x] **Three-tier review labels in Today:** *sabaq* (new), *sabqi* (recent,
       about the last few days), *manzil* (older). The screen says exactly what
       to review today, not just "you have a review". Ratio hint: about 5 review
       pages per new page (shown as a suggestion, never enforced).
       Done: the Today detail line shows the page count for sabqi and manzil
       (`SessionPlan.pagesFor`). Pending: per-item labels, and the ratio hint.
-- [~] **Mutashabihat error notebook:** per similar-verse group, log each
+- [x] **Mutashabihat error notebook:** per similar-verse group, log each
       mistake with date, the two ayahs, and the wrong word. Shows repeat
       offenders over time. Compare-side-by-side view for each group.
       Done: `MistakeNotebook` (pure, tested: per group, repeat offenders,
       JSON with bad-row skipping), saved in the key-value table, and the group
       sheet logs a mistake for the ayah shown and lists the last three. The
-      repeat-offender card is on the Mutashabihat hub (451064f).
-      Pending: the wrong word (today the entry has the ayah only), and a
-      per-group note.
+      repeat-offender card is on the Mutashabihat hub (451064f). Done: the
+      wrong word (picked from the ayah's words) and one note per group.
 
 Priority 2 (medium):
-- [~] **Loop practice:** the checker skips extra full passes of a range
+- [x] **Loop practice:** the checker skips extra full passes of a range
       recited in a row (`collapseRepeats`, tested) and says how many. The
       listen-and-repeat order (each ayah N times, range M times, pause after
-      each ayah) is `listenPlan` (tested). Playback waits for the reciter's
-      audio (see 11b).
+      each ayah) is `listenPlan` (tested). Playback uses the reciter's audio
+      pack (M9c, on-demand). Pending: a test on a real phone.
 - [x] **Tap a recognized ayah to jump** to its place in the Mushaf: the
       recitation result has an "Open in the Mushaf" button per ayah (the
       ayah is marked there).

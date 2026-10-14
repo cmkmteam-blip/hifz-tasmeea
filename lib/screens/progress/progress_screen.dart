@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
+import '../../app/dates.dart';
 import '../../app/l10n.dart';
 import '../../models/settings.dart';
 import '../../quran_data/pages.dart';
@@ -170,6 +171,16 @@ class ProgressScreen extends StatelessWidget {
                       ),
                       style: t.body,
                     ),
+                    if (cycle.completedOn.isNotEmpty) ...[
+                      const Gap(AppSpace.s12),
+                      Text(l.progressCycleHistory, style: t.label),
+                      const Gap(AppSpace.s4),
+                      for (final d in cycle.completedOn.reversed.take(12))
+                        Text(
+                          AppDates.gregorian(context, d),
+                          style: t.caption.copyWith(color: context.colors.inkMuted),
+                        ),
+                    ],
                     const Gap(AppSpace.s16),
                     Text(l.progressAchievements, style: t.bodyStrong),
                     const Gap(AppSpace.s8),
