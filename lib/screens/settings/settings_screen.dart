@@ -323,6 +323,12 @@ class SettingsScreen extends StatelessWidget {
                 value: s.reduceMotion,
                 onChanged: (v) => s.reduceMotion = v,
               ),
+              SettingsRow(
+                icon: AppIcons.info,
+                title: l.settingsTour,
+                subtitle: l.settingsTourSub,
+                onTap: () => _replayTour(context),
+              ),
               SectionHeader(l.setSectionData),
               SettingsRow(
                 icon: AppIcons.export,
@@ -762,3 +768,10 @@ String reviewOrderLabel(L10n l, ReviewOrder o) => switch (o) {
   ReviewOrder.hardest => l.orderHardest,
   ReviewOrder.easiest => l.orderEasiest,
 };
+
+/// Shows the first-run guide again: back to the Today tab, where it starts.
+void _replayTour(BuildContext context) {
+  AppScope.read(context).tab = AppState.tabToday;
+  Settings.instance.tourDone = false;
+  Navigator.of(context).popUntil((route) => route.isFirst);
+}

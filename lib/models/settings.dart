@@ -54,6 +54,8 @@ class Settings extends ChangeNotifier {
   // --- AI Hifz & Tasmeea preferences (M2). Persisted in settings.json until
   // the M3 database takes them over. ---
   bool _onboardingDone = false;
+  // The first-run guide (lib/app/tour.dart) was finished or skipped.
+  bool _tourDone = false;
   String _language = 'ar';
   ReadingTheme _readingTheme = ReadingTheme.auto;
   PageTransition _pageTransition = PageTransition.slide;
@@ -77,6 +79,9 @@ class Settings extends ChangeNotifier {
 
   bool get onboardingDone => _onboardingDone;
   set onboardingDone(bool v) => _set(() => _onboardingDone = v);
+
+  bool get tourDone => _tourDone;
+  set tourDone(bool v) => _set(() => _tourDone = v);
 
   /// One of [appLanguages].
   String get language => _language;
@@ -276,6 +281,7 @@ class Settings extends ChangeNotifier {
       'fixedLayoutFontSize': _fixedLayoutFontSize,
       'colorMutashabihat': _colorMutashabihat,
       'onboardingDone': _onboardingDone,
+      'tourDone': _tourDone,
       'language': _language,
       'readingTheme': _readingTheme.name,
       'pageTransition': _pageTransition.name,
@@ -314,6 +320,9 @@ class Settings extends ChangeNotifier {
     // An upstream user (settings exist, no onboarding flag) still sees
     // onboarding once; their data is kept.
     _onboardingDone = json["onboardingDone"] ?? false;
+    // Saves from before the guide existed: users who finished onboarding
+    // already know the app, so they do not get the tour after an update.
+    _tourDone = json["tourDone"] ?? (json["onboardingDone"] == true);
     // A fresh install starts in the device's language when it is one of
     // ours (else Arabic); upstream users and saved choices keep theirs.
     _language =

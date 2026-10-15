@@ -737,6 +737,72 @@ class L10nHa extends L10n {
   String get listenStop => 'أوقف';
 
   @override
+  String get tourWelcomeTitle => 'أهلاً بك';
+
+  @override
+  String get tourWelcomeBody =>
+      'هذي جولة قصيرة تعرّفك على أهم أجزاء التطبيق. كل خطوة بتأشر لك على المكان، وبعدها تكمل لحالك.';
+
+  @override
+  String get tourTodayTitle => 'اليوم';
+
+  @override
+  String get tourTodayBody =>
+      'هنا خطة يومك: الحفظ الجديد والمراجعة. افتح هذي الشاشة كل يوم وتعرف شو المطلوب منك.';
+
+  @override
+  String get tourMushafTitle => 'المصحف';
+
+  @override
+  String get tourMushafBody => 'هذا هو المصحف. اضغط على تبويب المصحف لتفتحه.';
+
+  @override
+  String get tourMistakeTitle => 'تسجيل الأخطاء';
+
+  @override
+  String get tourMistakeBody =>
+      'في المصحف: اضغط ضغط مطوّل على كلمة لتسجّل خطأ فيها، أو على آية لتسمعها أو تشوف تفسيرها.';
+
+  @override
+  String get tourProgressTitle => 'التقدم';
+
+  @override
+  String get tourProgressBody =>
+      'هنا تشوف تقدمك: الأيام والإحصائيات والإنجازات. اضغط على التبويب لتفتحه.';
+
+  @override
+  String get tourMoreTitle => 'المزيد';
+
+  @override
+  String get tourMoreBody =>
+      'هنا الترديد من القارئ، والألعاب، والآيات المتشابهة، والإعدادات. اضغط على التبويب لتفتحه.';
+
+  @override
+  String get tourFinishTitle => 'انتهت الجولة';
+
+  @override
+  String get tourFinishBody =>
+      'تقدر تعيد الجولة من المزيد ← الإعدادات. بالتوفيق.';
+
+  @override
+  String get tourTapHint => 'اضغط على التبويب المحدد';
+
+  @override
+  String get tourNext => 'التالي';
+
+  @override
+  String get tourFinish => 'تم';
+
+  @override
+  String get tourSkip => 'تخطّي';
+
+  @override
+  String get settingsTour => 'جولة التطبيق';
+
+  @override
+  String get settingsTourSub => 'اعرض الجولة من جديد';
+
+  @override
   String get mushafListenAyah => 'استمع';
 
   @override

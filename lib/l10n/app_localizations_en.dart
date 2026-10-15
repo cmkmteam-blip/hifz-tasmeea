@@ -735,6 +735,73 @@ class L10nEn extends L10n {
   String get listenStop => 'Stop';
 
   @override
+  String get tourWelcomeTitle => 'Welcome';
+
+  @override
+  String get tourWelcomeBody =>
+      'A short tour of the main parts of the app. Each step points at the place, then you carry on alone.';
+
+  @override
+  String get tourTodayTitle => 'Today';
+
+  @override
+  String get tourTodayBody =>
+      'Your plan for the day: new memorization and review. Open this screen every day to see what to do.';
+
+  @override
+  String get tourMushafTitle => 'Mushaf';
+
+  @override
+  String get tourMushafBody =>
+      'This is the Mushaf. Tap the Mushaf tab to open it.';
+
+  @override
+  String get tourMistakeTitle => 'Logging mistakes';
+
+  @override
+  String get tourMistakeBody =>
+      'In the Mushaf: long-press a word to log a mistake, or an ayah to listen to it or see its meaning.';
+
+  @override
+  String get tourProgressTitle => 'Progress';
+
+  @override
+  String get tourProgressBody =>
+      'See your progress here: days, statistics and achievements. Tap the tab to open it.';
+
+  @override
+  String get tourMoreTitle => 'More';
+
+  @override
+  String get tourMoreBody =>
+      'Here: listen and repeat, games, similar verses and settings. Tap the tab to open it.';
+
+  @override
+  String get tourFinishTitle => 'All set';
+
+  @override
+  String get tourFinishBody =>
+      'You can replay the tour from More, then Settings. Good luck.';
+
+  @override
+  String get tourTapHint => 'Tap the highlighted tab';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourFinish => 'Done';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get settingsTour => 'App tour';
+
+  @override
+  String get settingsTourSub => 'Show the tour again';
+
+  @override
   String get mushafListenAyah => 'Listen';
 
   @override

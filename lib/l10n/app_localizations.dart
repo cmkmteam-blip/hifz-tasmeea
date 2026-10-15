@@ -1287,6 +1287,126 @@ abstract class L10n {
   /// **'أوقف'**
   String get listenStop;
 
+  /// No description provided for @tourWelcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك'**
+  String get tourWelcomeTitle;
+
+  /// No description provided for @tourWelcomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذي جولة قصيرة تعرّفك على أهم أجزاء التطبيق. كل خطوة بتأشر لك على المكان، وبعدها تكمل لحالك.'**
+  String get tourWelcomeBody;
+
+  /// No description provided for @tourTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get tourTodayTitle;
+
+  /// No description provided for @tourTodayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنا خطة يومك: الحفظ الجديد والمراجعة. افتح هذي الشاشة كل يوم وتعرف شو المطلوب منك.'**
+  String get tourTodayBody;
+
+  /// No description provided for @tourMushafTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get tourMushafTitle;
+
+  /// No description provided for @tourMushafBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا هو المصحف. اضغط على تبويب المصحف لتفتحه.'**
+  String get tourMushafBody;
+
+  /// No description provided for @tourMistakeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الأخطاء'**
+  String get tourMistakeTitle;
+
+  /// No description provided for @tourMistakeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'في المصحف: اضغط ضغط مطوّل على كلمة لتسجّل خطأ فيها، أو على آية لتسمعها أو تشوف تفسيرها.'**
+  String get tourMistakeBody;
+
+  /// No description provided for @tourProgressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدم'**
+  String get tourProgressTitle;
+
+  /// No description provided for @tourProgressBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنا تشوف تقدمك: الأيام والإحصائيات والإنجازات. اضغط على التبويب لتفتحه.'**
+  String get tourProgressBody;
+
+  /// No description provided for @tourMoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get tourMoreTitle;
+
+  /// No description provided for @tourMoreBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنا الترديد من القارئ، والألعاب، والآيات المتشابهة، والإعدادات. اضغط على التبويب لتفتحه.'**
+  String get tourMoreBody;
+
+  /// No description provided for @tourFinishTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الجولة'**
+  String get tourFinishTitle;
+
+  /// No description provided for @tourFinishBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعيد الجولة من المزيد ← الإعدادات. بالتوفيق.'**
+  String get tourFinishBody;
+
+  /// No description provided for @tourTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على التبويب المحدد'**
+  String get tourTapHint;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get tourNext;
+
+  /// No description provided for @tourFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get tourFinish;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي'**
+  String get tourSkip;
+
+  /// No description provided for @settingsTour.
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة التطبيق'**
+  String get settingsTour;
+
+  /// No description provided for @settingsTourSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الجولة من جديد'**
+  String get settingsTourSub;
+
   /// No description provided for @mushafListenAyah.
   ///
   /// In ar, this message translates to:

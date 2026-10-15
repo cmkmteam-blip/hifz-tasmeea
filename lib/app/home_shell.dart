@@ -8,8 +8,10 @@ import '../screens/more/more_screen.dart';
 import '../screens/progress/progress_screen.dart';
 import '../screens/today/today_screen.dart';
 import '../ui/components/components.dart';
+import '../ui/components/tour_overlay.dart';
 import 'app_state.dart';
 import 'l10n.dart';
+import 'tour.dart';
 
 /// Height of the floating bottom navigation pill, excluding the system inset.
 const double kNavHeight = 60;
@@ -34,6 +36,16 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   bool _readerChrome = true;
 
+  /// The first-run guide: the current step (index into [tourSteps]), or null
+  /// when the guide is not running.
+  int? _tourStep;
+
+  /// Where the current step's control is on screen (null: none to point at).
+  Rect? _tourRect;
+
+  /// One key per bottom tab, to find where its control is drawn.
+  final _navKeys = List.generate(4, (_) => GlobalKey());
+
   /// The reader is built on first visit and then kept alive.
   bool _readerBuilt = false;
   int? _lastTab;
@@ -55,7 +67,53 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     Settings.instance.addListener(_onSettings);
+    if (!Settings.instance.tourDone) _tourStep = 0;
   }
+
+  void _nextTourStep() {
+    final step = _tourStep;
+    if (step == null) return;
+    if (step + 1 >= tourSteps.length) {
+      _finishTour();
+    } else {
+      setState(() => _tourStep = step + 1);
+    }
+  }
+
+  void _finishTour() {
+    Settings.instance.tourDone = true;
+    setState(() {
+      _tourStep = null;
+      _tourRect = null;
+    });
+  }
+
+  /// Finds the bottom-tab control of [tab] on screen, after this frame.
+  void _refreshTourRect(int? tab) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Rect? rect;
+      if (tab != null) {
+        final box =
+            _navKeys[tab].currentContext?.findRenderObject() as RenderBox?;
+        if (box != null && box.hasSize) {
+          rect = box.localToGlobal(Offset.zero) & box.size;
+        }
+      }
+      if (rect != _tourRect) setState(() => _tourRect = rect);
+    });
+  }
+
+  /// The title and body of a step, from its strings.
+  (String, String) _tourText(L10n l, String id) => switch (id) {
+    'welcome' => (l.tourWelcomeTitle, l.tourWelcomeBody),
+    'today' => (l.tourTodayTitle, l.tourTodayBody),
+    'mushaf' => (l.tourMushafTitle, l.tourMushafBody),
+    'mistake' => (l.tourMistakeTitle, l.tourMistakeBody),
+    'progress' => (l.tourProgressTitle, l.tourProgressBody),
+    'more' => (l.tourMoreTitle, l.tourMoreBody),
+    _ => (l.tourFinishTitle, l.tourFinishBody),
+  };
 
   @override
   void dispose() {
@@ -68,6 +126,10 @@ class _HomeShellState extends State<HomeShell> {
   void _onSettings() {
     final teacher = Settings.instance.teacherMode;
     if (teacher != _teacher && mounted) setState(() => _teacher = teacher);
+    // Replaying the guide from Settings turns the flag back off.
+    if (!Settings.instance.tourDone && _tourStep == null && mounted) {
+      setState(() => _tourStep = 0);
+    }
   }
 
   @override
@@ -80,6 +142,16 @@ class _HomeShellState extends State<HomeShell> {
     // Teacher mode: the halaqa takes the Progress slot (PLAN 4.2).
     final teacher = Settings.instance.teacherMode;
     _syncWakelock(app.tab);
+
+    // A step that waits for a tap moves on when that tab opens.
+    final step = _tourStep;
+    if (step != null && tourSteps[step].isDoneBy(app.tab)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _tourStep == step) _nextTourStep();
+      });
+    }
+    final tourNow = step == null ? null : tourSteps[step];
+    if (step != null) _refreshTourRect(tourNow?.tab);
 
     Widget padded(Widget child) => MediaQuery(
       data: mq.copyWith(
@@ -153,6 +225,7 @@ class _HomeShellState extends State<HomeShell> {
                         children: [
                           for (var i = 0; i < destinations.length; i++)
                             Expanded(
+                              key: _navKeys[i],
                               child: _NavItem(
                                 icon:
                                     app.tab == i
@@ -170,6 +243,33 @@ class _HomeShellState extends State<HomeShell> {
                 ),
               ),
             ),
+
+            if (step != null && tourNow != null)
+              Positioned.fill(
+                child: Builder(
+                  builder: (context) {
+                    final l = context.l10n;
+                    final (title, body) = _tourText(l, tourNow.id);
+                    final last = step == tourSteps.length - 1;
+                    return TourOverlay(
+                      index: step,
+                      total: tourSteps.length,
+                      title: title,
+                      body: body,
+                      skipLabel: l.tourSkip,
+                      bottomReserve: kNavReserve + mq.padding.bottom,
+                      hint: tourNow.waitsForTap ? l.tourTapHint : null,
+                      target: _tourRect,
+                      nextLabel:
+                          tourNow.waitsForTap
+                              ? null
+                              : (last ? l.tourFinish : l.tourNext),
+                      onNext: tourNow.waitsForTap ? null : _nextTourStep,
+                      onSkip: _finishTour,
+                    );
+                  },
+                ),
+              ),
           ],
         ),
       ),
