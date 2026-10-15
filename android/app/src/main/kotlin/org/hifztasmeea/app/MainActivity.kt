@@ -1,9 +1,9 @@
 package org.hifztasmeea.app
 
-import com.google.android.play.core.assetpack.AssetPackManagerFactory
-import com.google.android.play.core.assetpack.AssetPackState
-import com.google.android.play.core.assetpack.AssetPackStateUpdateListener
-import com.google.android.play.core.assetpack.model.AssetPackStatus
+import com.google.android.play.core.assetpacks.AssetPackManagerFactory
+import com.google.android.play.core.assetpacks.AssetPackState
+import com.google.android.play.core.assetpacks.AssetPackStateUpdateListener
+import com.google.android.play.core.assetpacks.model.AssetPackStatus
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
