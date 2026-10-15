@@ -32,6 +32,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.mutashabih,
     required this.hint,
     required this.pointer,
+    required this.pointerRim,
     required this.scrim,
   });
 
@@ -54,6 +55,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The first-run guide's marker: the blue dot that shows where to press.
   final Color pointer;
 
+  /// The ring around the pointer dot, so it shows on any background.
+  final Color pointerRim;
+
   /// Behind sheets and dialogs.
   final Color scrim;
 
@@ -74,6 +78,7 @@ class AppColors extends ThemeExtension<AppColors> {
     mutashabih: Color(0xFF5B5FA8),
     hint: Color(0xFF7A6F5A),
     pointer: Color(0xFF1E3A8A),
+    pointerRim: Color(0xFFFFFFFF),
     scrim: Color(0x661E2A26),
   );
 
@@ -95,6 +100,7 @@ class AppColors extends ThemeExtension<AppColors> {
     mutashabih: Color(0xFFA9ACF2),
     hint: Color(0xFFBDB29A),
     pointer: Color(0xFF1E3A8A),
+    pointerRim: Color(0xFFFFFFFF),
     scrim: Color(0x99000000),
   );
 
@@ -117,6 +123,7 @@ class AppColors extends ThemeExtension<AppColors> {
     mutashabih: Color(0xFF5B5FA8),
     hint: Color(0xFF6E6250),
     pointer: Color(0xFF1E3A8A),
+    pointerRim: Color(0xFFFFFFFF),
     scrim: Color(0x663B2F22),
   );
 
@@ -143,6 +150,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? mutashabih,
     Color? hint,
     Color? pointer,
+    Color? pointerRim,
     Color? scrim,
   }) {
     return AppColors(
@@ -162,6 +170,7 @@ class AppColors extends ThemeExtension<AppColors> {
       mutashabih: mutashabih ?? this.mutashabih,
       hint: hint ?? this.hint,
       pointer: pointer ?? this.pointer,
+      pointerRim: pointerRim ?? this.pointerRim,
       scrim: scrim ?? this.scrim,
     );
   }
@@ -187,6 +196,7 @@ class AppColors extends ThemeExtension<AppColors> {
       mutashabih: l(mutashabih, other.mutashabih),
       hint: l(hint, other.hint),
       pointer: l(pointer, other.pointer),
+      pointerRim: l(pointerRim, other.pointerRim),
       scrim: l(scrim, other.scrim),
     );
   }
