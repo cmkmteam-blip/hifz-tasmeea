@@ -735,70 +735,71 @@ class L10nTr extends L10n {
   String get listenStop => 'أوقف';
 
   @override
-  String get tourWelcomeTitle => 'أهلاً بك';
+  String get tourWelcomeTitle => 'Hoş geldiniz';
 
   @override
   String get tourWelcomeBody =>
-      'هذي جولة قصيرة تعرّفك على أهم أجزاء التطبيق. كل خطوة بتأشر لك على المكان، وبعدها تكمل لحالك.';
+      'Uygulamanın ana bölümlerini tanıtan kısa bir tur. Her adım yeri gösterir, sonra kendi başınıza devam edersiniz.';
 
   @override
-  String get tourTodayTitle => 'اليوم';
+  String get tourTodayTitle => 'Bugün';
 
   @override
   String get tourTodayBody =>
-      'هنا خطة يومك: الحفظ الجديد والمراجعة. افتح هذي الشاشة كل يوم وتعرف شو المطلوب منك.';
+      'Günlük planınız: yeni ezber ve tekrar. Ne yapmanız gerektiğini görmek için bu ekranı her gün açın.';
 
   @override
-  String get tourMushafTitle => 'المصحف';
+  String get tourMushafTitle => 'Mushaf';
 
   @override
-  String get tourMushafBody => 'هذا هو المصحف. اضغط على تبويب المصحف لتفتحه.';
+  String get tourMushafBody =>
+      'Bu Mushaf\'tır. Açmak için Mushaf sekmesine dokunun.';
 
   @override
-  String get tourMistakeTitle => 'تسجيل الأخطاء';
+  String get tourMistakeTitle => 'Hataları kaydetme';
 
   @override
   String get tourMistakeBody =>
-      'في المصحف: اضغط ضغط مطوّل على كلمة لتسجّل خطأ فيها، أو على آية لتسمعها أو تشوف تفسيرها.';
+      'Mushaf\'ta: bir kelimeye uzun basarak hata kaydedin, bir ayete uzun basarak dinleyin veya anlamını görün.';
 
   @override
-  String get tourProgressTitle => 'التقدم';
+  String get tourProgressTitle => 'İlerleme';
 
   @override
   String get tourProgressBody =>
-      'هنا تشوف تقدمك: الأيام والإحصائيات والإنجازات. اضغط على التبويب لتفتحه.';
+      'İlerlemenizi burada görün: günler, istatistikler ve başarılar. Açmak için sekmeye dokunun.';
 
   @override
-  String get tourMoreTitle => 'المزيد';
+  String get tourMoreTitle => 'Diğer';
 
   @override
   String get tourMoreBody =>
-      'هنا الترديد من القارئ، والألعاب، والآيات المتشابهة، والإعدادات. اضغط على التبويب لتفتحه.';
+      'Burada: dinle ve tekrarla, oyunlar, benzer ayetler ve ayarlar. Açmak için sekmeye dokunun.';
 
   @override
-  String get tourFinishTitle => 'انتهت الجولة';
+  String get tourFinishTitle => 'Tamamlandı';
 
   @override
   String get tourFinishBody =>
-      'تقدر تعيد الجولة من المزيد ← الإعدادات. بالتوفيق.';
+      'Turu Diğer, sonra Ayarlar\'dan yeniden açabilirsiniz. Başarılar.';
 
   @override
-  String get tourTapHint => 'اضغط على التبويب المحدد';
+  String get tourTapHint => 'Vurgulanan sekmeye dokunun';
 
   @override
-  String get tourNext => 'التالي';
+  String get tourNext => 'İleri';
 
   @override
-  String get tourFinish => 'تم';
+  String get tourFinish => 'Tamam';
 
   @override
-  String get tourSkip => 'تخطّي';
+  String get tourSkip => 'Atla';
 
   @override
-  String get settingsTour => 'جولة التطبيق';
+  String get settingsTour => 'Uygulama turu';
 
   @override
-  String get settingsTourSub => 'اعرض الجولة من جديد';
+  String get settingsTourSub => 'Turu yeniden göster';
 
   @override
   String get mushafListenAyah => 'استمع';

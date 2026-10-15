@@ -736,70 +736,71 @@ class L10nUr extends L10n {
   String get listenStop => 'أوقف';
 
   @override
-  String get tourWelcomeTitle => 'أهلاً بك';
+  String get tourWelcomeTitle => 'خوش آمدید';
 
   @override
   String get tourWelcomeBody =>
-      'هذي جولة قصيرة تعرّفك على أهم أجزاء التطبيق. كل خطوة بتأشر لك على المكان، وبعدها تكمل لحالك.';
+      'یہ ایپ کے اہم حصوں کا مختصر دورہ ہے۔ ہر قدم آپ کو جگہ دکھائے گا، پھر آپ خود آگے بڑھیں گے۔';
 
   @override
-  String get tourTodayTitle => 'اليوم';
+  String get tourTodayTitle => 'آج';
 
   @override
   String get tourTodayBody =>
-      'هنا خطة يومك: الحفظ الجديد والمراجعة. افتح هذي الشاشة كل يوم وتعرف شو المطلوب منك.';
+      'آپ کا آج کا منصوبہ: نیا حفظ اور دہرائی۔ روزانہ یہ اسکرین کھولیں تاکہ معلوم ہو کیا کرنا ہے۔';
 
   @override
-  String get tourMushafTitle => 'المصحف';
+  String get tourMushafTitle => 'مصحف';
 
   @override
-  String get tourMushafBody => 'هذا هو المصحف. اضغط على تبويب المصحف لتفتحه.';
+  String get tourMushafBody =>
+      'یہ مصحف ہے۔ اسے کھولنے کے لیے مصحف والا ٹیب دبائیں۔';
 
   @override
-  String get tourMistakeTitle => 'تسجيل الأخطاء';
+  String get tourMistakeTitle => 'غلطیاں درج کریں';
 
   @override
   String get tourMistakeBody =>
-      'في المصحف: اضغط ضغط مطوّل على كلمة لتسجّل خطأ فيها، أو على آية لتسمعها أو تشوف تفسيرها.';
+      'مصحف میں: کوئی لفظ دیر تک دبائیں تو غلطی درج ہوگی، اور کوئی آیت دیر تک دبائیں تو اسے سنیں یا اس کا مطلب دیکھیں۔';
 
   @override
-  String get tourProgressTitle => 'التقدم';
+  String get tourProgressTitle => 'پیش رفت';
 
   @override
   String get tourProgressBody =>
-      'هنا تشوف تقدمك: الأيام والإحصائيات والإنجازات. اضغط على التبويب لتفتحه.';
+      'یہاں اپنی پیش رفت دیکھیں: دن، اعداد و شمار اور کامیابیاں۔ کھولنے کے لیے ٹیب دبائیں۔';
 
   @override
-  String get tourMoreTitle => 'المزيد';
+  String get tourMoreTitle => 'مزید';
 
   @override
   String get tourMoreBody =>
-      'هنا الترديد من القارئ، والألعاب، والآيات المتشابهة، والإعدادات. اضغط على التبويب لتفتحه.';
+      'یہاں: سنیں اور دہرائیں، کھیل، ملتی جلتی آیات اور ترتیبات۔ کھولنے کے لیے ٹیب دبائیں۔';
 
   @override
-  String get tourFinishTitle => 'انتهت الجولة';
+  String get tourFinishTitle => 'تیار ہیں';
 
   @override
   String get tourFinishBody =>
-      'تقدر تعيد الجولة من المزيد ← الإعدادات. بالتوفيق.';
+      'مزید ← ترتیبات سے یہ دورہ دوبارہ دیکھ سکتے ہیں۔ کامیابی کی دعا۔';
 
   @override
-  String get tourTapHint => 'اضغط على التبويب المحدد';
+  String get tourTapHint => 'نمایاں ٹیب دبائیں';
 
   @override
-  String get tourNext => 'التالي';
+  String get tourNext => 'آگے';
 
   @override
-  String get tourFinish => 'تم';
+  String get tourFinish => 'ہو گیا';
 
   @override
-  String get tourSkip => 'تخطّي';
+  String get tourSkip => 'چھوڑیں';
 
   @override
-  String get settingsTour => 'جولة التطبيق';
+  String get settingsTour => 'ایپ کا دورہ';
 
   @override
-  String get settingsTourSub => 'اعرض الجولة من جديد';
+  String get settingsTourSub => 'دورہ دوبارہ دکھائیں';
 
   @override
   String get mushafListenAyah => 'استمع';

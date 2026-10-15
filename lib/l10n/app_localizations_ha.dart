@@ -737,70 +737,71 @@ class L10nHa extends L10n {
   String get listenStop => 'أوقف';
 
   @override
-  String get tourWelcomeTitle => 'أهلاً بك';
+  String get tourWelcomeTitle => 'Barka da zuwa';
 
   @override
   String get tourWelcomeBody =>
-      'هذي جولة قصيرة تعرّفك على أهم أجزاء التطبيق. كل خطوة بتأشر لك على المكان، وبعدها تكمل لحالك.';
+      'Wannan ɗan rangadi ne na manyan sassan manhaja. Kowane mataki zai nuna wurin, sannan ka ci gaba da kanka.';
 
   @override
-  String get tourTodayTitle => 'اليوم';
+  String get tourTodayTitle => 'Yau';
 
   @override
   String get tourTodayBody =>
-      'هنا خطة يومك: الحفظ الجديد والمراجعة. افتح هذي الشاشة كل يوم وتعرف شو المطلوب منك.';
+      'Shirin kwanakinka: sabon haddacewa da maimaitawa. Buɗe wannan shafi kowace rana don ganin abin da za ka yi.';
 
   @override
-  String get tourMushafTitle => 'المصحف';
+  String get tourMushafTitle => 'Mushaf';
 
   @override
-  String get tourMushafBody => 'هذا هو المصحف. اضغط على تبويب المصحف لتفتحه.';
+  String get tourMushafBody =>
+      'Wannan shi ne Mushaf. Taɓa maɓallin Mushaf don buɗe shi.';
 
   @override
-  String get tourMistakeTitle => 'تسجيل الأخطاء';
+  String get tourMistakeTitle => 'Rubuta kurakurai';
 
   @override
   String get tourMistakeBody =>
-      'في المصحف: اضغط ضغط مطوّل على كلمة لتسجّل خطأ فيها، أو على آية لتسمعها أو تشوف تفسيرها.';
+      'A Mushaf: riƙe kalma na daɗewa don rubuta kuskure, ko aya don saurara ko ganin ma\'anarta.';
 
   @override
-  String get tourProgressTitle => 'التقدم';
+  String get tourProgressTitle => 'Ci gaba';
 
   @override
   String get tourProgressBody =>
-      'هنا تشوف تقدمك: الأيام والإحصائيات والإنجازات. اضغط على التبويب لتفتحه.';
+      'Nan kake ganin ci gabanka: kwanaki, ƙididdiga da nasarori. Taɓa maɓallin don buɗe shi.';
 
   @override
-  String get tourMoreTitle => 'المزيد';
+  String get tourMoreTitle => 'Ƙari';
 
   @override
   String get tourMoreBody =>
-      'هنا الترديد من القارئ، والألعاب، والآيات المتشابهة، والإعدادات. اضغط على التبويب لتفتحه.';
+      'Nan: saurara da maimaitawa, wasanni, ayoyi masu kama da juna, da saitunan. Taɓa maɓallin don buɗe shi.';
 
   @override
-  String get tourFinishTitle => 'انتهت الجولة';
+  String get tourFinishTitle => 'An gama';
 
   @override
   String get tourFinishBody =>
-      'تقدر تعيد الجولة من المزيد ← الإعدادات. بالتوفيق.';
+      'Za ka iya sake kallon rangadin daga Ƙari, sannan Saituna. Sa\'a.';
 
   @override
-  String get tourTapHint => 'اضغط على التبويب المحدد';
+  String get tourTapHint => 'Taɓa maɓallin da aka haskaka';
 
   @override
-  String get tourNext => 'التالي';
+  String get tourNext => 'Gaba';
 
   @override
-  String get tourFinish => 'تم';
+  String get tourFinish => 'An gama';
 
   @override
-  String get tourSkip => 'تخطّي';
+  String get tourSkip => 'Tsallake';
 
   @override
-  String get settingsTour => 'جولة التطبيق';
+  String get settingsTour => 'Rangadin manhaja';
 
   @override
-  String get settingsTourSub => 'اعرض الجولة من جديد';
+  String get settingsTourSub => 'Nuna rangadin kuma';
 
   @override
   String get mushafListenAyah => 'استمع';
