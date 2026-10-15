@@ -149,7 +149,9 @@ class _TourLayer extends StatelessWidget {
             title: title,
             body: body,
             skipLabel: l.tourSkip,
-            bottomReserve: _navReserve + MediaQuery.paddingOf(context).bottom,
+            // Lifted so the pulsing dot above the bar stays visible.
+            bottomReserve:
+                _navReserve + 40 + MediaQuery.paddingOf(context).bottom,
             hint: step.waitsForAction ? l.tourTapHint : null,
             target: controller.rect,
             pointer: step.target != TourTarget.none,
