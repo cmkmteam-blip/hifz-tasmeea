@@ -222,7 +222,7 @@ class _PulseDotState extends State<_PulseDot>
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFFFFFFF), width: 2.5),
+        border: Border.all(color: context.colors.onPrimary, width: 2.5),
         boxShadow: [
           BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 12),
         ],
