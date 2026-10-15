@@ -149,12 +149,16 @@ class _TourLayer extends StatelessWidget {
             title: title,
             body: body,
             skipLabel: l.tourSkip,
-            // Lifted so the pulsing dot above the bar stays visible.
+            // Lifted so the card never covers the bar or the Settings row.
             bottomReserve:
                 _navReserve + 40 + MediaQuery.paddingOf(context).bottom,
             hint: step.waitsForAction ? l.tourTapHint : null,
             target: controller.rect,
-            pointer: step.target != TourTarget.none,
+            // The blue dot marks the tab in a "tap it" step, and the Next
+            // button in every other step (after the tap, it moves there).
+            pointer: step.waitsForAction && step.target != TourTarget.none,
+            showNextPointer:
+                !step.waitsForAction && step.target != TourTarget.none,
             nextLabel:
                 step.waitsForAction ? null : (last ? l.tourFinish : l.tourNext),
             onNext: step.waitsForAction ? null : controller.next,

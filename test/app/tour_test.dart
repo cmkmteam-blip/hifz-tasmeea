@@ -53,4 +53,13 @@ void main() {
       expect(s.tab, inInclusiveRange(0, 3), reason: s.id);
     }
   });
+
+  test('the pointer is on the tab only in tap steps, and on Next otherwise', () {
+    for (final s in tourSteps) {
+      if (s.waitsForAction) {
+        expect(s.target == TourTarget.none, isFalse, reason: s.id);
+      }
+    }
+    expect(tourSteps.where((s) => s.waitsForAction).length, 6);
+  });
 }

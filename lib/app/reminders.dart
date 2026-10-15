@@ -134,7 +134,8 @@ class Reminders {
       final l = lookupL10n(Locale(language));
       final arabic = language == 'ar';
       String n(int v) => AppNumbers.digits('$v', arabic: arabic);
-      const slots = ReminderPlanner.horizonDays * ReminderPlanner.maxTimesPerDay;
+      const slots =
+          ReminderPlanner.horizonDays * ReminderPlanner.maxTimesPerDay;
       for (var i = 0; i < slots; i++) {
         await _plugin.cancel(id: _firstId + i);
       }

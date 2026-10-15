@@ -73,7 +73,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hesitation: Color(0xFFC9852B),
     mutashabih: Color(0xFF5B5FA8),
     hint: Color(0xFF7A6F5A),
-    pointer: Color(0xFF2563EB),
+    pointer: Color(0xFF1E3A8A),
     scrim: Color(0x661E2A26),
   );
 
@@ -94,7 +94,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hesitation: Color(0xFFE5AE5F),
     mutashabih: Color(0xFFA9ACF2),
     hint: Color(0xFFBDB29A),
-    pointer: Color(0xFF7DB3FF),
+    pointer: Color(0xFF1E3A8A),
     scrim: Color(0x99000000),
   );
 
@@ -116,7 +116,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hesitation: Color(0xFFC9852B),
     mutashabih: Color(0xFF5B5FA8),
     hint: Color(0xFF6E6250),
-    pointer: Color(0xFF2563EB),
+    pointer: Color(0xFF1E3A8A),
     scrim: Color(0x663B2F22),
   );
 

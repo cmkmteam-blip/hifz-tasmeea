@@ -14,6 +14,7 @@ enum WordState {
   asrCorrect,
   asrMissing,
   asrSubstituted,
+
   /// A near miss the recognizer may have got wrong; not a mistake until
   /// the student confirms it (PLAN 11d.1).
   asrDoubt,

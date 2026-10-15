@@ -19,6 +19,7 @@ class TourOverlay extends StatelessWidget {
     this.target,
     this.pointer = false,
     this.nextLabel,
+    this.showNextPointer = false,
     this.onNext,
     this.onSkip,
   });
@@ -44,6 +45,9 @@ class TourOverlay extends StatelessWidget {
 
   /// Set for steps the student moves past with a button.
   final String? nextLabel;
+
+  /// After the student did the tap, the pointer moves to the Next button.
+  final bool showNextPointer;
   final VoidCallback? onNext;
   final VoidCallback? onSkip;
 
@@ -82,7 +86,7 @@ class TourOverlay extends StatelessWidget {
           ),
         ),
         ...blockers,
-        if (pointer && target != null)
+        if (pointer && target != null && !showNextPointer)
           Positioned(
             left: target!.center.dx - 9,
             top: target!.top - 30,
@@ -119,9 +123,18 @@ class TourOverlay extends StatelessWidget {
                     if (nextLabel != null && onNext != null) ...[
                       const Gap(AppSpace.s8),
                       Expanded(
-                        child: PrimaryButton(
-                          label: nextLabel!,
-                          onPressed: onNext,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            PrimaryButton(label: nextLabel!, onPressed: onNext),
+                            if (showNextPointer)
+                              const Positioned(
+                                top: -26,
+                                left: 0,
+                                right: 0,
+                                child: Center(child: _PulseDot()),
+                              ),
+                          ],
                         ),
                       ),
                     ],
@@ -204,14 +217,14 @@ class _PulseDotState extends State<_PulseDot>
     final color = context.colors.pointer;
     final still = MediaQuery.disableAnimationsOf(context);
     final dot = Container(
-      width: 18,
-      height: 18,
+      width: 20,
+      height: 20,
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: context.colors.surface, width: 2),
+        border: Border.all(color: const Color(0xFFFFFFFF), width: 2.5),
         boxShadow: [
-          BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 10),
+          BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 12),
         ],
       ),
     );
@@ -219,10 +232,8 @@ class _PulseDotState extends State<_PulseDot>
     return AnimatedBuilder(
       animation: _c,
       builder:
-          (context, child) => Transform.scale(
-            scale: 0.85 + 0.25 * _c.value,
-            child: child,
-          ),
+          (context, child) =>
+              Transform.scale(scale: 0.85 + 0.25 * _c.value, child: child),
       child: dot,
     );
   }
