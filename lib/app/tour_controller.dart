@@ -169,13 +169,16 @@ class _TourLayer extends StatelessWidget {
 /// The title and body of a step, from its strings.
 (String, String) tourTextFor(L10n l, String id) => switch (id) {
   'welcome' => (l.tourWelcomeTitle, l.tourWelcomeBody),
-  'tapMushaf' || 'mushafTools' => (l.tourMushafTitle, l.tourMushafBody),
+  'tapMushaf' => (l.tourMushafTitle, l.tourMushafBody),
+  'mushafTools' => (l.tourMushafToolsTitle, l.tourMushafToolsBody),
   'mistake' => (l.tourMistakeTitle, l.tourMistakeBody),
-  'tapToday' || 'todayPlan' => (l.tourTodayTitle, l.tourTodayBody),
+  'tapToday' => (l.tourTodayTitle, l.tourTodayBody),
+  'todayPlan' => (l.tourTodayPlanTitle, l.tourTodayPlanBody),
   'todayReview' => (l.tourTodayReviewTitle, l.tourTodayReviewBody),
-  'tapProgress' ||
-  'progressDetails' => (l.tourProgressTitle, l.tourProgressBody),
-  'tapMore' || 'moreStudy' => (l.tourMoreTitle, l.tourMoreBody),
+  'tapProgress' => (l.tourProgressTitle, l.tourProgressBody),
+  'progressDetails' => (l.tourProgressDetailsTitle, l.tourProgressDetailsBody),
+  'tapMore' => (l.tourMoreTitle, l.tourMoreBody),
+  'moreStudy' => (l.tourMoreStudyTitle, l.tourMoreStudyBody),
   'tapSettings' => (l.tourTapSettingsTitle, l.tourTapSettingsBody),
   'settingsTranslation' => (
     l.tourSettingsTranslationTitle,
