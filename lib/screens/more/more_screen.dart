@@ -16,6 +16,7 @@ import '../halaqa/halaqa_screen.dart';
 import '../mutashabihat/mutashabihat_screen.dart';
 import '../practice/practice_picker_screen.dart';
 import '../review/surah_test_screen.dart';
+import '../../app/tour_controller.dart';
 import '../settings/settings_screen.dart';
 import '../tasmee/tasmee_screen.dart';
 
@@ -172,17 +173,22 @@ class MoreScreen extends StatelessWidget {
             onTap: () => _search(context),
           ),
           SectionHeader(l.moreSectionApp),
-          _MoreRow(
-            icon: AppIcons.settings,
-            title: l.moreSettings,
-            onTap:
-                () => Navigator.of(context).push(
+          KeyedSubtree(
+            key: TourController.instance.settingsKey,
+            child: _MoreRow(
+              icon: AppIcons.settings,
+              title: l.moreSettings,
+              onTap: () {
+                TourController.instance.onEvent('settingsOpened');
+                Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder:
                         (_) =>
                             AppScope(state: app, child: const SettingsScreen()),
                   ),
-                ),
+                );
+              },
+            ),
           ),
           _MoreRow(
             icon: AppIcons.info,

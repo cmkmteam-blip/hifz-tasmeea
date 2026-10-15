@@ -784,7 +784,7 @@ class L10nEn extends L10n {
       'You can replay the tour from More, then Settings. Good luck.';
 
   @override
-  String get tourTapHint => 'Tap the highlighted tab';
+  String get tourTapHint => 'Tap the highlighted spot';
 
   @override
   String get tourNext => 'Next';
@@ -2117,4 +2117,67 @@ class L10nEn extends L10n {
 
   @override
   String get onbGoTodayTab => 'Open Today';
+
+  @override
+  String get tourTodayPlanTitle => 'New memorization';
+
+  @override
+  String get tourTodayPlanBody =>
+      'The first card is today\'s new memorization. Tap it to see the ayahs. After you memorize, tap \"I memorized it\" to record it.';
+
+  @override
+  String get tourTodayReviewTitle => 'Review';
+
+  @override
+  String get tourTodayReviewBody =>
+      'Below it, review is sorted by priority. Change the order in Settings: weakest first, hardest, or easiest. After each page, rate yourself.';
+
+  @override
+  String get tourMushafToolsTitle => 'Mushaf tools';
+
+  @override
+  String get tourMushafToolsBody =>
+      'At the top of the Mushaf: search, text size, bookmarks and the index. Change the page look in Settings.';
+
+  @override
+  String get tourProgressDetailsTitle => 'Your progress';
+
+  @override
+  String get tourProgressDetailsBody =>
+      'The calendar colors each day by session quality. Cycles and achievements are below. The more you review, the more you grow.';
+
+  @override
+  String get tourMoreStudyTitle => 'Study tools';
+
+  @override
+  String get tourMoreStudyBody =>
+      'Here: Halaqa (for a teacher, or to send your record), recitation check, listen and repeat, games, similar verses, marked ayahs, bookmarks and a quick quiz.';
+
+  @override
+  String get tourMoreSettingsTitle => 'Settings';
+
+  @override
+  String get tourMoreSettingsBody =>
+      'In Settings you change: appearance and language, the Mushaf layout, daily review time, the reminder, and back up your data. You can replay this tour from there.';
+
+  @override
+  String get tourTapSettingsTitle => 'Settings';
+
+  @override
+  String get tourTapSettingsBody =>
+      'Tap Settings to open it. Here you can change everything.';
+
+  @override
+  String get tourSettingsTranslationTitle => 'Translation and tafsir';
+
+  @override
+  String get tourSettingsTranslationBody =>
+      'Tap Translation and choose the ayah\'s meaning in your language. It appears when you long-press an ayah in the Mushaf.';
+
+  @override
+  String get tourSettingsTeacherTitle => 'Teacher mode';
+
+  @override
+  String get tourSettingsTeacherBody =>
+      'If you are a teacher, turn on Teacher mode: Halaqa takes the place of Progress, and you follow your students and grade their recitation.';
 }

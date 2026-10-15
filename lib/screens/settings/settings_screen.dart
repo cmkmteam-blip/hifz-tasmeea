@@ -17,6 +17,7 @@ import '../../review/recall.dart';
 import '../../review/session_builder.dart' show ReviewOrder;
 import '../onboarding/memorized_selector.dart';
 import '../review/review_session_screen.dart' show recallModeLabel;
+import '../../app/tour_controller.dart';
 import '../onboarding/onboarding_flow.dart';
 
 /// Settings (PLAN 4.6), grouped: appearance, mushaf, review, comfort,
@@ -176,26 +177,31 @@ class SettingsScreen extends StatelessWidget {
                 value: s.colorMutashabihat,
                 onChanged: (v) => s.colorMutashabihat = v,
               ),
-              SettingsRow(
-                icon: AppIcons.language,
-                title: l.setTranslation,
-                value:
-                    s.translationFile.isEmpty
-                        ? l.setTranslationDefault
-                        : s.translationFile.split(Platform.pathSeparator).last,
-                onTap:
-                    () => AppBottomSheet.show<void>(
-                      context,
-                      const _TranslationSheet(),
-                    ),
+              KeyedSubtree(
+                key: TourController.instance.translationKey,
+                child: SettingsRow(
+                  icon: AppIcons.language,
+                  title: l.setTranslation,
+                  value:
+                      s.translationFile.isEmpty
+                          ? l.setTranslationDefault
+                          : s.translationFile.split(Platform.pathSeparator).last,
+                  onTap: () {
+                    TourController.instance.onEvent('translationOpened');
+                    AppBottomSheet.show<void>(context, const _TranslationSheet());
+                  },
+                ),
               ),
               SectionHeader(l.setSectionReview),
-              _SwitchRow(
-                icon: AppIcons.halaqa,
-                title: l.setTeacherMode,
-                subtitle: l.setTeacherModeSub,
-                value: s.teacherMode,
-                onChanged: (v) => s.teacherMode = v,
+              KeyedSubtree(
+                key: TourController.instance.teacherKey,
+                child: _SwitchRow(
+                  icon: AppIcons.halaqa,
+                  title: l.setTeacherMode,
+                  subtitle: l.setTeacherModeSub,
+                  value: s.teacherMode,
+                  onChanged: (v) => s.teacherMode = v,
+                ),
               ),
               SettingsRow(
                 icon: AppIcons.mushaf,
@@ -771,7 +777,9 @@ String reviewOrderLabel(L10n l, ReviewOrder o) => switch (o) {
 
 /// Shows the first-run guide again: back to the Today tab, where it starts.
 void _replayTour(BuildContext context) {
-  AppScope.read(context).tab = AppState.tabToday;
+  final app = AppScope.read(context);
+  app.tab = AppState.tabToday;
   Settings.instance.tourDone = false;
+  TourController.instance.start(context);
   Navigator.of(context).popUntil((route) => route.isFirst);
 }

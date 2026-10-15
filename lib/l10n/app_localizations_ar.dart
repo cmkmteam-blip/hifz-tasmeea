@@ -807,7 +807,7 @@ class L10nAr extends L10n {
       'تقدر تعيد الجولة من المزيد ← الإعدادات. بالتوفيق.';
 
   @override
-  String get tourTapHint => 'اضغط على التبويب المحدد';
+  String get tourTapHint => 'اضغط على المكان المحدد';
 
   @override
   String get tourNext => 'التالي';
@@ -2129,4 +2129,67 @@ class L10nAr extends L10n {
 
   @override
   String get onbGoTodayTab => 'افتح تبويب اليوم';
+
+  @override
+  String get tourTodayPlanTitle => 'الحفظ الجديد';
+
+  @override
+  String get tourTodayPlanBody =>
+      'البطاقة الأولى هي حفظ اليوم. اضغط عليها لترى الآيات، وبعد الحفظ اضغط «حفظت هذا» لتسجيله.';
+
+  @override
+  String get tourTodayReviewTitle => 'المراجعة';
+
+  @override
+  String get tourTodayReviewBody =>
+      'تحت الحفظ، المراجعة مرتبة حسب الأولوية. ترتيبها تغيّره من الإعدادات: الأضعف أولاً، أو الأصعب، أو الأسهل. بعد كل صفحة قيّم نفسك.';
+
+  @override
+  String get tourMushafToolsTitle => 'أدوات المصحف';
+
+  @override
+  String get tourMushafToolsBody =>
+      'فوق المصحف: البحث، حجم الخط، الإشارات المرجعية، والفهرس. شكل الصفحة تغيّره من الإعدادات.';
+
+  @override
+  String get tourProgressDetailsTitle => 'تفاصيل التقدم';
+
+  @override
+  String get tourProgressDetailsBody =>
+      'التقويم يلوّن كل يوم حسب جودة الجلسة، والدورات والإنجازات تحته. كل ما راجعت أكثر، يكبر تقدمك.';
+
+  @override
+  String get tourMoreStudyTitle => 'أدوات الدراسة';
+
+  @override
+  String get tourMoreStudyBody =>
+      'فيها: الحلقة (للمعلم أو لإرسال سجلك)، فحص التلاوة، الاستماع والترديد، الألعاب، الآيات المتشابهة، الآيات المعلَّمة، الإشارات المرجعية، والاختبار السريع.';
+
+  @override
+  String get tourMoreSettingsTitle => 'الإعدادات';
+
+  @override
+  String get tourMoreSettingsBody =>
+      'من الإعدادات تغيّر: المظهر واللغة، شكل المصحف، وقت المراجعة اليومي، التذكير، ونسخ بياناتك احتياطياً. ومنها تعيد هذه الجولة.';
+
+  @override
+  String get tourTapSettingsTitle => 'الإعدادات';
+
+  @override
+  String get tourTapSettingsBody =>
+      'اضغط على «الإعدادات» لتفتحها. هنا تشوف كل شي تقدر تغيّره.';
+
+  @override
+  String get tourSettingsTranslationTitle => 'التفسير والترجمة';
+
+  @override
+  String get tourSettingsTranslationBody =>
+      'اضغط على «الترجمة» واختار تفسير الآية بلغتك. هذا يظهر لما تضغط ضغط مطوّل على آية في المصحف.';
+
+  @override
+  String get tourSettingsTeacherTitle => 'وضع المدرس';
+
+  @override
+  String get tourSettingsTeacherBody =>
+      'إذا كنت معلماً، فعّل «وضع المدرس»: يصير تبويب الحلقة مكان التقدم، وتتابع طلابك وتقيّم تسميعهم.';
 }

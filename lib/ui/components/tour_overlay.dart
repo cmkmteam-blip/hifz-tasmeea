@@ -17,6 +17,7 @@ class TourOverlay extends StatelessWidget {
     required this.bottomReserve,
     this.hint,
     this.target,
+    this.pointer = false,
     this.nextLabel,
     this.onNext,
     this.onSkip,
@@ -37,6 +38,9 @@ class TourOverlay extends StatelessWidget {
 
   /// The control to leave open, in global coordinates; null for none.
   final Rect? target;
+
+  /// Whether to mark [target] with the blue pulsing dot.
+  final bool pointer;
 
   /// Set for steps the student moves past with a button.
   final String? nextLabel;
@@ -78,6 +82,12 @@ class TourOverlay extends StatelessWidget {
           ),
         ),
         ...blockers,
+        if (pointer && target != null)
+          Positioned(
+            left: target!.center.dx - 9,
+            top: target!.top - 30,
+            child: const _PulseDot(),
+          ),
         Positioned(
           left: AppSpace.s20,
           right: AppSpace.s20,
@@ -166,4 +176,54 @@ class _ScrimPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ScrimPainter old) =>
       old.hole != hole || old.color != color;
+}
+
+/// The blue dot that shows where to press; it pulses so it is easy to find.
+class _PulseDot extends StatefulWidget {
+  const _PulseDot();
+
+  @override
+  State<_PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<_PulseDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.colors.pointer;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final dot = Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: context.colors.surface, width: 2),
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 10),
+        ],
+      ),
+    );
+    if (still) return dot;
+    return AnimatedBuilder(
+      animation: _c,
+      builder:
+          (context, child) => Transform.scale(
+            scale: 0.85 + 0.25 * _c.value,
+            child: child,
+          ),
+      child: dot,
+    );
+  }
 }

@@ -784,7 +784,7 @@ class L10nTr extends L10n {
       'Turu Diğer, sonra Ayarlar\'dan yeniden açabilirsiniz. Başarılar.';
 
   @override
-  String get tourTapHint => 'Vurgulanan sekmeye dokunun';
+  String get tourTapHint => 'Vurgulanan yere dokunun';
 
   @override
   String get tourNext => 'İleri';
@@ -2110,4 +2110,67 @@ class L10nTr extends L10n {
 
   @override
   String get onbGoTodayTab => 'افتح تبويب اليوم';
+
+  @override
+  String get tourTodayPlanTitle => 'Yeni ezber';
+
+  @override
+  String get tourTodayPlanBody =>
+      'İlk kart bugünkü yeni ezberdir. Ayetleri görmek için dokunun. Ezberledikten sonra \"Ezberledim\" ile kaydedin.';
+
+  @override
+  String get tourTodayReviewTitle => 'Tekrar';
+
+  @override
+  String get tourTodayReviewBody =>
+      'Altında tekrar öncelik sırasına göre dizilir. Sırası Ayarlar\'dan değişir: en zayıf önce, en zor veya en kolay. Her sayfadan sonra kendinizi değerlendirin.';
+
+  @override
+  String get tourMushafToolsTitle => 'Mushaf araçları';
+
+  @override
+  String get tourMushafToolsBody =>
+      'Mushaf\'ın üstünde: arama, yazı boyutu, yer imleri ve dizin. Sayfa görünümünü Ayarlar\'dan değiştirebilirsiniz.';
+
+  @override
+  String get tourProgressDetailsTitle => 'İlerleme ayrıntıları';
+
+  @override
+  String get tourProgressDetailsBody =>
+      'Takvim her günü oturum kalitesine göre renklendirir. Döngüler ve başarılar altta. Ne kadar çok tekrar ederseniz ilerleme o kadar büyür.';
+
+  @override
+  String get tourMoreStudyTitle => 'Çalışma araçları';
+
+  @override
+  String get tourMoreStudyBody =>
+      'Burada: Halka (öğretmen için veya kaydınızı göndermek için), okuma kontrolü, dinle ve tekrarla, oyunlar, benzer ayetler, işaretli ayetler, yer imleri ve hızlı sınav.';
+
+  @override
+  String get tourMoreSettingsTitle => 'Ayarlar';
+
+  @override
+  String get tourMoreSettingsBody =>
+      'Ayarlar\'da: görünüm ve dil, Mushaf düzeni, günlük tekrar süresi, hatırlatıcı ve verilerinizi yedekleme. Bu turu buradan yeniden açabilirsiniz.';
+
+  @override
+  String get tourTapSettingsTitle => 'Ayarlar';
+
+  @override
+  String get tourTapSettingsBody =>
+      'Ayarları açmak için dokunun. Burada her şeyi değiştirebilirsiniz.';
+
+  @override
+  String get tourSettingsTranslationTitle => 'Meal ve tefsir';
+
+  @override
+  String get tourSettingsTranslationBody =>
+      'Çeviri\'ye dokunun ve ayetin anlamını kendi dilinizde seçin. Mushaf\'ta bir ayete uzun basınca görünür.';
+
+  @override
+  String get tourSettingsTeacherTitle => 'Öğretmen modu';
+
+  @override
+  String get tourSettingsTeacherBody =>
+      'Öğretmenseniz Öğretmen modunu açın: Halka, İlerlemenin yerini alır; öğrencilerinizi takip eder ve okumalarını değerlendirirsiniz.';
 }

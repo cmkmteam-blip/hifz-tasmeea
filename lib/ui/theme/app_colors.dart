@@ -31,6 +31,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.hesitation,
     required this.mutashabih,
     required this.hint,
+    required this.pointer,
     required this.scrim,
   });
 
@@ -49,6 +50,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color hesitation;
   final Color mutashabih;
   final Color hint;
+
+  /// The first-run guide's marker: the blue dot that shows where to press.
+  final Color pointer;
 
   /// Behind sheets and dialogs.
   final Color scrim;
@@ -69,6 +73,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hesitation: Color(0xFFC9852B),
     mutashabih: Color(0xFF5B5FA8),
     hint: Color(0xFF7A6F5A),
+    pointer: Color(0xFF2563EB),
     scrim: Color(0x661E2A26),
   );
 
@@ -89,6 +94,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hesitation: Color(0xFFE5AE5F),
     mutashabih: Color(0xFFA9ACF2),
     hint: Color(0xFFBDB29A),
+    pointer: Color(0xFF7DB3FF),
     scrim: Color(0x99000000),
   );
 
@@ -110,6 +116,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hesitation: Color(0xFFC9852B),
     mutashabih: Color(0xFF5B5FA8),
     hint: Color(0xFF6E6250),
+    pointer: Color(0xFF2563EB),
     scrim: Color(0x663B2F22),
   );
 
@@ -135,6 +142,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? hesitation,
     Color? mutashabih,
     Color? hint,
+    Color? pointer,
     Color? scrim,
   }) {
     return AppColors(
@@ -153,6 +161,7 @@ class AppColors extends ThemeExtension<AppColors> {
       hesitation: hesitation ?? this.hesitation,
       mutashabih: mutashabih ?? this.mutashabih,
       hint: hint ?? this.hint,
+      pointer: pointer ?? this.pointer,
       scrim: scrim ?? this.scrim,
     );
   }
@@ -177,6 +186,7 @@ class AppColors extends ThemeExtension<AppColors> {
       hesitation: l(hesitation, other.hesitation),
       mutashabih: l(mutashabih, other.mutashabih),
       hint: l(hint, other.hint),
+      pointer: l(pointer, other.pointer),
       scrim: l(scrim, other.scrim),
     );
   }

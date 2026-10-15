@@ -1374,7 +1374,7 @@ abstract class L10n {
   /// No description provided for @tourTapHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على التبويب المحدد'**
+  /// **'اضغط على المكان المحدد'**
   String get tourTapHint;
 
   /// No description provided for @tourNext.
@@ -3770,6 +3770,114 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'افتح تبويب اليوم'**
   String get onbGoTodayTab;
+
+  /// No description provided for @tourTodayPlanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الجديد'**
+  String get tourTodayPlanTitle;
+
+  /// No description provided for @tourTodayPlanBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطاقة الأولى هي حفظ اليوم. اضغط عليها لترى الآيات، وبعد الحفظ اضغط «حفظت هذا» لتسجيله.'**
+  String get tourTodayPlanBody;
+
+  /// No description provided for @tourTodayReviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get tourTodayReviewTitle;
+
+  /// No description provided for @tourTodayReviewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الحفظ، المراجعة مرتبة حسب الأولوية. ترتيبها تغيّره من الإعدادات: الأضعف أولاً، أو الأصعب، أو الأسهل. بعد كل صفحة قيّم نفسك.'**
+  String get tourTodayReviewBody;
+
+  /// No description provided for @tourMushafToolsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات المصحف'**
+  String get tourMushafToolsTitle;
+
+  /// No description provided for @tourMushafToolsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوق المصحف: البحث، حجم الخط، الإشارات المرجعية، والفهرس. شكل الصفحة تغيّره من الإعدادات.'**
+  String get tourMushafToolsBody;
+
+  /// No description provided for @tourProgressDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل التقدم'**
+  String get tourProgressDetailsTitle;
+
+  /// No description provided for @tourProgressDetailsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم يلوّن كل يوم حسب جودة الجلسة، والدورات والإنجازات تحته. كل ما راجعت أكثر، يكبر تقدمك.'**
+  String get tourProgressDetailsBody;
+
+  /// No description provided for @tourMoreStudyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات الدراسة'**
+  String get tourMoreStudyTitle;
+
+  /// No description provided for @tourMoreStudyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيها: الحلقة (للمعلم أو لإرسال سجلك)، فحص التلاوة، الاستماع والترديد، الألعاب، الآيات المتشابهة، الآيات المعلَّمة، الإشارات المرجعية، والاختبار السريع.'**
+  String get tourMoreStudyBody;
+
+  /// No description provided for @tourMoreSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get tourMoreSettingsTitle;
+
+  /// No description provided for @tourMoreSettingsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الإعدادات تغيّر: المظهر واللغة، شكل المصحف، وقت المراجعة اليومي، التذكير، ونسخ بياناتك احتياطياً. ومنها تعيد هذه الجولة.'**
+  String get tourMoreSettingsBody;
+
+  /// No description provided for @tourTapSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get tourTapSettingsTitle;
+
+  /// No description provided for @tourTapSettingsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على «الإعدادات» لتفتحها. هنا تشوف كل شي تقدر تغيّره.'**
+  String get tourTapSettingsBody;
+
+  /// No description provided for @tourSettingsTranslationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير والترجمة'**
+  String get tourSettingsTranslationTitle;
+
+  /// No description provided for @tourSettingsTranslationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على «الترجمة» واختار تفسير الآية بلغتك. هذا يظهر لما تضغط ضغط مطوّل على آية في المصحف.'**
+  String get tourSettingsTranslationBody;
+
+  /// No description provided for @tourSettingsTeacherTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع المدرس'**
+  String get tourSettingsTeacherTitle;
+
+  /// No description provided for @tourSettingsTeacherBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كنت معلماً، فعّل «وضع المدرس»: يصير تبويب الحلقة مكان التقدم، وتتابع طلابك وتقيّم تسميعهم.'**
+  String get tourSettingsTeacherBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

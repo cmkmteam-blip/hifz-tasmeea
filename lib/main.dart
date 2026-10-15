@@ -1,3 +1,4 @@
+import 'screens/onboarding/language_gate.dart';
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -64,7 +65,9 @@ class _MyAppState extends State<MyApp> {
                 (context, child) =>
                     ReduceMotion(enabled: s.reduceMotion, child: child!),
             home:
-                s.onboardingDone
+                !s.languageChosen
+                    ? const LanguageGate()
+                    : s.onboardingDone
                     ? const HomeShell()
                     : OnboardingFlow(onFinished: () {}),
             onGenerateRoute: handleRoute,

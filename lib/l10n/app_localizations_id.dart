@@ -776,7 +776,7 @@ class L10nId extends L10n {
       'Anda bisa mengulang tur dari Lainnya, lalu Pengaturan. Semoga berhasil.';
 
   @override
-  String get tourTapHint => 'Ketuk tab yang disorot';
+  String get tourTapHint => 'Ketuk bagian yang disorot';
 
   @override
   String get tourNext => 'Berikutnya';
@@ -2099,4 +2099,67 @@ class L10nId extends L10n {
 
   @override
   String get onbGoTodayTab => 'افتح تبويب اليوم';
+
+  @override
+  String get tourTodayPlanTitle => 'Hafalan baru';
+
+  @override
+  String get tourTodayPlanBody =>
+      'Kartu pertama adalah hafalan hari ini. Ketuk untuk melihat ayatnya. Setelah menghafal, ketuk \"Saya sudah menghafal\" untuk mencatatnya.';
+
+  @override
+  String get tourTodayReviewTitle => 'Murajaah';
+
+  @override
+  String get tourTodayReviewBody =>
+      'Di bawahnya, murajaah diurutkan menurut prioritas. Urutannya bisa diubah di Pengaturan: yang terlemah dulu, tersulit, atau termudah. Setelah tiap halaman, nilai diri Anda.';
+
+  @override
+  String get tourMushafToolsTitle => 'Alat Mushaf';
+
+  @override
+  String get tourMushafToolsBody =>
+      'Di atas Mushaf: pencarian, ukuran huruf, penanda, dan daftar isi. Tampilan halaman bisa diubah di Pengaturan.';
+
+  @override
+  String get tourProgressDetailsTitle => 'Detail kemajuan';
+
+  @override
+  String get tourProgressDetailsBody =>
+      'Kalender mewarnai setiap hari sesuai kualitas sesi. Siklus dan pencapaian ada di bawahnya. Semakin rajin murajaah, semakin berkembang.';
+
+  @override
+  String get tourMoreStudyTitle => 'Alat belajar';
+
+  @override
+  String get tourMoreStudyBody =>
+      'Di sini: Halaqa (untuk guru atau mengirim catatan Anda), pemeriksaan bacaan, dengar dan ulangi, permainan, ayat-ayat mirip, ayat yang ditandai, penanda, dan kuis cepat.';
+
+  @override
+  String get tourMoreSettingsTitle => 'Pengaturan';
+
+  @override
+  String get tourMoreSettingsBody =>
+      'Di Pengaturan Anda bisa mengubah: tampilan dan bahasa, tata letak Mushaf, waktu murajaah harian, pengingat, dan cadangan data. Tur ini bisa diulang dari sini.';
+
+  @override
+  String get tourTapSettingsTitle => 'Pengaturan';
+
+  @override
+  String get tourTapSettingsBody =>
+      'Ketuk Pengaturan untuk membukanya. Di sini Anda bisa mengubah semuanya.';
+
+  @override
+  String get tourSettingsTranslationTitle => 'Terjemahan dan tafsir';
+
+  @override
+  String get tourSettingsTranslationBody =>
+      'Ketuk Terjemahan dan pilih makna ayat dalam bahasa Anda. Ini muncul saat Anda menekan lama sebuah ayat di Mushaf.';
+
+  @override
+  String get tourSettingsTeacherTitle => 'Mode guru';
+
+  @override
+  String get tourSettingsTeacherBody =>
+      'Jika Anda guru, aktifkan Mode guru: Halaqa menggantikan Kemajuan, dan Anda bisa memantau murid serta menilai bacaan mereka.';
 }

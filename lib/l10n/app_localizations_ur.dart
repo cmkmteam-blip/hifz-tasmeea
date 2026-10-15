@@ -785,7 +785,7 @@ class L10nUr extends L10n {
       'مزید ← ترتیبات سے یہ دورہ دوبارہ دیکھ سکتے ہیں۔ کامیابی کی دعا۔';
 
   @override
-  String get tourTapHint => 'نمایاں ٹیب دبائیں';
+  String get tourTapHint => 'نمایاں جگہ دبائیں';
 
   @override
   String get tourNext => 'آگے';
@@ -2108,4 +2108,67 @@ class L10nUr extends L10n {
 
   @override
   String get onbGoTodayTab => 'افتح تبويب اليوم';
+
+  @override
+  String get tourTodayPlanTitle => 'نیا حفظ';
+
+  @override
+  String get tourTodayPlanBody =>
+      'پہلا کارڈ آج کا نیا حفظ ہے۔ آیات دیکھنے کے لیے دبائیں۔ حفظ کے بعد \"میں نے حفظ کر لیا\" دبائیں تاکہ درج ہو جائے۔';
+
+  @override
+  String get tourTodayReviewTitle => 'دہرائی';
+
+  @override
+  String get tourTodayReviewBody =>
+      'اس کے نیچے دہرائی ترجیح کے مطابق ترتیب سے ہے۔ ترتیب ترتیبات میں بدلیں: سب سے کمزور پہلے، سب سے مشکل، یا سب سے آسان۔ ہر صفحے کے بعد خود کو درجہ دیں۔';
+
+  @override
+  String get tourMushafToolsTitle => 'مصحف کے اوزار';
+
+  @override
+  String get tourMushafToolsBody =>
+      'مصحف کے اوپر: تلاش، متن کا سائز، نشانات اور فہرست۔ صفحے کی شکل ترتیبات میں بدلیں۔';
+
+  @override
+  String get tourProgressDetailsTitle => 'پیش رفت کی تفصیل';
+
+  @override
+  String get tourProgressDetailsBody =>
+      'کیلنڈر ہر دن کو نشست کے معیار کے مطابق رنگ دیتا ہے۔ دور اور کامیابیاں نیچے ہیں۔ جتنا زیادہ دہرائیں گے، اتنی زیادہ ترقی ہوگی۔';
+
+  @override
+  String get tourMoreStudyTitle => 'مطالعے کے اوزار';
+
+  @override
+  String get tourMoreStudyBody =>
+      'یہاں: حلقہ (استاد کے لیے یا اپنا ریکارڈ بھیجنے کے لیے)، تلاوت کی جانچ، سنیں اور دہرائیں، کھیل، ملتی جلتی آیات، نشان زدہ آیات، نشانات اور فوری کوئز۔';
+
+  @override
+  String get tourMoreSettingsTitle => 'ترتیبات';
+
+  @override
+  String get tourMoreSettingsBody =>
+      'ترتیبات میں بدلیں: ظاہری شکل اور زبان، مصحف کی ترتیب، روزانہ دہرائی کا وقت، یاددہانی، اور ڈیٹا کا بیک اپ۔ یہ دورہ یہاں سے دوبارہ دیکھ سکتے ہیں۔';
+
+  @override
+  String get tourTapSettingsTitle => 'ترتیبات';
+
+  @override
+  String get tourTapSettingsBody =>
+      'ترتیبات کھولنے کے لیے دبائیں۔ یہاں آپ ہر چیز بدل سکتے ہیں۔';
+
+  @override
+  String get tourSettingsTranslationTitle => 'ترجمہ اور تفسیر';
+
+  @override
+  String get tourSettingsTranslationBody =>
+      'ترجمہ دبائیں اور آیت کا مطلب اپنی زبان میں چنیں۔ یہ مصحف میں کسی آیت کو دیر تک دبانے پر ظاہر ہوتا ہے۔';
+
+  @override
+  String get tourSettingsTeacherTitle => 'استاد کا موڈ';
+
+  @override
+  String get tourSettingsTeacherBody =>
+      'اگر آپ استاد ہیں تو استاد کا موڈ آن کریں: حلقہ، پیش رفت کی جگہ لیتا ہے، اور آپ طلبہ کی نگرانی کر کے ان کی تلاوت کو درجہ دے سکتے ہیں۔';
 }

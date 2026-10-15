@@ -786,7 +786,7 @@ class L10nHa extends L10n {
       'Za ka iya sake kallon rangadin daga Ƙari, sannan Saituna. Sa\'a.';
 
   @override
-  String get tourTapHint => 'Taɓa maɓallin da aka haskaka';
+  String get tourTapHint => 'Taɓa wurin da aka haskaka';
 
   @override
   String get tourNext => 'Gaba';
@@ -2114,4 +2114,67 @@ class L10nHa extends L10n {
 
   @override
   String get onbGoTodayTab => 'افتح تبويب اليوم';
+
+  @override
+  String get tourTodayPlanTitle => 'Sabon haddace';
+
+  @override
+  String get tourTodayPlanBody =>
+      'Katin farko shi ne haddacen yau. Taɓa don ganin ayoyin. Bayan ka haddace, taɓa \"Na haddace\" don rubutawa.';
+
+  @override
+  String get tourTodayReviewTitle => 'Maimaitawa';
+
+  @override
+  String get tourTodayReviewBody =>
+      'A ƙasa, maimaitawa yana bin fifiko. Ana canza tsari a Saituna: mafi rauni da farko, mafi wahala, ko mafi sauƙi. Bayan kowane shafi, ka ba kanka maki.';
+
+  @override
+  String get tourMushafToolsTitle => 'Kayan Mushaf';
+
+  @override
+  String get tourMushafToolsBody =>
+      'A saman Mushaf: bincike, girman rubutu, alamomi da fihirisa. Ana canza kamannin shafi a Saituna.';
+
+  @override
+  String get tourProgressDetailsTitle => 'Cikakken ci gaba';
+
+  @override
+  String get tourProgressDetailsBody =>
+      'Kalanda yana launin kowace rana gwargwadon ingancin zaman. Zagayowa da nasarori suna ƙasa. Yawan maimaitawa, yawan ci gaba.';
+
+  @override
+  String get tourMoreStudyTitle => 'Kayan karatu';
+
+  @override
+  String get tourMoreStudyBody =>
+      'Nan: Halaqa (ga malami ko aika rikodinka), duba karatu, saurara da maimaitawa, wasanni, ayoyi masu kama, ayoyin da aka yi alama, alamomin shafi, da jarrabawa mai sauri.';
+
+  @override
+  String get tourMoreSettingsTitle => 'Saituna';
+
+  @override
+  String get tourMoreSettingsBody =>
+      'A Saituna ka canza: kamanni da harshe, tsarin Mushaf, lokacin maimaitawa na kullum, tunatarwa, da ajiyar bayanai. Daga nan kuma za ka iya sake kallon wannan rangadin.';
+
+  @override
+  String get tourTapSettingsTitle => 'Saituna';
+
+  @override
+  String get tourTapSettingsBody =>
+      'Taɓa Saituna don buɗe su. Anan za ka iya canza komai.';
+
+  @override
+  String get tourSettingsTranslationTitle => 'Fassara da tafsiri';
+
+  @override
+  String get tourSettingsTranslationBody =>
+      'Taɓa Fassara ka zaɓi ma\'anar aya a harshenka. Yana bayyana idan ka riƙe aya na daɗewa a Mushaf.';
+
+  @override
+  String get tourSettingsTeacherTitle => 'Yanayin malami';
+
+  @override
+  String get tourSettingsTeacherBody =>
+      'Idan kai malami ne, kunna Yanayin malami: Halaqa tana maye gurbin Ci gaba, kuma kana bin ɗalibanka tare da ba karatunsu maki.';
 }

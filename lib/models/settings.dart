@@ -56,6 +56,8 @@ class Settings extends ChangeNotifier {
   bool _onboardingDone = false;
   // The first-run guide (lib/app/tour.dart) was finished or skipped.
   bool _tourDone = false;
+  // The student picked a language on the first screen (no default is used).
+  bool _languageChosen = false;
   String _language = 'ar';
   ReadingTheme _readingTheme = ReadingTheme.auto;
   PageTransition _pageTransition = PageTransition.slide;
@@ -79,6 +81,9 @@ class Settings extends ChangeNotifier {
 
   bool get onboardingDone => _onboardingDone;
   set onboardingDone(bool v) => _set(() => _onboardingDone = v);
+
+  bool get languageChosen => _languageChosen;
+  set languageChosen(bool v) => _set(() => _languageChosen = v);
 
   bool get tourDone => _tourDone;
   set tourDone(bool v) => _set(() => _tourDone = v);
@@ -282,6 +287,7 @@ class Settings extends ChangeNotifier {
       'colorMutashabihat': _colorMutashabihat,
       'onboardingDone': _onboardingDone,
       'tourDone': _tourDone,
+      'languageChosen': _languageChosen,
       'language': _language,
       'readingTheme': _readingTheme.name,
       'pageTransition': _pageTransition.name,
@@ -323,6 +329,9 @@ class Settings extends ChangeNotifier {
     // Saves from before the guide existed: users who finished onboarding
     // already know the app, so they do not get the tour after an update.
     _tourDone = json["tourDone"] ?? (json["onboardingDone"] == true);
+    // Users who already finished onboarding chose their language before.
+    _languageChosen =
+        json["languageChosen"] ?? (json["onboardingDone"] == true);
     // A fresh install starts in the device's language when it is one of
     // ours (else Arabic); upstream users and saved choices keep theirs.
     _language =
