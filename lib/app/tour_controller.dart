@@ -139,19 +139,25 @@ class _TourLayer extends StatelessWidget {
         final l = context.l10n;
         final (title, body) = tourTextFor(l, step.id);
         final last = index == tourSteps.length - 1;
-        return TourOverlay(
-          index: index,
-          total: tourSteps.length,
-          title: title,
-          body: body,
-          skipLabel: l.tourSkip,
-          bottomReserve: _navReserve + MediaQuery.paddingOf(context).bottom,
-          hint: step.waitsForAction ? l.tourTapHint : null,
-          target: controller.rect,
-          pointer: step.target != TourTarget.none,
-          nextLabel: step.waitsForAction ? null : (last ? l.tourFinish : l.tourNext),
-          onNext: step.waitsForAction ? null : controller.next,
-          onSkip: controller.finish,
+        // Material gives the text its theme style (the overlay sits above the
+        // app, outside any Material, so plain text would get debug underlines).
+        return Material(
+          type: MaterialType.transparency,
+          child: TourOverlay(
+            index: index,
+            total: tourSteps.length,
+            title: title,
+            body: body,
+            skipLabel: l.tourSkip,
+            bottomReserve: _navReserve + MediaQuery.paddingOf(context).bottom,
+            hint: step.waitsForAction ? l.tourTapHint : null,
+            target: controller.rect,
+            pointer: step.target != TourTarget.none,
+            nextLabel:
+                step.waitsForAction ? null : (last ? l.tourFinish : l.tourNext),
+            onNext: step.waitsForAction ? null : controller.next,
+            onSkip: controller.finish,
+          ),
         );
       },
     );
@@ -165,10 +171,14 @@ class _TourLayer extends StatelessWidget {
   'mistake' => (l.tourMistakeTitle, l.tourMistakeBody),
   'tapToday' || 'todayPlan' => (l.tourTodayTitle, l.tourTodayBody),
   'todayReview' => (l.tourTodayReviewTitle, l.tourTodayReviewBody),
-  'tapProgress' || 'progressDetails' => (l.tourProgressTitle, l.tourProgressBody),
+  'tapProgress' ||
+  'progressDetails' => (l.tourProgressTitle, l.tourProgressBody),
   'tapMore' || 'moreStudy' => (l.tourMoreTitle, l.tourMoreBody),
   'tapSettings' => (l.tourTapSettingsTitle, l.tourTapSettingsBody),
-  'settingsTranslation' => (l.tourSettingsTranslationTitle, l.tourSettingsTranslationBody),
+  'settingsTranslation' => (
+    l.tourSettingsTranslationTitle,
+    l.tourSettingsTranslationBody,
+  ),
   'settingsTeacher' => (l.tourSettingsTeacherTitle, l.tourSettingsTeacherBody),
   _ => (l.tourFinishTitle, l.tourFinishBody),
 };
