@@ -103,7 +103,7 @@ void main() {
     expect(find.text('No review yet'), findsOneWidget);
     expect(find.text("Today's review is done"), findsNothing);
 
-    await tester.tap(find.text('I memorized it'));
+    await tester.tap(find.text('Record memorization'));
     await _settle(tester);
     expect(find.text("Did you memorize today's portion?"), findsOneWidget);
 
@@ -111,6 +111,6 @@ void main() {
     await _settle(tester);
     expect(find.text("Did you memorize today's portion?"), findsNothing);
     // Nothing was recorded: the portion is still open.
-    expect(find.text('I memorized it'), findsOneWidget);
+    expect(find.text('Record memorization'), findsOneWidget);
   });
 }

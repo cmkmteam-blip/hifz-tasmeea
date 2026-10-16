@@ -940,7 +940,7 @@ class L10nEn extends L10n {
   String get weakAyahReveal => 'Reveal the ayah';
 
   @override
-  String get newDoneAction => 'I memorized it';
+  String get newDoneAction => 'Record memorization';
 
   @override
   String get newDoneToday => 'Today\'s portion is done';
@@ -2123,7 +2123,7 @@ class L10nEn extends L10n {
 
   @override
   String get tourTodayPlanBody =>
-      'The first card is today\'s new memorization. Tap it to see the ayahs. After you memorize, tap \"I memorized it\" to record it.';
+      'The first card is today\'s new memorization. Tap it to see the ayahs. After you memorize, tap \"Record memorization\" to record it.';
 
   @override
   String get tourTodayReviewTitle => 'Review';

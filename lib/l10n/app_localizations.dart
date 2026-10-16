@@ -1638,7 +1638,7 @@ abstract class L10n {
   /// No description provided for @newDoneAction.
   ///
   /// In ar, this message translates to:
-  /// **'حفظت ورد اليوم'**
+  /// **'سجّل الحفظ'**
   String get newDoneAction;
 
   /// No description provided for @newDoneToday.
@@ -3780,7 +3780,7 @@ abstract class L10n {
   /// No description provided for @tourTodayPlanBody.
   ///
   /// In ar, this message translates to:
-  /// **'البطاقة الأولى هي حفظ اليوم. اضغط عليها لترى الآيات، وبعد الحفظ اضغط «حفظت هذا» لتسجيله.'**
+  /// **'البطاقة الأولى هي حفظ اليوم. اضغط عليها لترى الآيات، وبعد الحفظ اضغط «سجّل الحفظ» لتسجيله.'**
   String get tourTodayPlanBody;
 
   /// No description provided for @tourTodayReviewTitle.

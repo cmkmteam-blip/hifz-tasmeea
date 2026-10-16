@@ -20,6 +20,7 @@ class TourOverlay extends StatelessWidget {
     this.pointer = false,
     this.nextLabel,
     this.showNextPointer = false,
+    this.cardAtTop = false,
     this.onNext,
     this.onSkip,
   });
@@ -48,6 +49,9 @@ class TourOverlay extends StatelessWidget {
 
   /// After the student did the tap, the pointer moves to the Next button.
   final bool showNextPointer;
+
+  /// Moves the card to the top, so a control near the bottom stays visible.
+  final bool cardAtTop;
   final VoidCallback? onNext;
   final VoidCallback? onSkip;
 
@@ -86,61 +90,94 @@ class TourOverlay extends StatelessWidget {
           ),
         ),
         ...blockers,
-        if (pointer && target != null && !showNextPointer)
+        // The dot sits exactly on the control it marks: the tab or row in a
+        // "tap it" step, and the Next button in every other step.
+        if (pointer && target != null)
           Positioned(
-            left: target!.center.dx - 9,
-            top: target!.top - 30,
-            child: const _PulseDot(),
+            left: target!.center.dx - _dotSize / 2,
+            top: target!.center.dy - _dotSize / 2,
+            child: const IgnorePointer(child: _PulseDot()),
           ),
-        Positioned(
-          left: AppSpace.s20,
-          right: AppSpace.s20,
-          bottom: bottomReserve + AppSpace.s12,
-          child: Container(
-            padding: const EdgeInsets.all(AppSpace.s20),
-            decoration: BoxDecoration(
-              color: c.surface,
-              borderRadius: AppRadius.cardAll,
-              border: Border.all(color: c.hairline),
+        // The card moves to the top when the control is low on the screen, so
+        // it never hides what the student has to press.
+        Positioned.fill(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpace.s20,
+              MediaQuery.paddingOf(context).top + AppSpace.s16,
+              AppSpace.s20,
+              bottomReserve + AppSpace.s12,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(title, style: t.title),
-                const Gap(AppSpace.s8),
-                Text(body, style: t.body.copyWith(color: c.inkMuted)),
-                if (hint != null) ...[
-                  const Gap(AppSpace.s12),
-                  Text(hint!, style: t.bodyStrong.copyWith(color: c.primary)),
-                ],
-                const Gap(AppSpace.s16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GhostButton(label: skipLabel, onPressed: onSkip),
-                    ),
-                    if (nextLabel != null && onNext != null) ...[
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              alignment:
+                  cardAtTop ? Alignment.topCenter : Alignment.bottomCenter,
+              child: SizedBox(
+                width: double.infinity,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpace.s20),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: AppRadius.cardAll,
+                    border: Border.all(color: c.hairline),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(title, style: t.title),
                       const Gap(AppSpace.s8),
-                      Expanded(
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            PrimaryButton(label: nextLabel!, onPressed: onNext),
-                            if (showNextPointer)
-                              const Positioned(
-                                top: -26,
-                                left: 0,
-                                right: 0,
-                                child: Center(child: _PulseDot()),
-                              ),
-                          ],
+                      Text(body, style: t.body.copyWith(color: c.inkMuted)),
+                      if (hint != null) ...[
+                        const Gap(AppSpace.s12),
+                        Text(
+                          hint!,
+                          style: t.bodyStrong.copyWith(color: c.primary),
                         ),
+                      ],
+                      const Gap(AppSpace.s16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GhostButton(
+                              label: skipLabel,
+                              onPressed: onSkip,
+                            ),
+                          ),
+                          if (nextLabel != null && onNext != null) ...[
+                            const Gap(AppSpace.s8),
+                            Expanded(
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  PrimaryButton(
+                                    label: nextLabel!,
+                                    onPressed: onNext,
+                                  ),
+                                  // Sits on the top edge of the button, so the
+                                  // label stays readable.
+                                  if (showNextPointer)
+                                    const Positioned(
+                                      top: -_dotSize / 2,
+                                      left: 0,
+                                      right: 0,
+                                      child: Center(
+                                        child: IgnorePointer(
+                                          child: _PulseDot(),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -191,6 +228,8 @@ class _ScrimPainter extends CustomPainter {
       old.hole != hole || old.color != color;
 }
 
+const _dotSize = 20.0;
+
 /// The blue dot that shows where to press; it pulses so it is easy to find.
 class _PulseDot extends StatefulWidget {
   const _PulseDot();
@@ -217,8 +256,8 @@ class _PulseDotState extends State<_PulseDot>
     final color = context.colors.pointer;
     final still = MediaQuery.disableAnimationsOf(context);
     final dot = Container(
-      width: 20,
-      height: 20,
+      width: _dotSize,
+      height: _dotSize,
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,

@@ -965,7 +965,7 @@ class L10nAr extends L10n {
   String get weakAyahReveal => 'اكشف الآية';
 
   @override
-  String get newDoneAction => 'حفظت ورد اليوم';
+  String get newDoneAction => 'سجّل الحفظ';
 
   @override
   String get newDoneToday => 'أتممت حفظ اليوم';
@@ -2135,7 +2135,7 @@ class L10nAr extends L10n {
 
   @override
   String get tourTodayPlanBody =>
-      'البطاقة الأولى هي حفظ اليوم. اضغط عليها لترى الآيات، وبعد الحفظ اضغط «حفظت هذا» لتسجيله.';
+      'البطاقة الأولى هي حفظ اليوم. اضغط عليها لترى الآيات، وبعد الحفظ اضغط «سجّل الحفظ» لتسجيله.';
 
   @override
   String get tourTodayReviewTitle => 'المراجعة';

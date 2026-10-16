@@ -11,6 +11,7 @@ import '../../app/reminders.dart';
 import '../../data/hifz_file.dart';
 import '../../data/hifz_store.dart';
 import '../../models/settings.dart';
+import '../../quran_data/bundled_translations.dart';
 import '../../quran_data/quran_text.dart';
 import '../../ui/components/components.dart';
 import '../../review/recall.dart';
@@ -184,11 +185,16 @@ class SettingsScreen extends StatelessWidget {
                   title: l.setTranslation,
                   value:
                       s.translationFile.isEmpty
-                          ? l.setTranslationDefault
-                          : s.translationFile.split(Platform.pathSeparator).last,
+                          ? bundledTranslationName(s.language)
+                          : s.translationFile
+                              .split(Platform.pathSeparator)
+                              .last,
                   onTap: () {
                     TourController.instance.onEvent('translationOpened');
-                    AppBottomSheet.show<void>(context, const _TranslationSheet());
+                    AppBottomSheet.show<void>(
+                      context,
+                      const _TranslationSheet(),
+                    );
                   },
                 ),
               ),

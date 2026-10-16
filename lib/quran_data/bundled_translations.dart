@@ -13,3 +13,17 @@ const bundledTranslationAssets = {
 /// The bundled translation for [language], English when there is none.
 String bundledTranslationAsset(String language) =>
     bundledTranslationAssets[language] ?? bundledTranslationAssets['en']!;
+
+/// The name shown for the bundled translation of each language (Settings).
+const bundledTranslationNames = {
+  'ar': 'الميسر',
+  'en': 'Arberry',
+  'tr': 'Diyanet',
+  'id': 'Kemenag',
+  'ha': 'Gumi',
+  'ur': 'Junagarhi',
+};
+
+/// The name of the bundled translation for [language], English when there is none.
+String bundledTranslationName(String language) =>
+    bundledTranslationNames[language] ?? bundledTranslationNames['en']!;

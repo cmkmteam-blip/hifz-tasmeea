@@ -69,9 +69,9 @@ class _TodayBody extends StatelessWidget {
             label: context.l10n.randomRecitationButton,
             icon: AppIcons.play,
             onPressed:
-                () => Navigator.of(context).push(
-                  RandomRecitationScreen.route(AppScope.read(context)),
-                ),
+                () => Navigator.of(
+                  context,
+                ).push(RandomRecitationScreen.route(AppScope.read(context))),
           ),
           const Gap(AppSpace.s24),
           if (!ready)
@@ -491,7 +491,6 @@ class _NewMemorizationCard extends StatelessWidget {
           else
             SecondaryButton(
               label: l.newDoneAction,
-              icon: AppIcons.check,
               onPressed: () => _done(context),
             ),
         ],

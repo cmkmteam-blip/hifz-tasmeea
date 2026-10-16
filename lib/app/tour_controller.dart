@@ -91,11 +91,29 @@ class TourController extends ChangeNotifier {
     });
   }
 
+  /// The step whose control was already scrolled into view.
+  int? _revealedStep;
+
   /// Finds where the current step's control is drawn, after this frame.
   void refreshRect() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final c = current;
       if (c == null) return;
+      // The guide covers the screen and blocks scrolling, so a control inside
+      // a list is scrolled into view here, once per step.
+      final listKey = _listKeyOf(c.target);
+      if (listKey != null && _revealedStep != _step) {
+        _revealedStep = _step;
+        final ctx = listKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 300),
+          ).then((_) => refreshRect());
+          return;
+        }
+      }
       final r = _rectOf(c.target);
       if (r != _rect) {
         _rect = r;
@@ -103,6 +121,14 @@ class TourController extends ChangeNotifier {
       }
     });
   }
+
+  /// The key of a control inside a scrollable list, or null for the bar tabs.
+  GlobalKey? _listKeyOf(TourTarget t) => switch (t) {
+    TourTarget.settings => settingsKey,
+    TourTarget.translation => translationKey,
+    TourTarget.teacher => teacherKey,
+    _ => null,
+  };
 
   Rect? _rectOf(TourTarget t) {
     final key = switch (t) {
@@ -154,11 +180,12 @@ class _TourLayer extends StatelessWidget {
                 _navReserve + 40 + MediaQuery.paddingOf(context).bottom,
             hint: step.waitsForAction ? l.tourTapHint : null,
             target: controller.rect,
-            // The blue dot marks the tab in a "tap it" step, and the Next
-            // button in every other step (after the tap, it moves there).
+            // Lower controls push the card up, so the card never hides them.
+            cardAtTop: _isLow(controller.rect, MediaQuery.sizeOf(context)),
+            // The blue dot marks the tab or row in a "tap it" step, and the
+            // Next button in every other step (after the tap, it moves there).
             pointer: step.waitsForAction && step.target != TourTarget.none,
-            showNextPointer:
-                !step.waitsForAction && step.target != TourTarget.none,
+            showNextPointer: !step.waitsForAction,
             nextLabel:
                 step.waitsForAction ? null : (last ? l.tourFinish : l.tourNext),
             onNext: step.waitsForAction ? null : controller.next,
@@ -169,6 +196,10 @@ class _TourLayer extends StatelessWidget {
     );
   }
 }
+
+/// True when [r] sits in the lower part of the screen, where the card would be.
+bool _isLow(Rect? r, Size screen) =>
+    r != null && r.center.dy > screen.height * 0.4;
 
 /// The title and body of a step, from its strings.
 (String, String) tourTextFor(L10n l, String id) => switch (id) {
