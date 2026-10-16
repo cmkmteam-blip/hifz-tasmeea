@@ -60,6 +60,7 @@ class RangeCheck {
     required this.ops,
     this.repeats = 0,
     this.doubts = const {},
+    this.missingOnly = false,
   });
 
   final List<RangeWord> words;
@@ -73,16 +74,33 @@ class RangeCheck {
   /// Reference indices recited as a near miss (see [isNearMiss]).
   final Set<int> doubts;
 
+  /// Only words left out count as mistakes. A wrong or extra word is treated
+  /// as recited, because the recognizer often mishears a correct word.
+  final bool missingOnly;
+
   /// The alignment with every doubt not in [confirmed] counted as correct.
-  List<WordOp> effectiveOps({Set<int> confirmed = const {}}) => [
-    for (final op in ops)
+  /// With [missingOnly], substitutions count as correct and insertions are
+  /// dropped.
+  List<WordOp> effectiveOps({Set<int> confirmed = const {}}) {
+    final out = <WordOp>[];
+    for (final op in ops) {
+      if (missingOnly) {
+        if (op.result == WordResult.inserted) continue;
+        if (op.result == WordResult.substituted) {
+          out.add(WordOp(WordResult.correct, op.ref));
+          continue;
+        }
+      }
       if (op.result == WordResult.substituted &&
           doubts.contains(op.ref) &&
-          !confirmed.contains(op.ref))
-        WordOp(WordResult.correct, op.ref)
-      else
-        op,
-  ];
+          !confirmed.contains(op.ref)) {
+        out.add(WordOp(WordResult.correct, op.ref));
+      } else {
+        out.add(op);
+      }
+    }
+    return out;
+  }
 
   /// Share of reference words recited correctly, 0–1 (insertions count
   /// against it, as in [WordAlign.accuracy]).
@@ -114,9 +132,7 @@ class RangeCheck {
   List<WordResult?> get statuses => statusesWith();
 
   /// Per ayah: counts of correct, missing, substituted and inserted words.
-  Map<int, Map<WordResult, int>> perAyahWith({
-    Set<int> confirmed = const {},
-  }) {
+  Map<int, Map<WordResult, int>> perAyahWith({Set<int> confirmed = const {}}) {
     final out = <int, Map<WordResult, int>>{
       for (final a in ayahs) a: {for (final r in WordResult.values) r: 0},
     };
@@ -175,6 +191,18 @@ int _editDistance(String a, String b) {
   return ([...heard.sublist(0, n), ...heard.sublist(pos)], passes - 1);
 }
 
+/// Whether a word close to [word] (one letter away, or equal for short words)
+/// appears anywhere in [heard].
+bool _heardSomewhere(String word, List<String> heard) {
+  final a = ArabicNormalize.skeleton(word);
+  final tolerance = a.length < 3 ? 0 : 1;
+  for (final h in heard) {
+    final b = ArabicNormalize.skeleton(h);
+    if (_editDistance(a, b) <= tolerance) return true;
+  }
+  return false;
+}
+
 bool _samePass(List<String> ref, List<String> heard, int at) {
   for (var k = 0; k < ref.length; k++) {
     if (ArabicNormalize.skeleton(ref[k]) !=
@@ -189,6 +217,7 @@ bool _samePass(List<String> ref, List<String> heard, int at) {
 RangeCheck checkRange({
   required List<({int ayah, String text})> ayahs,
   required String transcript,
+  bool missingOnly = false,
 }) {
   final words = [
     for (final a in ayahs)
@@ -200,7 +229,21 @@ RangeCheck checkRange({
       if (w.trim().isNotEmpty) w.trim(),
   ];
   final collapsed = collapseRepeats(refWords, heard);
-  final ops = WordAlign.align(refWords, collapsed.$1);
+  var ops = WordAlign.align(refWords, collapsed.$1);
+  if (missingOnly) {
+    // Strict: a word is reported missing only when nothing close to it was
+    // heard anywhere in the recitation. A near-match means the word was
+    // probably said, so it is not guessed as missing.
+    final heardNow = collapsed.$1;
+    ops = [
+      for (final op in ops)
+        if (op.result == WordResult.missing &&
+            _heardSomewhere(refWords[op.ref], heardNow))
+          WordOp(WordResult.correct, op.ref)
+        else
+          op,
+    ];
+  }
   final doubts = {
     for (final op in ops)
       if (op.result == WordResult.substituted &&
@@ -213,6 +256,7 @@ RangeCheck checkRange({
     ops: ops,
     repeats: collapsed.$2,
     doubts: doubts,
+    missingOnly: missingOnly,
   );
 }
 

@@ -104,7 +104,8 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       _installFailed = false;
     });
     try {
-      final folder = await AssetPacks.location(AssetPacks.modelPack) ??
+      final folder =
+          await AssetPacks.location(AssetPacks.modelPack) ??
           await AssetPacks.fetch(AssetPacks.modelPack);
       await _store!.installBundled(folder);
       await _loadText();
@@ -229,7 +230,11 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       final worker = await _ensureWorker();
       final text = await worker.transcribe(recorder.snapshot());
       if (!mounted || _state != RecordState.listening) return;
-      final check = checkRange(ayahs: _rangeAyahs, transcript: text);
+      final check = checkRange(
+        ayahs: _rangeAyahs,
+        transcript: text,
+        missingOnly: true,
+      );
       final mistake = nextLiveMistake(check, announced: _announced);
       if (mistake != null) {
         _announced.add(mistake.index);
@@ -262,7 +267,13 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
         _alert = null;
         _confirmedDoubts.clear();
         _result =
-            text.isEmpty ? null : checkRange(ayahs: _rangeAyahs, transcript: text);
+            text.isEmpty
+                ? null
+                : checkRange(
+                  ayahs: _rangeAyahs,
+                  transcript: text,
+                  missingOnly: true,
+                );
         if (text.isEmpty) _error = l.tasmeeEmptyTranscript;
       });
     } catch (_) {
@@ -307,10 +318,7 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
                 children: [
                   Text(l.tasmeeIntro, style: context.text.body),
                   const Gap(AppSpace.s16),
-                  if (!_installed)
-                    _notInstalled(l)
-                  else
-                    ..._checker(l),
+                  if (!_installed) _notInstalled(l) else ..._checker(l),
                   if (_error != null) ...[
                     const Gap(AppSpace.s12),
                     Text(
@@ -450,14 +458,11 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       ),
       const Gap(AppSpace.s12),
       Center(
-        child: Text(
-          switch (_state) {
-            RecordState.idle => l.tasmeeRecord,
-            RecordState.listening => l.tasmeeListening,
-            RecordState.processing => l.tasmeeProcessing,
-          },
-          style: context.text.label,
-        ),
+        child: Text(switch (_state) {
+          RecordState.idle => l.tasmeeRecord,
+          RecordState.listening => l.tasmeeListening,
+          RecordState.processing => l.tasmeeProcessing,
+        }, style: context.text.label),
       ),
       if (_alert != null) ...[
         const Gap(AppSpace.s16),
@@ -505,7 +510,9 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
           Text(l.tasmeeEvaluationTitle, style: context.text.heading),
           const Gap(AppSpace.s8),
           Text(
-            l.tasmeeAccuracy('${(r.accuracyWith(confirmed: confirmed) * 100).round()}'),
+            l.tasmeeAccuracy(
+              '${(r.accuracyWith(confirmed: confirmed) * 100).round()}',
+            ),
             style: context.text.numeric,
           ),
           for (final ayah in r.ayahs) ...[

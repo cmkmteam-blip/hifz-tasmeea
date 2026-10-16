@@ -25,4 +25,4 @@ Texts live in `fastlane/metadata/android/<locale>/` (`en-US`, `ar`): `title.txt`
 
 ## Target audience
 
-- All ages (including children). No ads, no data collection, so the Families policy requirements are met; select ages 13+ only if the Console asks for extra review steps for younger users.
+- 13 and over, not designed for children. This keeps the app out of the Families policy requirements. See `store/store-copy-en.md`.

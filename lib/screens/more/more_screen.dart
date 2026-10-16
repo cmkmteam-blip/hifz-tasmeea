@@ -21,7 +21,7 @@ import '../settings/settings_screen.dart';
 import '../tasmee/tasmee_screen.dart';
 
 /// Version shown in About; keep in step with pubspec.yaml.
-const String appVersion = '0.1.0';
+const String appVersion = '1.0.0';
 
 /// The only outbound reference in the app, shown as copyable text (M0).
 const String sourceCodeUrl = 'https://github.com/cmkmteam-blip/hifz-tasmeea';
