@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show HapticFeedback, rootBundle;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 import '../../app/app_state.dart';
@@ -24,7 +24,6 @@ import '../../ui/components/components.dart';
 const bool _sideloadOption = false;
 
 /// How often the live check re-reads the recording (PLAN 11.6, live alerts).
-const _liveInterval = Duration(seconds: 8);
 
 /// Recitation check (PLAN 11): choose a surah and a range, recite it from
 /// memory with the text hidden, then see every mistake per ayah. A mistake
@@ -49,9 +48,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   // the screen.
   AyahRecorder? _recorder;
   StreamSubscription<double>? _levelSub;
-  Timer? _liveTimer;
-  bool _liveBusy = false;
-  final Set<int> _announced = {};
 
   AsrModelStore? _store;
   AsrWorker? _worker;
@@ -70,7 +66,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
   int _from = 1;
   int _to = 1;
 
-  LiveMistake? _alert;
   RangeCheck? _result;
 
   /// Doubts the student confirmed as real mistakes (reference indices).
@@ -125,7 +120,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
 
   @override
   void dispose() {
-    _liveTimer?.cancel();
     _levelSub?.cancel();
     _worker?.dispose();
     _recorder?.dispose();
@@ -174,7 +168,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
     setState(() {
       _error = null;
       _result = null;
-      _alert = null;
     });
     if (!_permissionExplained) {
       final agreed = await showDialog<bool>(
@@ -210,47 +203,13 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       return;
     }
     await recorder.start();
-    _announced.clear();
     _levelSub = recorder.levels.listen((v) {
       if (mounted) setState(() => _level = v);
     });
-    _liveTimer = Timer.periodic(_liveInterval, (_) => _liveCheck());
     if (mounted) setState(() => _state = RecordState.listening);
   }
 
-  /// Re-reads what was recorded so far and announces a mistake once it is
-  /// confirmed by the words after it. Skipped while a check is running.
-  Future<void> _liveCheck() async {
-    final recorder = _recorder;
-    if (_liveBusy || recorder == null || _state != RecordState.listening) {
-      return;
-    }
-    _liveBusy = true;
-    try {
-      final worker = await _ensureWorker();
-      final text = await worker.transcribe(recorder.snapshot());
-      if (!mounted || _state != RecordState.listening) return;
-      final check = checkRange(
-        ayahs: _rangeAyahs,
-        transcript: text,
-        missingOnly: true,
-      );
-      final mistake = nextLiveMistake(check, announced: _announced);
-      if (mistake != null) {
-        _announced.add(mistake.index);
-        HapticFeedback.heavyImpact();
-        setState(() => _alert = mistake);
-      }
-    } catch (_) {
-      // A failed live check is skipped; the final evaluation still runs.
-    } finally {
-      _liveBusy = false;
-    }
-  }
-
   Future<void> _finishRecording(L10n l) async {
-    _liveTimer?.cancel();
-    _liveTimer = null;
     await _levelSub?.cancel();
     _levelSub = null;
     setState(() {
@@ -264,7 +223,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
       if (!mounted) return;
       setState(() {
         _state = RecordState.idle;
-        _alert = null;
         _confirmedDoubts.clear();
         _result =
             text.isEmpty
@@ -464,17 +422,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
           RecordState.processing => l.tasmeeProcessing,
         }, style: context.text.label),
       ),
-      if (_alert != null) ...[
-        const Gap(AppSpace.s16),
-        AppCard(
-          child: Text(
-            l.tasmeeLiveAlert('${_alert!.ayah}', _alert!.word),
-            style: context.text.bodyStrong.copyWith(
-              color: context.colors.mistake,
-            ),
-          ),
-        ),
-      ],
       if (_result != null) ...[
         const Gap(AppSpace.s24),
         _evaluation(l, _result!),
@@ -584,7 +531,6 @@ class _TasmeeScreenState extends State<TasmeeScreen> {
             onPressed:
                 () => setState(() {
                   _result = null;
-                  _alert = null;
                 }),
             expand: true,
           ),

@@ -535,10 +535,7 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     ByteBuffer transUtf8;
     final userFile = Settings.instance.translationFile;
     // No file chosen: the bundled translation of the app language.
-    final fileName =
-        userFile.isEmpty
-            ? Settings.instance.language
-            : userFile;
+    final fileName = userFile.isEmpty ? Settings.instance.language : userFile;
     if (userFile.isEmpty) {
       final asset = bundledTranslationAsset(Settings.instance.language);
       transUtf8 = (await rootBundle.load(asset)).buffer;
@@ -899,7 +896,10 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
                   widget.pageChangedCallback(newPage);
                 },
                 controller: widget.pageController,
-                reverse: true,
+                // Page 1 sits on the right in every language. Inside an
+                // RTL layout the scroll already runs right to left, so the
+                // flip is only needed in LTR (English), and undone in RTL.
+                reverse: Directionality.of(context) != TextDirection.rtl,
                 itemCount: isDualPage ? _dualPages.length : _pages.length,
                 scrollBehavior:
                     const ScrollBehavior()..copyWith(overscroll: false),
