@@ -23,6 +23,7 @@ Future<void> loadAppFonts() async {
     ],
     'Uthmanic': ['fonts/Digital Khatt V2 Font.otf'],
     'SurahNames': ['fonts/surah_names.ttf'],
+    'QCF_SurahHeader': ['assets/qcf/surah_header.ttf'],
     'Bismillah': ['fonts/bismillah.ttf'],
     'Al Mushaf': ['fonts/DigitalKhattIndoPak.otf'],
     'PhosphorRegular': ['fonts/icons/Phosphor-Regular.ttf'],

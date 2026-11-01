@@ -1,10 +1,10 @@
 import 'package:quran_memorization_helper/ui/theme/app_icons.dart';
 import 'package:quran_memorization_helper/app/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
-import 'package:quran_memorization_helper/quran_data/para_bounds.dart';
 import 'package:quran_memorization_helper/quran_data/quran_text.dart';
 import 'package:quran_memorization_helper/quran_data/surahs.dart';
 import 'package:quran_memorization_helper/utils/utils.dart';
@@ -40,7 +40,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
     int surah = surahForPage(bookmark, mushaf);
     int para = paraForPage(bookmark, mushaf);
     final surahName = surahDataForIdx(surah, arabic: true).name;
-    final paraName = getParaNameForIndex(para);
+    final paraName = context.juzName(para + 1);
     final firstAyah = firstAyahOfPage(bookmark, mushaf);
     final firstAyahText =
         firstAyah != null
@@ -126,22 +126,14 @@ class _BookmarksPageState extends State<BookmarksPage> {
             final (page, surah, para, firstAyahText) = _bookmarkStringify(
               bookmarkPage,
             );
-            final style = TextStyle(
-              color: Theme.of(context).textTheme.bodyMedium?.color,
-              fontFamily: getQuranFont(),
-              fontSize: 20,
-              letterSpacing: 0,
-              wordSpacing: 2,
-            );
-
+            final c = context.colors;
             final column = Column(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 6,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(para, style: style),
                 Text(
-                  context.l10n.surahLabel(surah),
-                  style: style.copyWith(fontSize: 18),
+                  [para, page].join(' · '),
+                  style: context.text.caption.copyWith(color: c.inkMuted),
                 ),
                 Text(
                   firstAyahText,
@@ -149,11 +141,19 @@ class _BookmarksPageState extends State<BookmarksPage> {
                   softWrap: false,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: style,
+                  style: TextStyle(
+                    color: c.ink,
+                    fontFamily: getQuranFont(),
+                    fontSize: 20,
+                    letterSpacing: 0,
+                  ),
                 ),
               ],
             );
-            final title = Text(page);
+            final title = Text(
+              context.l10n.surahLabel(surah),
+              style: context.text.bodyStrong.copyWith(color: c.ink),
+            );
 
             if (_selectionMode) {
               return CheckboxListTile(

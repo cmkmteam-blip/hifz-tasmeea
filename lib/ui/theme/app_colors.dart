@@ -33,6 +33,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.hint,
     required this.pointer,
     required this.pointerRim,
+    required this.mushafFrame,
     required this.scrim,
   });
 
@@ -58,6 +59,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The ring around the pointer dot, so it shows on any background.
   final Color pointerRim;
 
+  /// The Madinah mushaf page furniture: surah banners, ayah markers and the
+  /// page header, in the olive green of the printed mushaf.
+  final Color mushafFrame;
+
   /// Behind sheets and dialogs.
   final Color scrim;
 
@@ -79,6 +84,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hint: Color(0xFF7A6F5A),
     pointer: Color(0xFF1E3A8A),
     pointerRim: Color(0xFFFFFFFF),
+    mushafFrame: Color(0xFF5F7A2B),
     scrim: Color(0x661E2A26),
   );
 
@@ -101,6 +107,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hint: Color(0xFFBDB29A),
     pointer: Color(0xFF1E3A8A),
     pointerRim: Color(0xFFFFFFFF),
+    mushafFrame: Color(0xFFA3BC72),
     scrim: Color(0x99000000),
   );
 
@@ -124,6 +131,7 @@ class AppColors extends ThemeExtension<AppColors> {
     hint: Color(0xFF6E6250),
     pointer: Color(0xFF1E3A8A),
     pointerRim: Color(0xFFFFFFFF),
+    mushafFrame: Color(0xFF566F25),
     scrim: Color(0x663B2F22),
   );
 
@@ -151,6 +159,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? hint,
     Color? pointer,
     Color? pointerRim,
+    Color? mushafFrame,
     Color? scrim,
   }) {
     return AppColors(
@@ -171,6 +180,7 @@ class AppColors extends ThemeExtension<AppColors> {
       hint: hint ?? this.hint,
       pointer: pointer ?? this.pointer,
       pointerRim: pointerRim ?? this.pointerRim,
+      mushafFrame: mushafFrame ?? this.mushafFrame,
       scrim: scrim ?? this.scrim,
     );
   }
@@ -197,6 +207,7 @@ class AppColors extends ThemeExtension<AppColors> {
       hint: l(hint, other.hint),
       pointer: l(pointer, other.pointer),
       pointerRim: l(pointerRim, other.pointerRim),
+      mushafFrame: l(mushafFrame, other.mushafFrame),
       scrim: l(scrim, other.scrim),
     );
   }

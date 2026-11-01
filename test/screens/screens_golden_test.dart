@@ -17,7 +17,8 @@ import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/pages/main_page.dart';
-import 'package:quran_memorization_helper/data/database.dart' show MistakeType, uidRandomForTest;
+import 'package:quran_memorization_helper/data/database.dart'
+    show MistakeType, uidRandomForTest;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/halaqa/halaqa.dart';
 import 'package:quran_memorization_helper/review/review_context.dart';
@@ -564,6 +565,15 @@ void main() {
         'currentReadingPage': 1,
       });
     },
+    // The King Fahd page fonts load on the real event loop.
+    after: (t) async {
+      // The page measures its lines against the window width.
+      t.view.physicalSize = t.binding.renderView.size;
+      addTearDown(t.view.resetPhysicalSize);
+      await t.pump();
+      await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+      await t.pump();
+    },
     settle: false,
   );
 
@@ -681,4 +691,118 @@ void main() {
       await t.pump();
     },
   );
+
+  // The testers' notes on the mushaf (closed test, 2026-11): the bars hide
+  // on a tap on the text, the text-size buttons work, and a bookmark opens
+  // its page on the first visit to the Mushaf tab.
+  group('mushaf reader', () {
+    Future<MainPageState> openReader(
+      WidgetTester tester, {
+      ValueNotifier<int?>? request,
+    }) async {
+      await tester.runAsync(() => HifzStore.instance.close());
+      _seedUser();
+      await tester.binding.setSurfaceSize(const Size(393, 852));
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      addTearDown(tester.view.resetPhysicalSize);
+      AppState.clock = () => _now;
+      final state = AppState()..tab = AppState.tabMushaf;
+      await tester.runAsync(() => state.loaded);
+      await tester.pumpWidget(
+        AppScope(
+          state: state,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            theme: AppTheme.build(AppPalette.paper, arabic: false),
+            supportedLocales: L10n.supportedLocales,
+            localizationsDelegates: const [
+              L10n.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Builder(
+              builder: (context) {
+                final app = AppScope.read(context);
+                return MainPage(
+                  model: app.model,
+                  loaded: app.loaded,
+                  pageRequest: request,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+      }
+      return tester.state<MainPageState>(find.byType(MainPage));
+    }
+
+    tearDown(() => Settings.instance.timer?.cancel());
+
+    testWidgets('a tap on the words hides the bars, a second shows them', (
+      tester,
+    ) async {
+      final reader = await openReader(tester);
+      final before = reader.chromeVisible;
+      // The middle of the page is text on a full page.
+      await tester.tapAt(const Offset(196, 450));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(reader.chromeVisible, !before);
+      await tester.tapAt(const Offset(150, 500));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(reader.chromeVisible, before);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('the text-size buttons change the size', (tester) async {
+      final reader = await openReader(tester);
+      if (!reader.chromeVisible) {
+        await tester.tapAt(const Offset(196, 450));
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      expect(Settings.instance.reflowMode, isFalse);
+      await tester.tap(find.bySemanticsLabel('Font size'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Larger text'));
+      await tester.pump();
+      expect(Settings.instance.reflowMode, isTrue);
+      final first = Settings.instance.fontSize;
+      await tester.tap(find.bySemanticsLabel('Larger text'));
+      await tester.pump();
+      expect(Settings.instance.fontSize, greaterThan(first));
+      await tester.tap(find.bySemanticsLabel('Smaller text'));
+      await tester.pump();
+      expect(Settings.instance.fontSize, first);
+      // The sheet opens again from flowing text.
+      await tester.tapAt(const Offset(200, 120));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Font size'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Font size'));
+      await tester.pumpAndSettle();
+      // Down past the smallest size returns to the mushaf page.
+      for (var i = 0; i < 3 && Settings.instance.reflowMode; i++) {
+        await tester.tap(find.bySemanticsLabel('Smaller text'));
+        await tester.pump();
+      }
+      expect(Settings.instance.reflowMode, isFalse);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('a bookmark opens its page on the first visit', (tester) async {
+      // Luqman starts on page 411; the last page read is 2.
+      final request = ValueNotifier<int?>(410);
+      await openReader(tester, request: request);
+      expect(request.value, isNull);
+      expect(find.textContaining('411'), findsWidgets);
+      await tester.pump(const Duration(seconds: 2));
+    });
+  });
 }

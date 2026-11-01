@@ -751,3 +751,11 @@ The audio source is not in the cloud. The owner builds the pack on the PC:
 - Logic: `lib/tasmee/random_recitation.dart` (tested). Screen: `lib/screens/listen/random_recitation_screen.dart`.
 - Goldens: the Today screen has a new button. On Windows run `flutter test --update-goldens` if the Today golden fails.
 - Not tested on a phone yet.
+
+## King Fahd mushaf fonts (QCF V2) for the Madinah mushaf (2026-11-02)
+
+- **Owner decision (Jehad, 2026-11-02):** use the King Fahd Complex page fonts (QCF V2) for the 15-line Madinah mushaf, "on my responsibility". The fonts belong to the King Fahd Complex for the Printing of the Holy Quran; no official redistribution licence was found (some sources state that copying or distribution needs the Complex's written approval). Recommended: ask the Complex for written permission and keep it with the project.
+- Source: page fonts `https://static.qurancdn.com/fonts/quran/hafs/v2/woff/p<n>.woff` (604 files, about 88 MB) in `assets/qcf/fonts/`; word glyph codes from the quran.com API v4 (`code_v2`), built into `assets/qcf/glyphs.txt` by `tools/qcf/build_glyphs.py`.
+- The quran.com 15-line line breaks match our `fifteen_line_uthmani_layout.dart` word for word, so the page data is unchanged: each word is drawn as its page glyph (`lib/quran_data/qcf.dart`). `test/quran_data/qcf_glyphs_test.dart` checks every ayah has one glyph per word.
+- Flowing text and the recall modes (first letter, hidden words) keep the DigitalKhatt text font, because they work on letters.
+- **Page look as in print (owner request, 2026-11-02, after the Khatmah screenshots):** the Madinah page uses the King Fahd surah banner font (`assets/qcf/surah_header.ttf`, same owner decision), the bismillah as printed (Al-Fatiha 1:1 glyphs), olive-green ayah markers and header (`AppColors.mushafFrame`), and a printed-style header line: «رقم السورة اسمها (عدد آياتها)», the page number, «الجزء ن (٨/ربع)» from the Tanzil hizb-quarter table. Opening pages (1–2) sit in the middle of the page in a narrower column. The layout data starts 573 lines with an ayah marker; in print the marker ends the line before, so it is moved back when the page is drawn.

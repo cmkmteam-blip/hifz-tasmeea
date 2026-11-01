@@ -81,6 +81,10 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
     });
     Settings.instance.addListener(_onSettingsChanged);
     widget.pageRequest?.addListener(_onPageRequest);
+    // The reader is built on the first visit to the Mushaf tab, after the
+    // request was made (opening a bookmark first): serve it now, or the
+    // reader opens at the last page read instead.
+    _onPageRequest();
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -210,32 +214,78 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
     );
   }
 
+  /// Flowing-text sizes, smallest first (the sizes Settings supports).
+  static const _fontSteps = [24, 28, 30, 32, 34, 36, 38];
+
+  /// One size up or down. Up from the mushaf page turns on flowing text;
+  /// down from the smallest size returns to the page.
+  void _stepFont(int dir) {
+    final s = Settings.instance;
+    if (!s.reflowMode) {
+      if (dir > 0) {
+        s.fontSize = _fontSteps[1];
+        s.reflowMode = true;
+      }
+      return;
+    }
+    final at = _fontSteps.indexOf(s.fontSize).clamp(0, _fontSteps.length - 1);
+    final next = at + dir;
+    if (next < 0) {
+      s.reflowMode = false;
+    } else if (next < _fontSteps.length) {
+      s.fontSize = _fontSteps[next];
+    }
+  }
+
   void _openTextSize() {
     final l = context.l10n;
     AppBottomSheet.show<void>(
       context,
       AppBottomSheet(
         title: l.setFontSize,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            IconButtonRound(
-              icon: AppIcons.textSize,
-              semanticLabel: l.readerFontSmaller,
-              filled: true,
-              onPressed: () => Settings.instance.changeFixedLayoutFont(-1),
-            ),
-            GhostButton(
-              label: l.readerFontReset,
-              onPressed: Settings.instance.resetFixedLayoutFont,
-            ),
-            IconButtonRound(
-              icon: AppIcons.add,
-              semanticLabel: l.readerFontLarger,
-              filled: true,
-              onPressed: () => Settings.instance.changeFixedLayoutFont(1),
-            ),
-          ],
+        // The mushaf page keeps its printed layout, so its text cannot grow.
+        // A larger size switches to flowing text; the reset returns to the
+        // page (PLAN 4.4).
+        child: ListenableBuilder(
+          listenable: Settings.instance,
+          builder: (context, _) {
+            final s = Settings.instance;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  s.reflowMode ? context.num(s.fontSize) : l.readerFontReset,
+                  style: context.text.bodyStrong,
+                ),
+                const Gap(AppSpace.s12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    IconButtonRound(
+                      icon: AppIcons.textSize,
+                      semanticLabel: l.readerFontSmaller,
+                      filled: true,
+                      onPressed: s.reflowMode ? () => _stepFont(-1) : null,
+                    ),
+                    GhostButton(
+                      label: l.readerFontReset,
+                      onPressed:
+                          s.reflowMode ? () => s.reflowMode = false : null,
+                    ),
+                    IconButtonRound(
+                      icon: AppIcons.add,
+                      semanticLabel: l.readerFontLarger,
+                      filled: true,
+                      onPressed:
+                          s.reflowMode && s.fontSize >= _fontSteps.last
+                              ? null
+                              : () => _stepFont(1),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -308,8 +358,9 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
                   model: widget.model,
                   onIndex: _openIndex,
                   onBookmark: () => _appBarModel.toggleBookmark(_currentPage),
-                  onTextSize:
-                      Settings.instance.reflowMode ? null : _openTextSize,
+                  // Also in flowing text: the sheet is the way back to the
+                  // page.
+                  onTextSize: _openTextSize,
                   onSearch: _openSearch,
                 ),
                 _PagePill(

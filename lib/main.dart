@@ -1,7 +1,9 @@
 import 'screens/onboarding/language_gate.dart';
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart'
+    show DeviceOrientation, SystemChrome, rootBundle;
 import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/app/home_shell.dart';
 import 'package:quran_memorization_helper/app/languages.dart';
@@ -15,13 +17,15 @@ import 'package:quran_memorization_helper/utils/routing.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The mushaf is a printed page: the app stays upright (owner decision,
+  // 2026-11-02).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // The recitation model's licence (NPL-1.1) is shown with the other licences
   // under Settings → Licenses (PLAN 11.1).
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(
-      ['Muno459/fastconformer-quran, recitation model (Quran-Lab No-Profit License 1.1)'],
-      await rootBundle.loadString(asrLicenseAsset),
-    );
+    yield LicenseEntryWithLineBreaks([
+      'Muno459/fastconformer-quran, recitation model (Quran-Lab No-Profit License 1.1)',
+    ], await rootBundle.loadString(asrLicenseAsset));
   });
 
   await HifzStore.instance.open();

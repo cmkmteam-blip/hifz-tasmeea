@@ -10,6 +10,8 @@ import 'dart:async';
 import 'package:quran_memorization_helper/models/settings.dart';
 import 'package:quran_memorization_helper/models/ayat.dart';
 import 'package:quran_memorization_helper/quran_data/pages.dart';
+import 'package:quran_memorization_helper/quran_data/hizb_quarters.dart';
+import 'package:quran_memorization_helper/quran_data/qcf.dart';
 import 'package:quran_memorization_helper/quran_data/quran_text.dart';
 import 'package:quran_memorization_helper/quran_data/salasa_nisf_ruba_data.dart';
 import 'package:quran_memorization_helper/quran_data/surahs.dart';
@@ -628,11 +630,12 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
       return;
     }
     if (widget.onTap != null) {
-      // AI Hifz & Tasmeea: tap toggles the reader chrome; long press marks
-      // the word, or shows translation and similar verses when the
-      // "long press shows details" setting is on.
+      // AI Hifz & Tasmeea: a tap toggles the reader chrome through the
+      // page's own tap handler (toggling here too would undo it); long
+      // press marks the word, or shows translation and similar verses when
+      // the "long press shows details" setting is on.
       if (!longPress) {
-        widget.onTap!();
+        return;
       } else if (Settings.instance.tapToShowTranslation) {
         _onAyahLongPressed(ayahIdx);
       } else {
@@ -971,10 +974,28 @@ class _PageWidgetState extends State<PageWidget> {
   int _lastAyahIdx = -1;
   int _lastRenderedWordIdx = -1;
 
+  /// The King Fahd glyphs and fonts of this page are loaded (Madinah mushaf).
+  bool _qcfReady = false;
+
   @override
   void initState() {
     super.initState();
     _subscription = widget.repaintStream.listen(_triggerRepaint);
+    _prepareQcf();
+  }
+
+  void _prepareQcf() {
+    if (Settings.instance.mushaf != Mushaf.Uthmani15Line) return;
+    final ayahs = [
+      for (final l in widget._pageLines)
+        for (final a in l.lineAyahs)
+          if (a.ayahIndex >= 0) a.ayahIndex,
+      // The bismillah line is drawn with Al-Fatiha's first ayah.
+      if (widget._pageLines.any((l) => l.lineAyahs.first.ayahIndex == -999)) 0,
+    ];
+    Qcf.prepare(ayahs).then((_) {
+      if (mounted) setState(() => _qcfReady = true);
+    }, onError: (_) {});
   }
 
   void _triggerRepaint(v) {
@@ -998,7 +1019,68 @@ class _PageWidgetState extends State<PageWidget> {
     );
   }
 
+  bool get _madinah => Settings.instance.mushaf == Mushaf.Uthmani15Line;
+
+  /// The font size of the fixed page's text, once [_pageLines] measured it.
+  double? _pageFontSize;
+
+  /// The ayah-end markers built for the page being laid out.
+  final Set<TextSpan> _markerSpans = Set.identity();
+
+  /// The Madinah bismillah, as printed: no frame, in the page font.
+  Widget _madinahBism(TextStyle style, double rowHeight) {
+    final glyphs = _qcfReady ? Qcf.bismillah : null;
+    return SizedBox(
+      height: rowHeight,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            glyphs ?? String.fromCharCode(0xFDFD),
+            textDirection: TextDirection.rtl,
+            style: style.copyWith(
+              fontFamily: glyphs != null ? Qcf.family(1) : "Bismillah",
+              fontSize: _pageFontSize ?? style.fontSize,
+              height: 1.6,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The Madinah surah banner: the King Fahd framed title, across the page.
+  Widget _madinahSurahHeader(int surahIdx, double rowHeight) {
+    final c = context.colors;
+    return SizedBox(
+      height: rowHeight,
+      child: Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: rowHeight * 0.04),
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: Text(
+              Qcf.header(surahIdx),
+              textDirection: TextDirection.rtl,
+              semanticsLabel: surahDataForIdx(surahIdx, arabic: true).name,
+              style: TextStyle(
+                fontFamily: Qcf.headerFamily,
+                color: c.mushafFrame,
+                // The banner's ink is 0.42 em tall; a tighter line box lets
+                // it fill the width of the page.
+                height: 0.42,
+                leadingDistribution: TextLeadingDistribution.even,
+                fontSize: 100,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _getBism(TextStyle style, double rowHeight) {
+    if (_madinah) return _madinahBism(style, rowHeight);
     return Container(
       height: rowHeight,
       width: MediaQuery.sizeOf(context).width,
@@ -1025,56 +1107,65 @@ class _PageWidgetState extends State<PageWidget> {
     double rowHeight, {
     bool includeBismillah = false,
   }) {
+    if (_madinah) return _madinahSurahHeader(surahIdx, rowHeight);
     SurahData surahData = surahDataForIdx(surahIdx, arabic: true);
     final isSurahTawba = surahIdx == 8;
     return Container(
       padding: const EdgeInsets.only(left: 2, right: 2),
       height: rowHeight,
       decoration: _headerDecoration(context),
-      child: Row(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            // The UI font: Arabic-Indic digits in the app's own style.
-            child: Text(
-              " ${toArabicNumber(surahData.ayahCount)}",
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: context.text.bodyStrong.copyWith(color: style.color),
-            ),
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              "آياتها",
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: style.copyWith(fontFamily: "Al Mushaf"),
-            ),
-          ),
-          if (includeBismillah && !isSurahTawba) const Spacer(),
-          if (includeBismillah && !isSurahTawba)
+      // The mushaf header reads right to left in every interface language.
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(
+          children: [
+            const SizedBox(width: 6),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                isSurahTawba ? "-" : String.fromCharCode(0xFDFD),
+                "آياتها",
                 textDirection: TextDirection.rtl,
-                style: style.copyWith(
-                  fontFamily: "Bismillah",
-                  fontSize: Theme.of(context).textTheme.headlineLarge?.fontSize,
-                ),
+                textAlign: TextAlign.center,
+                style: style.copyWith(fontFamily: "Al Mushaf"),
               ),
             ),
-          const Spacer(),
-          FittedBox(
-            fit: BoxFit.contain,
-            child: Text(
-              String.fromCharCodes([surahGlyphCode(surahIdx), 0xe903]),
-              textDirection: TextDirection.rtl,
-              style: style.copyWith(fontFamily: "SurahNames"),
+            const SizedBox(width: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              // The UI font: Arabic-Indic digits in the app's own style.
+              child: Text(
+                toArabicNumber(surahData.ayahCount),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: context.text.bodyStrong.copyWith(color: style.color),
+              ),
             ),
-          ),
-        ],
+            if (includeBismillah && !isSurahTawba) const Spacer(),
+            if (includeBismillah && !isSurahTawba)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isSurahTawba ? "-" : String.fromCharCode(0xFDFD),
+                  textDirection: TextDirection.rtl,
+                  style: style.copyWith(
+                    fontFamily: "Bismillah",
+                    fontSize:
+                        Theme.of(context).textTheme.headlineLarge?.fontSize,
+                  ),
+                ),
+              ),
+            const Spacer(),
+            FittedBox(
+              fit: BoxFit.contain,
+              child: Text(
+                String.fromCharCodes([surahGlyphCode(surahIdx), 0xe903]),
+                textDirection: TextDirection.rtl,
+                style: style.copyWith(fontFamily: "SurahNames"),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+        ),
       ),
     );
   }
@@ -1139,8 +1230,17 @@ class _PageWidgetState extends State<PageWidget> {
     final c = themeData.extension<AppColors>() ?? AppColors.paper;
     final recall = RecallScope.maybeOf(context);
     final showMarks = Settings.instance.showMistakes || recall != null;
+    // The printed-page glyphs (King Fahd fonts) of the Madinah mushaf, on
+    // the page and in flowing text. The recall modes (which split words
+    // into letters) keep the text font.
+    final qcf =
+        _qcfReady &&
+        recall == null &&
+        Settings.instance.mushaf == Mushaf.Uthmani15Line;
 
     for (final a in line.lineAyahs) {
+      // Another ayah follows on this line (the marker then needs a gap).
+      final moreOnLine = !identical(a, line.lineAyahs.last);
       final (
         _,
         int surahIdx,
@@ -1183,6 +1283,15 @@ class _PageWidgetState extends State<PageWidget> {
 
         int wordIdx = i;
         final ayahIndex = a.ayahIndex;
+        final glyph = qcf ? Qcf.word(ayahIndex, wordIdx) : null;
+        final shown = glyph?.$2 ?? w;
+        final glyphFont =
+            glyph == null ? null : TextStyle(fontFamily: Qcf.family(glyph.$1));
+        // «ما» joined into the glyph of «بعد» before it (Qcf.joined).
+        if (glyph != null && shown.isEmpty) {
+          i++;
+          continue;
+        }
         final tapHandler = TapAndLongPressGestureRecognizer(
           onTap: () {
             // Active recall: a tap on a hidden word reveals it.
@@ -1225,30 +1334,40 @@ class _PageWidgetState extends State<PageWidget> {
                       ?.groupsOfAyah(ayahForMarker)
                       .isNotEmpty ??
                   false);
-          spans.add(
-            TextSpan(
-              text: hasRukuMarker ? " $w" : w,
-              semanticsLabel: hasSimilar ? context.l10n.mutMarkerLabel : null,
-              recognizer:
-                  hasRukuMarker
-                      ? (TapGestureRecognizer()
-                        ..onTap = () => _onRukuTapped(a.ayahIndex))
-                      : hasSimilar
-                      ? (TapGestureRecognizer()
-                        ..onTap =
-                            () => MutGroupSheet.showForAyah(
-                              context,
-                              ayahForMarker,
-                            ))
-                      : null,
-              style: TextStyle(
-                inherit: true,
-                color: themeData.textTheme.bodyMedium?.color,
-                backgroundColor:
-                    hasRukuMarker ? c.accent.withValues(alpha: 0.22) : null,
-              ),
+          final marker = TextSpan(
+            text: hasRukuMarker ? " $w" : shown,
+            semanticsLabel: hasSimilar ? context.l10n.mutMarkerLabel : null,
+            recognizer:
+                hasRukuMarker
+                    ? (TapGestureRecognizer()
+                      ..onTap = () => _onRukuTapped(a.ayahIndex))
+                    : hasSimilar
+                    ? (TapGestureRecognizer()
+                      ..onTap =
+                          () =>
+                              MutGroupSheet.showForAyah(context, ayahForMarker))
+                    : null,
+            style: TextStyle(
+              inherit: true,
+              fontFamily: glyphFont?.fontFamily,
+              // The printed marker is an olive-green rosette.
+              color:
+                  qcf ? c.mushafFrame : themeData.textTheme.bodyMedium?.color,
+              backgroundColor:
+                  hasRukuMarker ? c.accent.withValues(alpha: 0.22) : null,
             ),
           );
+          _markerSpans.add(marker);
+          spans.add(marker);
+          // The marker keeps a space on both sides, as in a printed mushaf.
+          // It ends its ayah's part of the line, so the space after it is
+          // needed whenever the next ayah follows on the same line. The
+          // ornament is drawn a little wider than it advances, so a thin
+          // space is added.
+          if (reflowMode || idx != lastWordInLineIndex || moreOnLine) {
+            if (!qcf) spans.add(const TextSpan(text: ' '));
+            spans.add(const TextSpan(text: ' '));
+          }
           i++;
           continue;
         }
@@ -1312,7 +1431,16 @@ class _PageWidgetState extends State<PageWidget> {
         }
 
         // word
-        spans.add(TextSpan(recognizer: tapHandler, text: w, style: style));
+        spans.add(
+          TextSpan(
+            recognizer: tapHandler,
+            text: shown,
+            style:
+                glyphFont == null
+                    ? style
+                    : (style ?? glyphFont).merge(glyphFont),
+          ),
+        );
         // space
         if (reflowMode || idx != lastWordInLineIndex) {
           spans.add(TextSpan(text: ' ', style: style));
@@ -1336,77 +1464,6 @@ class _PageWidgetState extends State<PageWidget> {
     );
   }
 
-  double _getWordSpacing(
-    int lineIdx,
-    List<TextSpan> spans,
-    double width,
-    TextStyle style,
-    Mushaf mushaf,
-  ) {
-    final textPainter = TextPainter(
-      text: TextSpan(children: spans, style: style),
-      textDirection: TextDirection.rtl,
-      maxLines: 1,
-    );
-    textPainter.layout();
-    var diffW = (min(width, 700) - textPainter.width);
-    textPainter.dispose();
-
-    if (diffW > 10) {
-      if (isSurahLastLine(widget.pageIndex, lineIdx, mushaf)) {
-        return 2;
-      }
-      int spaces = 0;
-      for (final s in spans) {
-        if (s.text == ' ') spaces++;
-      }
-      return (spaces > 0 ? diffW / (spaces) : 1).roundToDouble();
-    } else {
-      diffW = diffW.abs();
-      if (diffW < 10) {
-        return 2;
-      } else if (diffW < 20) {
-        return 1;
-      } else {
-        return 0;
-      }
-    }
-  }
-
-  Widget _buildLine(
-    Line line,
-    int lineIdx,
-    List<(int, int, int, Ayat?, bool, String)> ayahData,
-    double fontSize,
-    double width,
-    TextStyle style,
-    ThemeData themeData,
-    Mushaf mushaf,
-  ) {
-    final spans = _buildLineSpans(
-      line,
-      lineIdx,
-      ayahData,
-      themeData,
-      reflowMode: false,
-    );
-    // dont try to space first two pages
-    int firstTwo = isIndoPak(Settings.instance.mushaf) ? 3 : 2;
-    final wordSpacing =
-        widget.pageNumber < firstTwo
-            ? 1.0
-            : _getWordSpacing(lineIdx, spans, width, style, mushaf);
-
-    return Text.rich(
-      TextSpan(children: spans),
-      textDirection: TextDirection.rtl,
-      softWrap: false,
-      maxLines: 1,
-      // min(26, (rowHeight / 1.8).floorToDouble()),
-      style: style.copyWith(wordSpacing: wordSpacing),
-    );
-  }
-
   int _getLastLineAyah() {
     for (final line in widget._pageLines.reversed) {
       for (final a in line.lineAyahs) {
@@ -1418,7 +1475,76 @@ class _PageWidgetState extends State<PageWidget> {
     throw "Did not find any ayahs!!";
   }
 
+  /// The Madinah page header, as in print: the surah with its ayah count,
+  /// the page number in the middle, the juz and its eighth (hizb quarter).
+  Widget _madinahTopBorder(double height) {
+    final c = context.colors;
+    final surahIdx = surahForAyah(_getLastLineAyah());
+    final surah = surahDataForIdx(surahIdx, arabic: true);
+    var firstAyah = 0;
+    for (final l in widget._pageLines) {
+      final a = l.lineAyahs.first.ayahIndex;
+      if (a >= 0) {
+        firstAyah = a;
+        break;
+      }
+    }
+    final quarter = hizbQuarterForAyah(firstAyah);
+    String n(int v) => toArabicNumber(v);
+    final style = context.text.body.copyWith(
+      color: c.mushafFrame,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationStyle: TextDecorationStyle.dashed,
+      decorationColor: c.mushafFrame.withValues(alpha: 0.6),
+    );
+    return SizedBox(
+      height: height,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(
+          children: [
+            const SizedBox(width: 6),
+            if (widget.isBookmarked()) ...[
+              Icon(AppIcons.bookmarkFill, size: 16, color: c.mushafFrame),
+              const SizedBox(width: 4),
+            ],
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '${n(surahIdx + 1)} ${surah.name} (${n(surah.ayahCount)})',
+                  style: style,
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: widget.onToggleBookmark,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(n(widget.pageNumber + 1), style: style),
+              ),
+            ),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  // The mushaf header is Arabic in every language.
+                  'الجزء ${n(quarter ~/ 8 + 1)} '
+                  '(${n(8)}/${n(quarter % 8 + 1)})',
+                  style: style,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _pageTopBorder(double height) {
+    if (_madinah) return _madinahTopBorder(height);
     final fontSize = Theme.of(context).textTheme.bodySmall?.fontSize;
     return SizedBox(
       height: height,
@@ -1598,18 +1724,87 @@ class _PageWidgetState extends State<PageWidget> {
       color: themeData.extension<AppColors>()?.hairline,
       height: 1,
     );
-    final bigScreen = isBigScreen();
-    final defaultTextStyle = _getQuranTextStyle(_textFontSize());
+    final baseStyle = _getQuranTextStyle(_textFontSize());
 
     final mushaf = Settings.instance.mushaf;
     final isIndoPk = isIndoPak(mushaf);
-    final fontSize = _textFontSize();
-    final boxFit = bigScreen ? BoxFit.contain : BoxFit.scaleDown;
     final leftRightBorder = BoxDecoration(
       border: Border.symmetric(
         vertical: BorderSide(color: themeData.dividerColor, width: 1),
       ),
     );
+    const double padding = 4;
+    // Inside the line box: its padding and the two 1px side borders.
+    final lineWidth = rowWidth - (2 * padding) - 2;
+
+    // Spans of every text line, built in page order (building them tracks
+    // the word position from one line to the next).
+    _markerSpans.clear();
+    final lineSpans = <int, List<TextSpan>>{};
+    for (final (idx, l) in widget._pageLines.indexed) {
+      if (l.lineAyahs.first.ayahIndex < 0) continue;
+      lineSpans[idx] = _buildLineSpans(
+        l,
+        idx,
+        ayahData,
+        themeData,
+        reflowMode: false,
+      );
+    }
+
+    // In print a line never opens with an ayah marker: it closes the line
+    // before. The layout sometimes starts a line with it; move it back.
+    if (_madinah) {
+      for (final idx in lineSpans.keys.toList()) {
+        final line = lineSpans[idx]!;
+        final prev = lineSpans[idx - 1];
+        if (prev == null || line.isEmpty) continue;
+        if (!_markerSpans.contains(line.first)) continue;
+        final marker = line.removeAt(0);
+        while (line.isNotEmpty && line.first.text?.trim() == '') {
+          line.removeAt(0);
+        }
+        prev.addAll([const TextSpan(text: ' '), marker]);
+      }
+    }
+
+    // One font size for the whole page, as in a printed mushaf: the widest
+    // line fills the width, and no line is taller than its row. Lines are
+    // then justified with word spacing, never scaled one by one.
+    final natural = <int, double>{};
+    var widest = 0.0;
+    for (final MapEntry(key: idx, value: spans) in lineSpans.entries) {
+      final painter = TextPainter(
+        text: TextSpan(
+          children: spans,
+          style: baseStyle.copyWith(wordSpacing: 0),
+        ),
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+      )..layout();
+      natural[idx] = painter.width;
+      widest = max(widest, painter.width);
+      painter.dispose();
+    }
+    // The opening pages (Al-Fatiha, the start of Al-Baqarah) are centered.
+    final firstJustifiedPage = isIndoPk ? 3 : 2;
+    final opening = widget.pageNumber < firstJustifiedPage;
+    // The printed Madinah opening pages set their lines inside a narrower
+    // column.
+    final textWidth = opening && _madinah ? lineWidth * 0.82 : lineWidth;
+    var scale = widest > 0 ? textWidth / widest : 1.0;
+    // The mushaf fonts report a very tall line box, so the row limit uses a
+    // fixed line height instead: the font never grows past what its row
+    // holds, and lines keep air between them.
+    // The King Fahd glyphs sit closer to their box: they get a larger size
+    // for the same row, as in print.
+    final lineHeight = _madinah && _qcfReady ? 1.35 : 1.6;
+    scale = min(scale, rowHeight * 0.95 / lineHeight / baseStyle.fontSize!);
+    final pageStyle = baseStyle.copyWith(
+      fontSize: baseStyle.fontSize! * scale,
+      height: lineHeight,
+    );
+    _pageFontSize = pageStyle.fontSize;
 
     for (final (idx, l) in widget._pageLines.indexed) {
       if (l.lineAyahs.first.ayahIndex < 0) {
@@ -1617,35 +1812,42 @@ class _PageWidgetState extends State<PageWidget> {
         continue;
       }
 
-      // 15 line uthmani is not separated by divider
+      // The IndoPak mushaf rules its lines; the Madinah page is plain text,
+      // as in print.
       if (isIndoPk) widgets.add(divider);
-      // except first line, as its the top border of page
-      if (!isIndoPk && idx == 0) widgets.add(divider);
 
-      const double padding = 4;
+      final spans = lineSpans[idx]!;
+      final spaces = spans.where((s) => s.text == ' ').length;
+      final justify =
+          widget.pageNumber >= firstJustifiedPage &&
+          !isSurahLastLine(widget.pageIndex, idx, mushaf) &&
+          spaces > 0;
+      final wordSpacing =
+          justify
+              ? max(0.0, (lineWidth - natural[idx]! * scale) / spaces)
+              : 1.0;
+
       widgets.add(
         Container(
           height: rowHeight,
           width: double.infinity,
           padding: const EdgeInsets.only(left: padding, right: padding),
-          decoration: leftRightBorder,
+          decoration: isIndoPk ? leftRightBorder : null,
+          // Rounding can leave a line a pixel too wide; scaleDown absorbs it.
           child: FittedBox(
-            fit: boxFit,
-            child: _buildLine(
-              l,
-              idx,
-              ayahData,
-              fontSize,
-              rowWidth - (2 * padding),
-              defaultTextStyle,
-              themeData,
-              mushaf,
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(children: spans),
+              textDirection: TextDirection.rtl,
+              softWrap: false,
+              maxLines: 1,
+              style: pageStyle.copyWith(wordSpacing: wordSpacing),
             ),
           ),
         ),
       );
     }
-    widgets.add(divider);
+    if (isIndoPk) widgets.add(divider);
 
     return widgets;
   }
@@ -1658,7 +1860,7 @@ class _PageWidgetState extends State<PageWidget> {
       Mushaf.Indopak13Line => 13,
     };
 
-    final double topBorderHeight = 16.0;
+    final double topBorderHeight = 26.0;
 
     final double height =
         _availableHeight(context) -
@@ -1666,8 +1868,8 @@ class _PageWidgetState extends State<PageWidget> {
             2 + // some extra space
             /*topborder=*/ topBorderHeight);
 
-    final double rowHeight = max((height / numPageLines), 10.0);
     final double rowWidth = MediaQuery.sizeOf(context).width;
+    final double rowHeight = max((height / numPageLines), 10.0);
     const double padding = 4;
     return Padding(
       padding: const EdgeInsets.only(left: padding, right: padding),
@@ -1681,6 +1883,16 @@ class _PageWidgetState extends State<PageWidget> {
             Divider(
               color: Theme.of(context).extension<AppColors>()?.hairline,
               height: 1,
+            ),
+          // The printed Madinah opening pages sit in the middle of the page.
+          if (_madinah &&
+              !Settings.instance.reflowMode &&
+              widget.pageNumber < 2)
+            SizedBox(
+              height:
+                  max(0, numPageLines - widget._pageLines.length) *
+                  rowHeight /
+                  2,
             ),
           // The actual page text
           ..._pageLines(rowHeight, rowWidth - (2 * padding)),

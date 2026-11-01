@@ -70,3 +70,6 @@ android/audio_pack/src/main/assets/
 tools/audio_source/
 *.ayahzip
 assets/audio/
+
+# King Fahd page fonts (154 MB): fetched by tools/qcf/fetch_fonts.sh
+assets/qcf/fonts/*.ttf

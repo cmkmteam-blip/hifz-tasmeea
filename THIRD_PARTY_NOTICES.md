@@ -11,6 +11,9 @@ AI Hifz & Tasmeea is a fork of **Quran Revision Companion** (quran_memorization_
 | Amiri | `fonts/display/Amiri-*.ttf` | SIL Open Font License 1.1 (`fonts/display/OFL-Amiri.txt`) | © 2010–2022 The Amiri Project Authors |
 | Phosphor Icons 2.1 (regular, fill) | `fonts/icons/Phosphor-*.ttf` | MIT (`fonts/icons/LICENSE-Phosphor.txt`) | © 2020–2021 Phosphor Icons |
 | DigitalKhatt New Madina (Uthmani mushaf) | `fonts/Digital Khatt V2 Font.otf` | SIL Open Font License 1.1 | © 2020–2024 Amine Anane, © 2024 Tarteel Inc. |
+| King Fahd Complex QCF V2 page fonts (Madinah mushaf) | `assets/qcf/fonts/p1..p604.woff`, glyph codes `assets/qcf/glyphs.txt` | © King Fahd Complex for the Printing of the Holy Quran. No public redistribution licence found; used by owner decision (NOTES.md, 2026-11-02) | Fonts via quran.com (static.qurancdn.com); glyph codes from the quran.com API |
+| King Fahd Complex surah banner font (QCF_SurahHeader) | `assets/qcf/surah_header.ttf` | © King Fahd Complex for the Printing of the Holy Quran. Same owner decision as the page fonts (NOTES.md, 2026-11-02) | Via the Quranic Universal Library (qul.tarteel.ai) |
+| Hizb quarter starts (`lib/quran_data/hizb_quarters.dart`) | Tanzil Project, tanzil.net (quran-data.js) | CC BY 3.0, with attribution |
 | DigitalKhatt IndoPak | `fonts/DigitalKhattIndoPak.otf` | SIL Open Font License 1.1 | © 2024 Amine Anane, © 2024 Tarteel Inc. |
 | Mehr Nastaliq Web 2.0 | `fonts/Mehr_Nastaliq_Web v. 2.0.ttf` | CC BY-SA 4.0 | © 2022 Mehr Type, with CSaLT, Information Technology University of the Punjab |
 | Surah names, Bismillah | `fonts/surah_names.ttf`, `fonts/bismillah.ttf` | **Unknown** (IcoMoon-generated, from upstream) | To be confirmed before release (NOTES.md) |
