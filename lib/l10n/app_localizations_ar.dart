@@ -2149,7 +2149,7 @@ class L10nAr extends L10n {
 
   @override
   String get tourMushafToolsBody =>
-      'فوق المصحف: البحث، حجم الخط، الإشارات المرجعية، والفهرس. شكل الصفحة تغيّره من الإعدادات.';
+      'فوق المصحف: البحث، الإشارات المرجعية، والفهرس. شكل الصفحة تغيّره من الإعدادات.';
 
   @override
   String get tourProgressDetailsTitle => 'تفاصيل التقدم';

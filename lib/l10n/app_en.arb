@@ -731,7 +731,7 @@
   "tourTodayReviewTitle": "Review",
   "tourTodayReviewBody": "Below it, review is sorted by priority. Change the order in Settings: weakest first, hardest, or easiest. After each page, rate yourself.",
   "tourMushafToolsTitle": "Mushaf tools",
-  "tourMushafToolsBody": "At the top of the Mushaf: search, text size, bookmarks and the index. Change the page look in Settings.",
+  "tourMushafToolsBody": "At the top of the Mushaf: search, bookmarks and the index. Change the page look in Settings.",
   "tourProgressDetailsTitle": "Your progress",
   "tourProgressDetailsBody": "The calendar colors each day by session quality. Cycles and achievements are below. The more you review, the more you grow.",
   "tourMoreStudyTitle": "Study tools",

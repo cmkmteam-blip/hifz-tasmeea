@@ -568,7 +568,7 @@ void main() {
     // The King Fahd page fonts load on the real event loop.
     after: (t) async {
       // The page measures its lines against the window width.
-      t.view.physicalSize = t.binding.renderView.size;
+      t.view.physicalSize = t.binding.renderViews.first.size;
       addTearDown(t.view.resetPhysicalSize);
       await t.pump();
       await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
@@ -693,7 +693,7 @@ void main() {
   );
 
   // The testers' notes on the mushaf (closed test, 2026-11): the bars hide
-  // on a tap on the text, the text-size buttons work, and a bookmark opens
+  // on a tap on the text, and a bookmark opens
   // its page on the first visit to the Mushaf tab.
   group('mushaf reader', () {
     Future<MainPageState> openReader(
@@ -759,40 +759,6 @@ void main() {
       await tester.tapAt(const Offset(150, 500));
       await tester.pump(const Duration(milliseconds: 600));
       expect(reader.chromeVisible, before);
-      await tester.pump(const Duration(seconds: 2));
-    });
-
-    testWidgets('the text-size buttons change the size', (tester) async {
-      final reader = await openReader(tester);
-      if (!reader.chromeVisible) {
-        await tester.tapAt(const Offset(196, 450));
-        await tester.pump(const Duration(milliseconds: 600));
-      }
-      expect(Settings.instance.reflowMode, isFalse);
-      await tester.tap(find.bySemanticsLabel('Font size'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Larger text'));
-      await tester.pump();
-      expect(Settings.instance.reflowMode, isTrue);
-      final first = Settings.instance.fontSize;
-      await tester.tap(find.bySemanticsLabel('Larger text'));
-      await tester.pump();
-      expect(Settings.instance.fontSize, greaterThan(first));
-      await tester.tap(find.bySemanticsLabel('Smaller text'));
-      await tester.pump();
-      expect(Settings.instance.fontSize, first);
-      // The sheet opens again from flowing text.
-      await tester.tapAt(const Offset(200, 120));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Font size'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Font size'));
-      await tester.pumpAndSettle();
-      // Down past the smallest size returns to the mushaf page.
-      for (var i = 0; i < 3 && Settings.instance.reflowMode; i++) {
-        await tester.tap(find.bySemanticsLabel('Smaller text'));
-        await tester.pump();
-      }
-      expect(Settings.instance.reflowMode, isFalse);
       await tester.pump(const Duration(seconds: 2));
     });
 

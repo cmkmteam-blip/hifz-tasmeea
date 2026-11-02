@@ -2130,7 +2130,7 @@ class L10nTr extends L10n {
 
   @override
   String get tourMushafToolsBody =>
-      'Mushaf\'ın üstünde: arama, yazı boyutu, yer imleri ve dizin. Sayfa görünümünü Ayarlar\'dan değiştirebilirsiniz.';
+      'Mushaf\'ın üstünde: arama, yer imleri ve dizin. Sayfa görünümünü Ayarlar\'dan değiştirebilirsiniz.';
 
   @override
   String get tourProgressDetailsTitle => 'İlerleme ayrıntıları';

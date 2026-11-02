@@ -2119,7 +2119,7 @@ class L10nId extends L10n {
 
   @override
   String get tourMushafToolsBody =>
-      'Di atas Mushaf: pencarian, ukuran huruf, penanda, dan daftar isi. Tampilan halaman bisa diubah di Pengaturan.';
+      'Di atas Mushaf: pencarian, penanda, dan daftar isi. Tampilan halaman bisa diubah di Pengaturan.';
 
   @override
   String get tourProgressDetailsTitle => 'Detail kemajuan';

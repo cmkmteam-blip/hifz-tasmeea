@@ -134,32 +134,6 @@ class SettingsScreen extends StatelessWidget {
                     ),
               ),
               _SwitchRow(
-                icon: AppIcons.textSize,
-                title: l.setReflow,
-                subtitle: l.setReflowSub,
-                value: s.reflowMode,
-                onChanged: (v) => s.reflowMode = v,
-              ),
-              SettingsRow(
-                icon: AppIcons.textSize,
-                title: l.setFontSize,
-                subtitle: s.reflowMode ? null : l.setFontSizeSub,
-                value: s.reflowMode ? context.num(s.fontSize) : null,
-                onTap:
-                    !s.reflowMode
-                        ? null
-                        : () => _choose<int>(
-                          context,
-                          title: l.setFontSize,
-                          current: s.fontSize,
-                          options: [
-                            for (final f in [24, 28, 30, 32, 34, 36, 38])
-                              (f, context.num(f)),
-                          ],
-                          onSelected: (f) => s.fontSize = f,
-                        ),
-              ),
-              _SwitchRow(
                 icon: AppIcons.eye,
                 title: l.setTapTranslation,
                 subtitle: l.setTapTranslationSub,

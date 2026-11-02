@@ -2137,7 +2137,7 @@ class L10nEn extends L10n {
 
   @override
   String get tourMushafToolsBody =>
-      'At the top of the Mushaf: search, text size, bookmarks and the index. Change the page look in Settings.';
+      'At the top of the Mushaf: search, bookmarks and the index. Change the page look in Settings.';
 
   @override
   String get tourProgressDetailsTitle => 'Your progress';

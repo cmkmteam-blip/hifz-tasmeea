@@ -3804,7 +3804,7 @@ abstract class L10n {
   /// No description provided for @tourMushafToolsBody.
   ///
   /// In ar, this message translates to:
-  /// **'فوق المصحف: البحث، حجم الخط، الإشارات المرجعية، والفهرس. شكل الصفحة تغيّره من الإعدادات.'**
+  /// **'فوق المصحف: البحث، الإشارات المرجعية، والفهرس. شكل الصفحة تغيّره من الإعدادات.'**
   String get tourMushafToolsBody;
 
   /// No description provided for @tourProgressDetailsTitle.

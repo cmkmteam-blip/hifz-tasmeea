@@ -2134,7 +2134,7 @@ class L10nHa extends L10n {
 
   @override
   String get tourMushafToolsBody =>
-      'A saman Mushaf: bincike, girman rubutu, alamomi da fihirisa. Ana canza kamannin shafi a Saituna.';
+      'A saman Mushaf: bincike, alamomi da fihirisa. Ana canza kamannin shafi a Saituna.';
 
   @override
   String get tourProgressDetailsTitle => 'Cikakken ci gaba';

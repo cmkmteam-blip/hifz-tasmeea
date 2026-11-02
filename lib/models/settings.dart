@@ -367,7 +367,9 @@ class Settings extends ChangeNotifier {
     );
     _showMistakes = json["showMistakes"] ?? true;
     _teacherMode = json["teacherMode"] ?? false;
-    _reflowMode = json["reflowMode"] ?? false;
+    // The mushaf is always the printed page; flowing text was removed
+    // (owner decision, 2026-11-02), so an old saved choice is ignored.
+    _reflowMode = false;
     _fontSize = json["fontSize"] ?? _minFontSize;
     if (_fontSize < _minFontSize) {
       _fontSize = _minFontSize;

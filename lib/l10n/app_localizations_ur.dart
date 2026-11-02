@@ -2128,7 +2128,7 @@ class L10nUr extends L10n {
 
   @override
   String get tourMushafToolsBody =>
-      'مصحف کے اوپر: تلاش، متن کا سائز، نشانات اور فہرست۔ صفحے کی شکل ترتیبات میں بدلیں۔';
+      'مصحف کے اوپر: تلاش، نشانات اور فہرست۔ صفحے کی شکل ترتیبات میں بدلیں۔';
 
   @override
   String get tourProgressDetailsTitle => 'پیش رفت کی تفصیل';
