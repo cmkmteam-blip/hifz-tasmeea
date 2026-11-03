@@ -1,7 +1,14 @@
 // Google Play phone screenshots (PLAN 14.2): eight real app screens in a
 // device-less frame on paper, with a short caption in the display font.
 //
-//   flutter test tool/store_shots --update-goldens
+//   for s in today recite mistakes mushaf similar progress halaqa report; do
+//     for l in ar en; do
+//       flutter test tool/store_shots --update-goldens --plain-name "$s [$l]"
+//     done
+//   done
+//
+// One shot per run: the King Fahd page fonts load once per process, and a
+// later test in the same run does not see them.
 //
 // Output: store/screenshots/<ar|en>/<n>_<name>.png, 1080×1920.
 //
@@ -230,6 +237,14 @@ final _shots = <_Shot>[
         return MainPage(model: app.model, loaded: app.loaded);
       },
     ),
+    // The King Fahd page fonts load on the real event loop.
+    after: (t) async {
+      await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+      await t.pump();
+      // A tap on the text hides the bars: the whole printed page shows.
+      await t.tapAt(const Offset(540, 1100));
+      await t.pump(const Duration(milliseconds: 600));
+    },
   ),
   _Shot(
     'similar',
