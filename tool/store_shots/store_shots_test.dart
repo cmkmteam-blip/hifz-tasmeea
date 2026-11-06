@@ -10,14 +10,20 @@
 // One shot per run: the King Fahd page fonts load once per process, and a
 // later test in the same run does not see them.
 //
+// With STORE_RAW=1 the bare app screen is drawn instead (393×852 at 3×, no
+// caption or frame), to store/screens_raw/<ar|en>/: the feature graphic
+// (tool/brand/feature_graphic_test.dart) puts these in its phones.
+//
 // Output: store/screenshots/<ar|en>/<n>_<name>.png, 1080×1920.
 //
 // A test run from tool/, so test-only members are used on purpose.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' show ImageByteFormat;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +31,8 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:quran_memorization_helper/app/app_state.dart';
 import 'package:quran_memorization_helper/app/home_shell.dart';
-import 'package:quran_memorization_helper/data/database.dart' show MistakeType, uidRandomForTest;
+import 'package:quran_memorization_helper/data/database.dart'
+    show MistakeType, uidRandomForTest;
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/halaqa/halaqa.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
@@ -53,6 +60,10 @@ const _screen = Size(393, 852);
 
 /// The canvas: 360×640 logical px at 3× = 1080×1920.
 const _canvas = Size(360, 640);
+
+/// Draw the bare app screens for the feature graphic (see the header).
+final _raw = Platform.environment['STORE_RAW'] == '1';
+final _rawKey = GlobalKey();
 
 class _FakePath extends Fake
     with MockPlatformInterfaceMixin
@@ -242,7 +253,7 @@ final _shots = <_Shot>[
       await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
       await t.pump();
       // A tap on the text hides the bars: the whole printed page shows.
-      await t.tapAt(const Offset(540, 1100));
+      await t.tapAt(t.getCenter(find.byType(MainPage)));
       await t.pump(const Duration(milliseconds: 600));
     },
   ),
@@ -374,11 +385,15 @@ void main() {
         await tester.runAsync(() => HifzStore.instance.close());
         await tester.runAsync(() => _seed(teacher: shot.teacher));
         Settings.instance.language = lang;
-        await tester.binding.setSurfaceSize(_canvas * 3);
+        // The bare screen is laid out as the phone itself (the mushaf page
+        // measures its lines against the window) and drawn at 3× below.
+        await tester.binding.setSurfaceSize(_raw ? _screen : _canvas * 3);
         tester.view.devicePixelRatio = 1;
+        if (_raw) tester.view.physicalSize = _screen;
         addTearDown(() {
           tester.binding.setSurfaceSize(null);
           tester.view.resetDevicePixelRatio();
+          tester.view.resetPhysicalSize();
         });
         AppState.clock = () => _now;
         final state = AppState()..tab = shot.tab;
@@ -401,28 +416,39 @@ void main() {
               // Laid out at 360×640 and scaled 3× (vector text stays sharp).
               home: FittedBox(
                 child: SizedBox.fromSize(
-                  size: _canvas,
-                  child: Builder(
-                    builder:
-                        (context) => _Frame(
-                          caption: arabic ? shot.ar : shot.en,
-                          // The app screen gets its own navigator and media
-                          // query, sized like a phone.
-                          child: MediaQuery(
-                            data: MediaQuery.of(context).copyWith(
-                              size: _screen,
-                              padding: EdgeInsets.zero,
-                              viewPadding: EdgeInsets.zero,
-                            ),
+                  size: _raw ? _screen : _canvas,
+                  child:
+                      _raw
+                          ? RepaintBoundary(
+                            key: _rawKey,
                             child: Navigator(
                               onGenerateRoute:
                                   (_) => MaterialPageRoute<void>(
                                     builder: (_) => shot.build(),
                                   ),
                             ),
+                          )
+                          : Builder(
+                            builder:
+                                (context) => _Frame(
+                                  caption: arabic ? shot.ar : shot.en,
+                                  // The app screen gets its own navigator and media
+                                  // query, sized like a phone.
+                                  child: MediaQuery(
+                                    data: MediaQuery.of(context).copyWith(
+                                      size: _screen,
+                                      padding: EdgeInsets.zero,
+                                      viewPadding: EdgeInsets.zero,
+                                    ),
+                                    child: Navigator(
+                                      onGenerateRoute:
+                                          (_) => MaterialPageRoute<void>(
+                                            builder: (_) => shot.build(),
+                                          ),
+                                    ),
+                                  ),
+                                ),
                           ),
-                        ),
-                  ),
                 ),
               ),
             ),
@@ -438,12 +464,24 @@ void main() {
         for (var k = 0; k < 10; k++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        await expectLater(
-          find.byType(FittedBox).first,
-          matchesGoldenFile(
-            '../../store/screenshots/$lang/${i + 1}_${shot.name}.png',
-          ),
-        );
+        if (_raw) {
+          final box = tester.renderObject(find.byKey(_rawKey));
+          final layer = box.debugLayer! as OffsetLayer;
+          await tester.runAsync(() async {
+            final image = await layer.toImage(box.paintBounds, pixelRatio: 3);
+            final png = await image.toByteData(format: ImageByteFormat.png);
+            final file = File('store/screens_raw/$lang/${shot.name}.png');
+            file.parent.createSync(recursive: true);
+            file.writeAsBytesSync(png!.buffer.asUint8List());
+          });
+        } else {
+          await expectLater(
+            find.byType(FittedBox).first,
+            matchesGoldenFile(
+              '../../store/screenshots/$lang/${i + 1}_${shot.name}.png',
+            ),
+          );
+        }
         Settings.instance.timer?.cancel();
       });
     }
