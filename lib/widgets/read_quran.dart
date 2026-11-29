@@ -899,6 +899,10 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
                   widget.pageChangedCallback(newPage);
                 },
                 controller: widget.pageController,
+                // PageView puts its own snapping physics in front of any
+                // given ones, so the snapping is switched off for ours.
+                pageSnapping: false,
+                physics: const _OneFlipPhysics(),
                 // Page 1 sits on the right in every language. Inside an
                 // RTL layout the scroll already runs right to left, so the
                 // flip is only needed in LTR (English), and undone in RTL.
@@ -1898,6 +1902,61 @@ class _PageWidgetState extends State<PageWidget> {
           ..._pageLines(rowHeight, rowWidth - (2 * padding)),
         ],
       ),
+    );
+  }
+}
+
+/// One swipe, one page: a short drag or a light flick turns the whole page
+/// (the stock physics needs half a page of drag or a hard fling, so people
+/// swiped twice), and the turn settles in a calm, unhurried spring.
+class _OneFlipPhysics extends PageScrollPhysics {
+  const _OneFlipPhysics({super.parent});
+
+  @override
+  _OneFlipPhysics applyTo(ScrollPhysics? ancestor) =>
+      _OneFlipPhysics(parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring =>
+      const SpringDescription(mass: 1, stiffness: 90, damping: 20);
+
+  @override
+  double get minFlingVelocity => 40;
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final page = position.pixels / position.viewportDimension;
+    final from = page.floorToDouble();
+    final dragged = page - from;
+    double target;
+    if (velocity > 40) {
+      target = from + 1;
+    } else if (velocity < -40) {
+      target = from;
+    } else {
+      target = dragged > 0.5 ? from + 1 : from;
+      // A slow drag still turns once it passes a sixth of the page.
+      if (dragged > 1 / 6 && dragged <= 0.5) target = from + 1;
+      if (dragged < 5 / 6 && dragged > 0.5) target = from;
+    }
+    final pixels = target * position.viewportDimension;
+    if ((pixels - position.pixels).abs() < toleranceFor(position).distance) {
+      return null;
+    }
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      pixels,
+      // A hard fling must not carry the page past its stop.
+      velocity.clamp(-position.viewportDimension, position.viewportDimension),
+      tolerance: toleranceFor(position),
     );
   }
 }
