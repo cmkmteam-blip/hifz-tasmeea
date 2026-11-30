@@ -816,7 +816,8 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     }
     if (_prefetched.isEmpty) {
       scheduleMicrotask(() => _prefetchAround(index));
-      Future.delayed(const Duration(seconds: 2), () {
+      _warmTimer?.cancel();
+      _warmTimer = Timer(const Duration(seconds: 2), () {
         if (mounted) _scheduleWarm();
       });
     }
