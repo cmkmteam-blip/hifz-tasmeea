@@ -56,6 +56,10 @@ class Settings extends ChangeNotifier {
   bool _onboardingDone = false;
   // The first-run guide (lib/app/tour.dart) was finished or skipped.
   bool _tourDone = false;
+  // Seconds the app was in the foreground, and whether the Google Play
+  // rating request was already shown (once, after 5 minutes of use).
+  int _usageSeconds = 0;
+  bool _ratingAsked = false;
   // The student picked a language on the first screen (no default is used).
   bool _languageChosen = false;
   String _language = 'ar';
@@ -87,6 +91,14 @@ class Settings extends ChangeNotifier {
 
   bool get tourDone => _tourDone;
   set tourDone(bool v) => _set(() => _tourDone = v);
+  int get usageSeconds => _usageSeconds;
+  set usageSeconds(int v) {
+    _usageSeconds = v;
+    persist();
+  }
+
+  bool get ratingAsked => _ratingAsked;
+  set ratingAsked(bool v) => _set(() => _ratingAsked = v);
 
   /// One of [appLanguages].
   String get language => _language;
@@ -287,6 +299,8 @@ class Settings extends ChangeNotifier {
       'colorMutashabihat': _colorMutashabihat,
       'onboardingDone': _onboardingDone,
       'tourDone': _tourDone,
+      'usageSeconds': _usageSeconds,
+      'ratingAsked': _ratingAsked,
       'languageChosen': _languageChosen,
       'language': _language,
       'readingTheme': _readingTheme.name,
@@ -328,6 +342,8 @@ class Settings extends ChangeNotifier {
     _onboardingDone = json["onboardingDone"] ?? false;
     // Saves from before the guide existed: users who finished onboarding
     // already know the app, so they do not get the tour after an update.
+    _usageSeconds = json["usageSeconds"] ?? 0;
+    _ratingAsked = json["ratingAsked"] ?? false;
     _tourDone = json["tourDone"] ?? (json["onboardingDone"] == true);
     // Users who already finished onboarding chose their language before.
     _languageChosen =

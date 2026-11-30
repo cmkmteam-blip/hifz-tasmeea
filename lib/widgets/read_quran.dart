@@ -1,6 +1,7 @@
 import 'package:quran_memorization_helper/app/l10n.dart';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:quran_memorization_helper/models/routing.dart';
@@ -437,12 +438,15 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
   void dispose() {
     widget.model.removeListener(onModelChanged);
     Settings.instance.removeListener(clearCachedTranslation);
+    _warmTimer?.cancel();
     super.dispose();
     WakelockPlus.disable();
   }
 
   void clearCachedTranslation() {
     // rebuild as reflow mode or other setting might have changed
+    _pageCache.clear();
+    _warmed.clear();
     setState(() {
       _translation = null;
     });
@@ -483,6 +487,9 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
   Future<Object> doload() async {
     // we lazy load the mutashabiha ayat text
     _pages = _getPageLayoutList();
+    _pageCache.clear();
+    _warmed.clear();
+    _prefetched.clear();
     _mutashabihat = await importAllMutashabihat();
 
     _dualPages = [];
@@ -791,11 +798,103 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     return pageLines;
   }
 
+  // The built pages, kept so that a rebuild of the reader (the bars hiding
+  // on a page turn, say) hands the framework the very same widget and the
+  // pages, hundreds of words each, are not rebuilt in the middle of a flip.
+  // Dropped whenever what they show changes.
+  final Map<int, PageWidget> _pageCache = {};
+  List<int>? _cachedHighlight;
+
   Widget _getPageWidget(int index) {
     if (index >= _pages.length || index < 0) {
       return const SizedBox.shrink();
     }
+    if (!listEquals(_cachedHighlight, widget.ayahsToHighlight)) {
+      _pageCache.clear();
+      _warmed.clear();
+      _cachedHighlight = List.of(widget.ayahsToHighlight);
+    }
+    if (_prefetched.isEmpty) {
+      scheduleMicrotask(() => _prefetchAround(index));
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) _scheduleWarm();
+      });
+    }
+    return _pageCache.putIfAbsent(index, () => _buildPageWidget(index));
+  }
 
+  // Pages whose fonts are being loaded ahead of the reader.
+  final Set<int> _prefetched = {};
+
+  /// Loads the fonts of the pages around [index], so that a page drawn
+  /// after a flip is ready at once instead of drawing twice.
+  void _prefetchAround(int index, {int span = 25}) {
+    if (Settings.instance.mushaf != Mushaf.Uthmani15Line) return;
+    for (var i = index - span; i <= index + span; i++) {
+      if (i < 0 || i >= _pages.length || !_prefetched.add(i)) continue;
+      Qcf.prepare(_qcfAyahs(_linesForPage(_pages, i))).catchError((_) {});
+    }
+  }
+
+  // Pages two flips away are built once, unseen, while the reader rests, so
+  // that the measuring of their lines is done before the flip needs them.
+  // The page a drag started on: a slow drag is judged against it.
+  int? _flipStart;
+  Timer? _warmTimer;
+  Widget? _warming;
+  final Set<int> _warmed = {};
+
+  void _scheduleWarm({int delayMs = 220}) {
+    _warmTimer?.cancel();
+    if (Settings.instance.mushaf != Mushaf.Uthmani15Line) return;
+    if (!widget.pageController.hasClients) return;
+    final at = widget.pageController.page?.round();
+    if (at == null) return;
+    // Fonts are loaded in big batches, only while at rest: loading one in
+    // the middle of a flip makes the engine drop its text caches and the
+    // flip stalls.
+    for (var i = at - 10; i <= at + 10; i++) {
+      if (i >= 0 && i < _pages.length && !_prefetched.contains(i)) {
+        _prefetchAround(at);
+        break;
+      }
+    }
+    final todo = [
+      for (final i in [
+        for (var d = 1; d <= 14; d++) ...[at + d, at - d],
+      ])
+        if (i >= 0 && i < _pages.length && !_warmed.contains(i)) i,
+    ];
+    if (todo.isEmpty) return;
+    _warmTimer = Timer(Duration(milliseconds: delayMs), () {
+      if (!mounted) return;
+      // Never in the middle of a swipe: try again once it is over.
+      if (widget.pageController.hasClients &&
+          widget.pageController.position.isScrollingNotifier.value) {
+        _scheduleWarm();
+        return;
+      }
+      final i = todo.first;
+      if (!Qcf.ready || !Qcf.fontsReady(_qcfAyahs(_linesForPage(_pages, i)))) {
+        _prefetchAround(at);
+        _warmTimer = Timer(const Duration(milliseconds: 400), _scheduleWarm);
+        return;
+      }
+      _warmed.add(i);
+      setState(
+        () =>
+            _warming = KeyedSubtree(
+              key: ValueKey(i),
+              child: _buildPageWidget(i),
+            ),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scheduleWarm(delayMs: 40);
+      });
+    });
+  }
+
+  PageWidget _buildPageWidget(int index) {
     // Every marked ayah, not only those that start a line: an ayah that
     // began on the previous line is still part of the marked portion.
     final List<int>? ayahsToHighlight =
@@ -819,6 +918,11 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
         }
       },
       ayahsToHighlight: ayahsToHighlight,
+      isCurrent: () {
+        final c = widget.pageController;
+        if (!c.hasClients || !c.position.hasPixels) return true;
+        return (c.page?.round() ?? index) == index;
+      },
     );
   }
 
@@ -887,48 +991,86 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: widget.onTap,
-              child: PageView.builder(
-                onPageChanged: (newPage) {
-                  // reset vertical scroll only if in reflow mode
-                  // because otherwise its annoying as we usually
-                  // have vertical scroll of 1 line and the user
-                  // keeps scrolling that 1 line again and again
-                  if (Settings.instance.reflowMode) {
-                    widget.verticalScrollResetFn();
-                  }
-                  widget.pageChangedCallback(newPage);
-                },
-                controller: widget.pageController,
-                // PageView puts its own snapping physics in front of any
-                // given ones, so the snapping is switched off for ours.
-                pageSnapping: false,
-                physics: const _OneFlipPhysics(),
-                // Page 1 sits on the right in every language. Inside an
-                // RTL layout the scroll already runs right to left, so the
-                // flip is only needed in LTR (English), and undone in RTL.
-                reverse: Directionality.of(context) != TextDirection.rtl,
-                itemCount: isDualPage ? _dualPages.length : _pages.length,
-                scrollBehavior:
-                    const ScrollBehavior()..copyWith(overscroll: false),
-                itemBuilder: (ctx, index) {
-                  if (isDualPage) {
-                    final (first, second) = _dualPages[index];
-                    return SizedBox(
-                      width: MediaQuery.widthOf(context),
-                      child: Row(
-                        children: [
-                          Expanded(child: _getPageWidget(first)),
-                          Expanded(child: _getPageWidget(second)),
-                        ],
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (n) {
+                        if (n.depth != 0) return false;
+                        if (n is ScrollStartNotification) {
+                          _flipStart =
+                              widget.pageController.hasClients
+                                  ? widget.pageController.page?.round()
+                                  : null;
+                        } else if (n is ScrollEndNotification) {
+                          _scheduleWarm();
+                        }
+                        return false;
+                      },
+                      child: PageView.builder(
+                        onPageChanged: (newPage) {
+                          // reset vertical scroll only if in reflow mode
+                          // because otherwise its annoying as we usually
+                          // have vertical scroll of 1 line and the user
+                          // keeps scrolling that 1 line again and again
+                          if (Settings.instance.reflowMode) {
+                            widget.verticalScrollResetFn();
+                          }
+                          widget.pageChangedCallback(newPage);
+                        },
+                        controller: widget.pageController,
+                        // PageView puts its own snapping physics in front of any
+                        // given ones, so the snapping is switched off for ours.
+                        pageSnapping: false,
+                        // Build the neighbouring pages (and load their fonts) while
+                        // at rest, not in the middle of the flip.
+                        allowImplicitScrolling: true,
+                        physics: _OneFlipPhysics(startPage: () => _flipStart),
+                        // Page 1 sits on the right in every language. Inside an
+                        // RTL layout the scroll already runs right to left, so the
+                        // flip is only needed in LTR (English), and undone in RTL.
+                        reverse:
+                            Directionality.of(context) != TextDirection.rtl,
+                        itemCount:
+                            isDualPage ? _dualPages.length : _pages.length,
+                        scrollBehavior:
+                            const ScrollBehavior()..copyWith(overscroll: false),
+                        itemBuilder: (ctx, index) {
+                          if (isDualPage) {
+                            final (first, second) = _dualPages[index];
+                            return SizedBox(
+                              width: MediaQuery.widthOf(context),
+                              child: Row(
+                                children: [
+                                  Expanded(child: _getPageWidget(first)),
+                                  Expanded(child: _getPageWidget(second)),
+                                ],
+                              ),
+                            );
+                          } else {
+                            return _pageTransition(
+                              index,
+                              ExcludeSemantics(child: _getPageWidget(index)),
+                            );
+                          }
+                        },
                       ),
-                    );
-                  } else {
-                    return _pageTransition(
-                      index,
-                      ExcludeSemantics(child: _getPageWidget(index)),
-                    );
-                  }
-                },
+                    ),
+                  ),
+                  if (_warming != null)
+                    Positioned(
+                      left: -100000,
+                      top: 0,
+                      width: MediaQuery.widthOf(context),
+                      height: _availableHeight(context) * _heightMultiplier(),
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: Opacity(opacity: 0, child: _warming),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -937,6 +1079,15 @@ class _ReadQuranWidget extends State<ReadQuranWidget>
     );
   }
 }
+
+/// The ayahs whose glyphs (and fonts) a page of lines draws.
+List<int> _qcfAyahs(List<Line> lines) => [
+  for (final l in lines)
+    for (final a in l.lineAyahs)
+      if (a.ayahIndex >= 0) a.ayahIndex,
+  // The bismillah line is drawn with Al-Fatiha's first ayah.
+  if (lines.any((l) => l.lineAyahs.first.ayahIndex == -999)) 0,
+];
 
 class PageWidget extends StatefulWidget {
   final int pageIndex;
@@ -963,8 +1114,13 @@ class PageWidget extends StatefulWidget {
     required this.isBookmarked,
     required this.onToggleBookmark,
     required this.ayahsToHighlight,
+    this.isCurrent,
     super.key,
   });
+
+  /// Whether this page is the one on screen when its state is created: a
+  /// page built ahead of the reader fills in a few lines per frame.
+  final bool Function()? isCurrent;
 
   @override
   State<StatefulWidget> createState() => _PageWidgetState();
@@ -981,22 +1137,31 @@ class _PageWidgetState extends State<PageWidget> {
   /// The King Fahd glyphs and fonts of this page are loaded (Madinah mushaf).
   bool _qcfReady = false;
 
+  /// Measured line widths per page: (signature, widths, widest).
+  static final Map<int, (String, Map<int, double>, double)> _metricCache = {};
+
+  // Lines drawn so far. A page built ahead (one flip away, unseen) lays its
+  // lines out a few per frame: all of them at once stalled the flip that
+  // brought the next page in (about 3 ms a line, 12 lines in one frame).
+  int _shownLines = 1 << 20;
+  bool _rampScheduled = false;
+
   @override
   void initState() {
     super.initState();
     _subscription = widget.repaintStream.listen(_triggerRepaint);
+    if (!(widget.isCurrent?.call() ?? true)) _shownLines = 3;
     _prepareQcf();
   }
 
   void _prepareQcf() {
     if (Settings.instance.mushaf != Mushaf.Uthmani15Line) return;
-    final ayahs = [
-      for (final l in widget._pageLines)
-        for (final a in l.lineAyahs)
-          if (a.ayahIndex >= 0) a.ayahIndex,
-      // The bismillah line is drawn with Al-Fatiha's first ayah.
-      if (widget._pageLines.any((l) => l.lineAyahs.first.ayahIndex == -999)) 0,
-    ];
+    final ayahs = _qcfAyahs(widget._pageLines);
+    // Fonts the reader loaded ahead: draw the page right away, once.
+    if (Qcf.ready && Qcf.fontsReady(ayahs)) {
+      _qcfReady = true;
+      return;
+    }
     Qcf.prepare(ayahs).then((_) {
       if (mounted) setState(() => _qcfReady = true);
     }, onError: (_) {});
@@ -1775,20 +1940,34 @@ class _PageWidgetState extends State<PageWidget> {
     // One font size for the whole page, as in a printed mushaf: the widest
     // line fills the width, and no line is taller than its row. Lines are
     // then justified with word spacing, never scaled one by one.
-    final natural = <int, double>{};
+    // The natural widths only depend on the page, the mushaf and the base
+    // size, so a page measured once (while the reader rests) is not
+    // measured again when it is drawn in the middle of a flip.
+    final sig =
+        '${mushaf.index}|${baseStyle.fontSize}|${lineSpans.length}|$_qcfReady';
+    final cachedMetrics = _metricCache[widget.pageNumber];
+    var natural = <int, double>{};
     var widest = 0.0;
-    for (final MapEntry(key: idx, value: spans) in lineSpans.entries) {
-      final painter = TextPainter(
-        text: TextSpan(
-          children: spans,
-          style: baseStyle.copyWith(wordSpacing: 0),
-        ),
-        textDirection: TextDirection.rtl,
-        maxLines: 1,
-      )..layout();
-      natural[idx] = painter.width;
-      widest = max(widest, painter.width);
-      painter.dispose();
+    if (cachedMetrics != null && cachedMetrics.$1 == sig) {
+      natural = cachedMetrics.$2;
+      widest = cachedMetrics.$3;
+    } else {
+      for (final MapEntry(key: idx, value: spans) in lineSpans.entries) {
+        final painter = TextPainter(
+          text: TextSpan(
+            children: spans,
+            style: baseStyle.copyWith(wordSpacing: 0),
+          ),
+          textDirection: TextDirection.rtl,
+          maxLines: 1,
+        )..layout();
+        natural[idx] = painter.width;
+        widest = max(widest, painter.width);
+        painter.dispose();
+      }
+      if (!_madinah || _qcfReady) {
+        _metricCache[widget.pageNumber] = (sig, natural, widest);
+      }
     }
     // The opening pages (Al-Fatiha, the start of Al-Baqarah) are centered.
     final firstJustifiedPage = isIndoPk ? 3 : 2;
@@ -1838,16 +2017,19 @@ class _PageWidgetState extends State<PageWidget> {
           padding: const EdgeInsets.only(left: padding, right: padding),
           decoration: isIndoPk ? leftRightBorder : null,
           // Rounding can leave a line a pixel too wide; scaleDown absorbs it.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text.rich(
-              TextSpan(children: spans),
-              textDirection: TextDirection.rtl,
-              softWrap: false,
-              maxLines: 1,
-              style: pageStyle.copyWith(wordSpacing: wordSpacing),
-            ),
-          ),
+          child:
+              idx >= _shownLines
+                  ? null
+                  : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text.rich(
+                      TextSpan(children: spans),
+                      textDirection: TextDirection.rtl,
+                      softWrap: false,
+                      maxLines: 1,
+                      style: pageStyle.copyWith(wordSpacing: wordSpacing),
+                    ),
+                  ),
         ),
       );
     }
@@ -1872,6 +2054,13 @@ class _PageWidgetState extends State<PageWidget> {
             2 + // some extra space
             /*topborder=*/ topBorderHeight);
 
+    if (_shownLines < widget._pageLines.length && !_rampScheduled) {
+      _rampScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _rampScheduled = false;
+        if (mounted) setState(() => _shownLines += 3);
+      });
+    }
     final double rowWidth = MediaQuery.sizeOf(context).width;
     final double rowHeight = max((height / numPageLines), 10.0);
     const double padding = 4;
@@ -1910,11 +2099,14 @@ class _PageWidgetState extends State<PageWidget> {
 /// (the stock physics needs half a page of drag or a hard fling, so people
 /// swiped twice), and the turn settles in a calm, unhurried spring.
 class _OneFlipPhysics extends PageScrollPhysics {
-  const _OneFlipPhysics({super.parent});
+  const _OneFlipPhysics({super.parent, this.startPage});
+
+  /// The page the current drag started on.
+  final int? Function()? startPage;
 
   @override
   _OneFlipPhysics applyTo(ScrollPhysics? ancestor) =>
-      _OneFlipPhysics(parent: buildParent(ancestor));
+      _OneFlipPhysics(parent: buildParent(ancestor), startPage: startPage);
 
   @override
   SpringDescription get spring =>
@@ -1933,20 +2125,28 @@ class _OneFlipPhysics extends PageScrollPhysics {
       return super.createBallisticSimulation(position, velocity);
     }
     final page = position.pixels / position.viewportDimension;
-    final from = page.floorToDouble();
-    final dragged = page - from;
+    final start = (startPage?.call() ?? page.round()).toDouble();
+    final moved = page - start;
+    // Only a real flick decides by its direction: the small backward
+    // twitch of a finger lifting after a slow drag must not cancel it.
+    // Otherwise the distance dragged decides, a twentieth of a page is enough.
     double target;
-    if (velocity > 40) {
-      target = from + 1;
-    } else if (velocity < -40) {
-      target = from;
+    if (velocity > 150) {
+      target = moved < 0 ? start : start + 1;
+    } else if (velocity < -150) {
+      target = moved > 0 ? start : start - 1;
     } else {
-      target = dragged > 0.5 ? from + 1 : from;
-      // A slow drag still turns once it passes a sixth of the page.
-      if (dragged > 1 / 6 && dragged <= 0.5) target = from + 1;
-      if (dragged < 5 / 6 && dragged > 0.5) target = from;
+      target =
+          moved > 0.05
+              ? start + 1
+              : moved < -0.05
+              ? start - 1
+              : start;
     }
-    final pixels = target * position.viewportDimension;
+    final pixels = (target * position.viewportDimension).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
     if ((pixels - position.pixels).abs() < toleranceFor(position).distance) {
       return null;
     }

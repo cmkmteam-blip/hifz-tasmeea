@@ -10,6 +10,7 @@ import 'package:quran_memorization_helper/app/languages.dart';
 import 'package:quran_memorization_helper/data/hifz_store.dart';
 import 'package:quran_memorization_helper/l10n/app_localizations.dart';
 import 'package:quran_memorization_helper/models/settings.dart';
+import 'package:quran_memorization_helper/quran_data/qcf.dart';
 import 'package:quran_memorization_helper/screens/onboarding/onboarding_flow.dart';
 import 'package:quran_memorization_helper/tasmee/asr_model.dart';
 import 'package:quran_memorization_helper/ui/theme/app_theme.dart';
@@ -17,6 +18,9 @@ import 'package:quran_memorization_helper/utils/routing.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A mushaf font loads on most page turns; it must not lay out every text
+  // of the app again (see Qcf.muteFontChangeMessages).
+  Qcf.muteFontChangeMessages();
   // The mushaf is a printed page: the app stays upright (owner decision,
   // 2026-11-02).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

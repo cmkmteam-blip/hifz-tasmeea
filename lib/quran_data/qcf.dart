@@ -196,6 +196,20 @@ abstract final class Qcf {
   /// Whether the font of [page] can be drawn now.
   static bool fontReady(int page) => _loadedFonts.contains(page);
 
+  /// Whether the fonts of every word of [ayahs] are loaded (the glyph table
+  /// must be [ready]).
+  static bool fontsReady(Iterable<int> ayahs) {
+    final words = _words;
+    if (words == null) return false;
+    for (final a in ayahs) {
+      if (a < 0 || a >= words.length) continue;
+      for (final w in words[a]) {
+        if (!_loadedFonts.contains(w.$1)) return false;
+      }
+    }
+    return true;
+  }
+
   /// Loads the glyph table and the fonts used by [ayahs].
   static Future<void> prepare(Iterable<int> ayahs) async {
     await load();
@@ -209,7 +223,40 @@ abstract final class Qcf {
   static Future<void> _font(int page) => _fonts.putIfAbsent(page, () async {
     final loader = FontLoader(family(page))
       ..addFont(rootBundle.load('assets/qcf/fonts/p$page.ttf'));
-    await loader.load();
+    _fontsInFlight++;
+    try {
+      await loader.load();
+    } finally {
+      // The engine's "fonts changed" message arrives just after the load;
+      // keep it muted until then.
+      Future<void>.delayed(
+        const Duration(milliseconds: 200),
+        () => _fontsInFlight--,
+      );
+    }
     _loadedFonts.add(page);
   });
+
+  // Mushaf fonts being registered with the engine.
+  static int _fontsInFlight = 0;
+
+  /// Every font registered with the engine sends a "fonts changed" system
+  /// message, and on it every paragraph of the app is laid out again from
+  /// scratch: the pages, the bars, every tab. A mushaf font arrives on most
+  /// page turns (one font per page), so each turn stalled for 80 to 130 ms
+  /// in the middle of the flip. No text uses a mushaf font before it is
+  /// loaded (a page waits for its fonts, see [prepare]), so the message is
+  /// dropped while one is loading; any other font change still goes through.
+  static void muteFontChangeMessages() {
+    SystemChannels.system.setMessageHandler((dynamic message) async {
+      if (_fontsInFlight > 0 &&
+          message is Map &&
+          message['type'] == 'fontsChange') {
+        return null;
+      }
+      // ignore: invalid_use_of_protected_member
+      await ServicesBinding.instance.handleSystemMessage(message as Object);
+      return null;
+    });
+  }
 }

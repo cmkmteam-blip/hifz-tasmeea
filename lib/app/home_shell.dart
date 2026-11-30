@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../models/settings.dart';
@@ -56,15 +59,33 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     Settings.instance.addListener(_onSettings);
-    if (!Settings.instance.tourDone) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) TourController.instance.start(context);
-      });
-    }
+    // No first-run guide: after 5 minutes of use, ask for a Play rating.
+    _usageTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      final s = Settings.instance;
+      if (s.ratingAsked) return;
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
+      s.usageSeconds += 10;
+      if (s.usageSeconds >= 300) {
+        s.ratingAsked = true;
+        _askForRating();
+      }
+    });
+  }
+
+  Timer? _usageTimer;
+
+  Future<void> _askForRating() async {
+    try {
+      final review = InAppReview.instance;
+      if (await review.isAvailable()) await review.requestReview();
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    _usageTimer?.cancel();
     Settings.instance.removeListener(_onSettings);
     super.dispose();
   }

@@ -79,6 +79,14 @@ android {
            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
 
+        // Profile build for measuring on a phone next to the Play install.
+        profile {
+            initWith debug
+            debuggable false
+            applicationIdSuffix ".profile"
+            matchingFallbacks = ['debug']
+        }
+
         debug {
             applicationIdSuffix ".debug"
             debuggable true
