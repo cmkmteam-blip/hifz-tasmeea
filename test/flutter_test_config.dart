@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_memorization_helper/app/home_shell.dart';
 
 /// Goldens are rendered on Windows, where the reference images were made;
 /// other systems rasterize text slightly differently (about 4 % of pixels).
@@ -19,6 +20,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     goldenFileComparator =
         Platform.isWindows ? _CreateMissing(base) : _Preview(base.basedir);
   }
+  HomeShell.trackUsage = false;
   await testMain();
 }
 

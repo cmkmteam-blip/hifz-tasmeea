@@ -29,6 +29,10 @@ const double kNavReserve = kNavHeight + kNavGap;
 /// Mushaf tab never relayouts the page; the other tabs get matching bottom
 /// padding through [MediaQuery].
 class HomeShell extends StatefulWidget {
+  /// Counts the minutes of use for the rating prompt; tests switch it off
+  /// (a periodic timer would still be pending when a test ends).
+  static bool trackUsage = true;
+
   const HomeShell({super.key});
 
   @override
@@ -60,6 +64,7 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     Settings.instance.addListener(_onSettings);
     // No first-run guide: after 5 minutes of use, ask for a Play rating.
+    if (!HomeShell.trackUsage) return;
     _usageTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       final s = Settings.instance;
       if (s.ratingAsked) return;
