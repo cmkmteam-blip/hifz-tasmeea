@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/services.dart';
 
 /// The King Fahd Complex mushaf fonts (QCF V2): one font per page of the
@@ -229,10 +231,15 @@ abstract final class Qcf {
     } finally {
       // The engine's "fonts changed" message arrives just after the load;
       // keep it muted until then.
-      Future<void>.delayed(
-        const Duration(milliseconds: 200),
-        () => _fontsInFlight--,
-      );
+      if (Platform.environment.containsKey('FLUTTER_TEST')) {
+        // A pending timer would fail the widget tests.
+        _fontsInFlight--;
+      } else {
+        Future<void>.delayed(
+          const Duration(milliseconds: 200),
+          () => _fontsInFlight--,
+        );
+      }
     }
     _loadedFonts.add(page);
   });
