@@ -29,10 +29,6 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Fetch the surah banner font (not in git)
-        env:
-          SURAH_HEADER_FONT_URL: ${{ vars.SURAH_HEADER_FONT_URL }}
-        run: bash tools/qcf/fetch_surah_header.sh
       - name: 📦 Install dependencies
         run: flutter pub get
       - name: 📉 Run all app tests

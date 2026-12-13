@@ -25,7 +25,6 @@ No account, no ads, no analytics, no internet permission. Everything stays on th
 Flutter 3.47 (stable), Android SDK 36.
 
 ```
-bash tools/qcf/fetch_surah_header.sh   # font not in git, see THIRD_PARTY_NOTICES.md
 flutter pub get
 flutter test
 flutter run
