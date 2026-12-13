@@ -10,3 +10,4 @@ for n in $(seq 1 604); do
       "https://static.qurancdn.com/fonts/quran/hafs/v2/woff/p$n.woff"
 done
 python tools/qcf/woff_to_ttf.py
+bash tools/qcf/fetch_surah_header.sh

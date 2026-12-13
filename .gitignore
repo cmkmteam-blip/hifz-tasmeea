@@ -73,3 +73,4 @@ assets/audio/
 
 # King Fahd page fonts (154 MB): fetched by tools/qcf/fetch_fonts.sh
 assets/qcf/fonts/*.ttf
+assets/qcf/surah_header.ttf
